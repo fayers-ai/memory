@@ -124,6 +124,7 @@
 | tests/test\_recall.py                                |       52 |        0 |    100% |           |
 | tests/test\_relocate.py                              |      172 |        0 |    100% |           |
 | tests/test\_review\_tracker.py                       |       44 |        0 |    100% |           |
+| tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
 | tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
 | tests/test\_semantic.py                              |       42 |        0 |    100% |           |
 | tests/test\_server.py                                |     1218 |        1 |     99% |      2018 |
@@ -137,7 +138,7 @@
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      760 |        2 |     99% |  198, 204 |
 | tests/test\_visualise\_browser.py                    |      134 |        4 |     97% |     66-69 |
-| **TOTAL**                                            | **21007** |  **503** | **98%** |           |
+| **TOTAL**                                            | **21017** |  **503** | **98%** |           |
 
 
 ## Setup coverage badge
