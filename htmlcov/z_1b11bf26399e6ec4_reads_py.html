@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_1b11bf26399e6ec4_transfer_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-05 18:39 +0000
+            created at 2026-12-05 20:22 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -167,7 +167,7 @@
     <p class="run run2"><span class="n"><a id="t85" href="#t85">85</a></span><span class="t">    <span class="str">&quot;SELECT e.id, e.project_id, p.name AS project_name, &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t86" href="#t86">86</a></span><span class="t">    <span class="str">&quot;e.name, et.name AS entity_type, e.status, &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t87" href="#t87">87</a></span><span class="t">    <span class="str">&quot;e.created_at, e.updated_at, e.vote_score, &quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t88" href="#t88">88</a></span><span class="t">    <span class="str">&quot;bm25(entities_fts, 10.0, 1.0, 1.0, 1.0) AS rank, &quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t88" href="#t88">88</a></span><span class="t">    <span class="str">&quot;bm25(entities_fts, 15.0, 1.0, 1.5, 1.0) AS rank, &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t89" href="#t89">89</a></span><span class="t">    <span class="str">&quot;e.location IS NOT NULL OR EXISTS (SELECT 1 FROM observations o &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t90" href="#t90">90</a></span><span class="t">    <span class="str">&quot;WHERE o.entity_id = e.id AND o.deleted_at IS NULL AND o.points_external = 1) AS points_external &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t91" href="#t91">91</a></span><span class="t">    <span class="str">&quot;FROM entities_fts fts &quot;</span>&nbsp;</span><span class="r"></span></p>
@@ -519,7 +519,7 @@
             <a class="nav" href="z_1b11bf26399e6ec4_transfer_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-05 18:39 +0000
+            created at 2026-12-05 20:22 +0000
         </p>
     </div>
 </footer>

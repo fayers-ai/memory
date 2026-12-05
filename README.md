@@ -4,7 +4,7 @@
 
 | Name                                                 |    Stmts |     Miss |   Cover |   Missing |
 |----------------------------------------------------- | -------: | -------: | ------: | --------: |
-| conftest.py                                          |       12 |        1 |     92% |        15 |
+| conftest.py                                          |       20 |        3 |     85% |14, 16, 27 |
 | src/mcp\_memory/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | src/mcp\_memory/activity.py                          |      113 |        3 |     97% |153-154, 204 |
 | src/mcp\_memory/api.py                               |      119 |        5 |     96% |78, 179, 210, 214-215 |
@@ -71,7 +71,7 @@
 | src/mcp\_memory/usefulness.py                        |       64 |        3 |     95% |53-54, 117 |
 | src/mcp\_memory/visualise.py                         |      236 |        7 |     97% |182, 261-262, 279-280, 371, 375 |
 | tests/\_\_init\_\_.py                                |       43 |        1 |     98% |        85 |
-| tests/conftest.py                                    |       71 |        0 |    100% |           |
+| tests/conftest.py                                    |       78 |        4 |     95% |     36-39 |
 | tests/eval/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | tests/eval/badge\_endpoints.py                       |       27 |        1 |     96% |        48 |
 | tests/eval/beir\_bench.py                            |      168 |       29 |     83% |97, 240-243, 247-253, 257-283, 287 |
@@ -124,6 +124,7 @@
 | tests/test\_recall.py                                |       52 |        0 |    100% |           |
 | tests/test\_relocate.py                              |      172 |        0 |    100% |           |
 | tests/test\_review\_tracker.py                       |       44 |        0 |    100% |           |
+| tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
 | tests/test\_semantic.py                              |       42 |        0 |    100% |           |
 | tests/test\_server.py                                |     1218 |        1 |     99% |      2018 |
 | tests/test\_server\_http.py                          |      121 |        0 |    100% |           |
@@ -135,7 +136,8 @@
 | tests/test\_tracker.py                               |       82 |        0 |    100% |           |
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      760 |        2 |     99% |  198, 204 |
-| **TOTAL**                                            | **20851** |  **493** | **98%** |           |
+| tests/test\_visualise\_browser.py                    |      134 |        4 |     97% |     66-69 |
+| **TOTAL**                                            | **21007** |  **503** | **98%** |           |
 
 
 ## Setup coverage badge
