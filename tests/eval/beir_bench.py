@@ -26,10 +26,10 @@ import time
 import urllib.request
 import zipfile
 
-from mcp_memory import semantic
-from mcp_memory.eval import ndcg_at_k, recall_at_k, reciprocal_rank
+from mcp_memory.search import semantic
 from mcp_memory.storage import Storage, open_writable
 from mcp_memory.storage.operations import reads
+from mcp_memory.usage.eval import ndcg_at_k, recall_at_k, reciprocal_rank
 
 _URL = "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/{}.zip"
 _DATASETS = ("scifact", "nfcorpus", "arguana", "scidocs")

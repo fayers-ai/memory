@@ -13,10 +13,9 @@ from dataclasses import dataclass, field
 import sqlite3
 from typing import TYPE_CHECKING, cast
 
-from .github_issues import IssueStates, task_issue
-from .models import is_protected_observation
-from .storage.pure.ranking import PLANNED_REVIEW_DAYS
-from .storage.pure.rows import (
+from mcp_memory.models import is_protected_observation
+from mcp_memory.storage.pure.ranking import PLANNED_REVIEW_DAYS
+from mcp_memory.storage.pure.rows import (
     STATUS_OBSERVATION_RE,
     build_observation,
     hash_observation,
@@ -24,9 +23,11 @@ from .storage.pure.rows import (
     strip_redundant_labels,
 )
 
+from .github_issues import IssueStates, task_issue
+
 if TYPE_CHECKING:
-    from .models import Observation
-    from .storage import Storage
+    from mcp_memory.models import Observation
+    from mcp_memory.storage import Storage
 
 Finding = dict[str, object]
 _ORPHAN_EXEMPT_ENTITY_TYPES = frozenset({"project"})

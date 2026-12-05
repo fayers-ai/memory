@@ -10,11 +10,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory.audit import audit_graph
+from mcp_memory.curation.audit import audit_graph
 from mcp_memory.migrations.runner import run_migrations
 from mcp_memory.migrations.schema import MIGRATIONS, Migration, _relation_type_backfill_statements
 from mcp_memory.models import MAX_VOTE_MAGNITUDE, Entity, Observation, Relation
-from mcp_memory.path_resolver import normalize_path
 from mcp_memory.server import _wire_entity
 from mcp_memory.storage import open_readonly, open_writable
 from mcp_memory.storage.connection import Connection
@@ -22,6 +21,7 @@ from mcp_memory.storage.pure.rows import budget_observations, hash_observation
 from mcp_memory.storage.pure.sql import parse_date
 from mcp_memory.storage.repositories.telemetry import TelemetryRepository
 from mcp_memory.storage.services.ids import get_entity_id, get_or_create_project_id
+from mcp_memory.util.path_resolver import normalize_path
 from tests import obs_contents, obs_votes, soft_delete_store
 
 if TYPE_CHECKING:

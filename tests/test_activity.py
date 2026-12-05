@@ -7,9 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mcp_memory import activity, tool_names
 from mcp_memory.models import Entity, Observation
+from mcp_memory.search import tool_names
 from mcp_memory.storage.pure.rows import hash_observation
+from mcp_memory.web import activity
 
 
 @pytest.fixture(autouse=True)

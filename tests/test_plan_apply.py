@@ -11,9 +11,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import api, github_issues, plan_apply
-from mcp_memory.git_read import GitReader
-from mcp_memory.plan_apply import apply_safe_steps, archive_stale, resolve_done_tasks
+from mcp_memory.curation import github_issues, plan_apply
+from mcp_memory.curation.plan_apply import apply_safe_steps, archive_stale, resolve_done_tasks
+from mcp_memory.util.git_read import GitReader
+from mcp_memory.web import api
 
 if TYPE_CHECKING:
     from collections.abc import Callable

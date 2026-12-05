@@ -11,8 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from mcp_memory import cli
-from mcp_memory.api_client import ApiError
-from mcp_memory.export_import import (
+from mcp_memory.db.export_import import (
     EXPORT_FORMAT,
     EXPORT_FORMAT_VERSION,
     OLDEST_EXPORT_FORMAT_VERSION,
@@ -24,8 +23,9 @@ from mcp_memory.export_import import (
 )
 from mcp_memory.migrations.schema import MIGRATIONS
 from mcp_memory.models import Relation
-from mcp_memory.path_resolver import normalize_path
 from mcp_memory.storage import open_writable
+from mcp_memory.util.path_resolver import normalize_path
+from mcp_memory.web.api_client import ApiError
 from tests import soft_delete_store
 
 if TYPE_CHECKING:

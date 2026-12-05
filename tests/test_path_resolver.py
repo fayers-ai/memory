@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from mcp_memory.path_resolver import (
+from mcp_memory.util.path_resolver import (
     match_project_for_path,
     normalize_path,
 )

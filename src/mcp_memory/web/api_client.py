@@ -7,7 +7,7 @@ from typing import Any
 import urllib.error
 import urllib.request
 
-from .config import api_base
+from mcp_memory.config import api_base
 
 TIMEOUT_SECONDS = 60.0
 

@@ -17,10 +17,10 @@ from typing import TYPE_CHECKING
 from unittest import mock
 
 from mcp_memory import server
-from mcp_memory.eval import evaluate
 from mcp_memory.models import Relation
 from mcp_memory.storage import open_writable
 from mcp_memory.storage.operations import reads
+from mcp_memory.usage.eval import evaluate
 
 from .eval_fixture import _FIXTURE_NOW, _K, _pinned, _record_retrieval
 
@@ -28,8 +28,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from mcp_memory.eval import EvalReport, LabelledQuery
     from mcp_memory.storage import Storage
+    from mcp_memory.usage.eval import EvalReport, LabelledQuery
 
 PROJECT = "scenarios"
 FOLLOWED_HITS = 3

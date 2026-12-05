@@ -26,8 +26,7 @@ from cline_hooks.frontends.antigravity.protocol import AntigravityProtocol
 from cline_hooks.frontends.claude_code.protocol import ClaudeCodeProtocol
 from cline_hooks.plugins.startup_blocks import RESERVE_CHARS, StartupBlocksPlugin
 
-from mcp_memory import api_client, nudge_count, server
-from mcp_memory.api import _recent_memory, _safe_project
+from mcp_memory import server
 from mcp_memory.config import DREAM_SESSION_ENV
 from mcp_memory.hooks.plugin import (
     _EDIT_TOOL_WEIGHT,
@@ -54,9 +53,12 @@ from mcp_memory.hooks.plugin import (
 from mcp_memory.hooks.recall import surface
 from mcp_memory.hooks.tracker import _MEMORY_BLOCK_THRESHOLD, _MEMORY_WARN_RATIO, get_scope, set_scope
 from mcp_memory.models import Relation
-from mcp_memory.path_resolver import normalize_path
+from mcp_memory.search.tool_names import READ_ONLY_TOOLS
 from mcp_memory.storage import open_writable
-from mcp_memory.tool_names import READ_ONLY_TOOLS
+from mcp_memory.usage import nudge_count
+from mcp_memory.util.path_resolver import normalize_path
+from mcp_memory.web import api_client
+from mcp_memory.web.api import _recent_memory, _safe_project
 
 if TYPE_CHECKING:
     from collections.abc import Callable

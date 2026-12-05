@@ -19,7 +19,7 @@ import uvicorn
 
 from mcp_memory.models import Relation
 from mcp_memory.server import build_http_app
-from mcp_memory.visualise import register_visualise_routes
+from mcp_memory.web.visualise import register_visualise_routes
 
 if TYPE_CHECKING:
     from collections.abc import Iterator

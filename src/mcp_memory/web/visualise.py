@@ -10,18 +10,20 @@ from typing import TYPE_CHECKING
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, Response
 
-from . import activity, dream, dream_status
-from .eval import evaluate_cached_async
-from .metrics import usage_over_time
-from .models import MAX_VOTE_MAGNITUDE, VALID_STATUSES
+from mcp_memory.curation import dream, dream_status
+from mcp_memory.models import MAX_VOTE_MAGNITUDE, VALID_STATUSES
+from mcp_memory.usage.eval import evaluate_cached_async
+from mcp_memory.usage.metrics import usage_over_time
+
+from . import activity
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from mcp.server.mcpserver import MCPServer
 
-    from .models import Entity, Observation, Relation
-    from .storage import NodeList, Storage
+    from mcp_memory.models import Entity, Observation, Relation
+    from mcp_memory.storage import NodeList, Storage
 
 _TEMPLATES = importlib.resources.files("mcp_memory").joinpath("templates")
 _VISUALISE_HTML = (

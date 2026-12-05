@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from mcp_memory.path_resolver import match_project_for_path, normalize_path
 from mcp_memory.storage.services.fts import refresh_for_entity
 from mcp_memory.storage.services.ids import get_or_create_project_id
+from mcp_memory.util.path_resolver import match_project_for_path, normalize_path
 
 if TYPE_CHECKING:
     from mcp_memory.storage.connection import Connection

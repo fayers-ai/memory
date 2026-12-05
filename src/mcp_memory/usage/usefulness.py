@@ -15,13 +15,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 import uuid
 
-from .activity import names_from_write_kwargs
-from .config import get_auto_vote_max_per_day, get_auto_vote_window_seconds
-from .models import VALID_STATUSES
-from .tool_names import SEARCH_TOOLS
+from mcp_memory.config import get_auto_vote_max_per_day, get_auto_vote_window_seconds
+from mcp_memory.models import VALID_STATUSES
+from mcp_memory.search.tool_names import SEARCH_TOOLS
+from mcp_memory.web.activity import names_from_write_kwargs
 
 if TYPE_CHECKING:
-    from .storage import Storage
+    from mcp_memory.storage import Storage
 
 # Ranked-retrieval tools whose hits are recorded as surfacings. read_graph and direct lookups
 # are excluded: their ordering is recency/identity, not relevance, so ranking quality is moot.

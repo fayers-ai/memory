@@ -11,13 +11,14 @@ import re
 import time
 from typing import TYPE_CHECKING, cast
 
-from .config import get_archive_enabled
-from .git_read import GitReader
+from mcp_memory.config import get_archive_enabled
+from mcp_memory.models import Relation
+from mcp_memory.util.git_read import GitReader
+
 from .github_issues import IssueStates, is_own, task_issue
-from .models import Relation
 
 if TYPE_CHECKING:
-    from .storage import Storage
+    from mcp_memory.storage import Storage
 
 logger = logging.getLogger("mcp-memory")
 

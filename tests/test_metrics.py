@@ -8,10 +8,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import cli, metrics, server
+from mcp_memory import cli, server
 from mcp_memory.models import Relation
-from mcp_memory.payload import payload_size
 from mcp_memory.storage import open_writable
+from mcp_memory.usage import metrics
+from mcp_memory.usage.payload import payload_size
 
 from . import SeedEntity, seed_store
 

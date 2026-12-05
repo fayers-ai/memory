@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory.git_read import GitReader
+from mcp_memory.util.git_read import GitReader
 
 if TYPE_CHECKING:
     from pathlib import Path

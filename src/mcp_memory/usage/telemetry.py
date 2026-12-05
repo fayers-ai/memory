@@ -33,16 +33,17 @@ import threading
 from types import ModuleType
 from typing import TYPE_CHECKING, Any
 
+from mcp_memory.config import StateFile, get_state_path
+from mcp_memory.models import VALID_RELATION_TYPES
+from mcp_memory.search.tool_names import MUTATING_TOOLS, SEARCH_TOOLS
+from mcp_memory.util.atomic_write import write_json_atomic
+
 from . import nudge_count
-from .atomic_write import write_json_atomic
-from .config import StateFile, get_state_path
 from .eval import EvalReport, evaluate_cached_async
-from .models import VALID_RELATION_TYPES
-from .tool_names import MUTATING_TOOLS, SEARCH_TOOLS
 
 if TYPE_CHECKING:
-    from .dream_status import PassMetrics
-    from .storage import Storage
+    from mcp_memory.curation.dream_status import PassMetrics
+    from mcp_memory.storage import Storage
 
 _SCHEMA = 2
 IDLE_SECONDS = 15 * 60

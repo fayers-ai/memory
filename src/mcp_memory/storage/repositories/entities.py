@@ -14,7 +14,6 @@ from mcp_memory.models import (
     validate_provenance,
     validate_vote,
 )
-from mcp_memory.path_resolver import normalize_path
 from mcp_memory.storage.pure.ranking import points_at_source
 from mcp_memory.storage.pure.rows import hash_observation, strip_redundant_labels
 from mcp_memory.storage.pure.sql import REVIVE_RELATION_ON_CONFLICT, placeholders
@@ -29,6 +28,7 @@ from mcp_memory.storage.services.integrity import orphaned_neighbors_if_entity_d
 from mcp_memory.storage.services.links import entity_links
 from mcp_memory.storage.services.provenance import raise_provenance
 from mcp_memory.storage.services.triggers import copy_triggers
+from mcp_memory.util.path_resolver import normalize_path
 
 if TYPE_CHECKING:
     from mcp_memory.models import EntityStatus

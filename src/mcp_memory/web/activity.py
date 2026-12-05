@@ -17,7 +17,7 @@ from pathlib import Path
 import time
 from typing import Any, Literal, TypedDict
 
-from .config import StateFile, get_state_path
+from mcp_memory.config import StateFile, get_state_path
 
 __all__ = ["time"]
 

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from .config import get_dedupe_turns
+from mcp_memory.config import get_dedupe_turns
 
 _MAX_WINDOWS = 256
 SEEN_NOTE = "seen: hashes of observations returned earlier in this context. Pass include_seen=true for full text."

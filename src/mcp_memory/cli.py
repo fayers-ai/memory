@@ -32,8 +32,6 @@ import urllib.request
 
 from cline_hooks.core.user_install import resolve_user_binary, user_path
 
-from . import api_client
-from .backup import backup_database, restore_backup
 from .config import (
     _DEFAULT_PORT,
     _LAUNCHD_LABEL,
@@ -57,8 +55,10 @@ from .config import (
     resolve_port,
     settings_export,
 )
-from .jsonc import read_config, write_config
-from .relocate import parse_db_path_from_plist, parse_db_path_from_systemd, relocate_db
+from .db.backup import backup_database, restore_backup
+from .db.relocate import parse_db_path_from_plist, parse_db_path_from_systemd, relocate_db
+from .util.jsonc import read_config, write_config
+from .web import api_client
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -598,7 +598,7 @@ def _run_interactive_heavy_dream() -> None:
 
     Ctrl-C goes to the agent session only: a caught signal resets to its default in the child process.
     """
-    from .dream import interactive_heavy_dream_command
+    from .curation.dream import interactive_heavy_dream_command
 
     command = interactive_heavy_dream_command()
     if command is None:
@@ -724,7 +724,7 @@ def _cmd_audit(args: argparse.Namespace) -> None:
 
 def _cmd_eval(args: argparse.Namespace) -> None:
     """Report search-ranking quality over recorded retrieval telemetry (read-only)."""
-    from .eval import EvalReport
+    from .usage.eval import EvalReport
 
     report = EvalReport(
         **_api("eval", {"k": args.k, "since": args.since, "min_content_tokens": args.min_content_tokens})
@@ -775,7 +775,7 @@ def _cmd_export(args: argparse.Namespace) -> None:
 
 def _cmd_embed(args: argparse.Namespace) -> None:
     """Embed every new or changed entity for the model, straight into the local database."""
-    from .semantic import DEFAULT_MODEL, embed_database
+    from .search.semantic import DEFAULT_MODEL, embed_database
 
     model = args.model or DEFAULT_MODEL
     print(f"Embedded {embed_database(get_db_path(), model)} entities with {model}")
@@ -783,7 +783,7 @@ def _cmd_embed(args: argparse.Namespace) -> None:
 
 def _cmd_import(args: argparse.Namespace) -> None:
     """Merge selected projects from a JSON export into the server's database."""
-    from .export_import import ImportSummary, list_export_projects, load_export
+    from .db.export_import import ImportSummary, list_export_projects, load_export
 
     try:
         data = load_export(Path(args.input_path).expanduser())

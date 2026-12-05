@@ -10,7 +10,7 @@ import re
 import shutil
 import sqlite3
 
-from .config import (
+from mcp_memory.config import (
     get_backup_dir,
     get_backup_keep_daily,
     get_backup_keep_monthly,

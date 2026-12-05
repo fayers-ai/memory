@@ -29,7 +29,6 @@ from cline_hooks.core.vocabulary import (
 )
 from cline_hooks.plugins.startup_blocks import StartupBlock
 
-from mcp_memory import api_client, nudge_count
 from mcp_memory.config import (
     DREAM_SESSION_ENV,
     get_memory_url,
@@ -64,10 +63,12 @@ from mcp_memory.hooks.tracker import (
     take_prompt,
     tick_turn,
 )
-from mcp_memory.nudge_count import NudgeKind
-from mcp_memory.path_resolver import match_project_for_path
+from mcp_memory.search.tool_names import DEDUPED_READ_TOOLS, MUTATING_TOOLS, READ_ONLY_TOOLS
 from mcp_memory.storage.pure.rows import strip_redundant_labels
-from mcp_memory.tool_names import DEDUPED_READ_TOOLS, MUTATING_TOOLS, READ_ONLY_TOOLS
+from mcp_memory.usage import nudge_count
+from mcp_memory.usage.nudge_count import NudgeKind
+from mcp_memory.util.path_resolver import match_project_for_path
+from mcp_memory.web import api_client
 
 _MEMORY_WRITE_TOOL_NAMES = frozenset(MUTATING_TOOLS)
 _RESULT_WRAPPER_KEYS = ("Json", "Text", "content", "text")

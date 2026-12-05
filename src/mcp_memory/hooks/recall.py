@@ -16,11 +16,11 @@ from cline_hooks.core.parameters import FileEditParameters, McpToolUse, ReadPara
 from cline_hooks.core.protocol import get_protocol
 from cline_hooks.core.vocabulary import FILE_EDIT_TOOLS, FILE_READ_TOOLS, CanonicalTool
 
-from mcp_memory import api_client
-from mcp_memory.atomic_write import write_json_atomic
 from mcp_memory.config import StateFile, get_state_path
-from mcp_memory.git_read import GitReader
 from mcp_memory.hooks.tracker import take_unseen
+from mcp_memory.util.atomic_write import write_json_atomic
+from mcp_memory.util.git_read import GitReader
+from mcp_memory.web import api_client
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

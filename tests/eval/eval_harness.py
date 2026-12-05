@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from mcp_memory.eval import evaluate
+from mcp_memory.usage.eval import evaluate
 from tests.eval.eval_baseline import RANKING_METRICS
 
 from .eval_fixture import _pinned, mark_used
@@ -19,8 +19,8 @@ from .eval_fixture import _pinned, mark_used
 if TYPE_CHECKING:
     import pytest
 
-    from mcp_memory.eval import EvalReport
     from mcp_memory.storage import Storage
+    from mcp_memory.usage.eval import EvalReport
 
 _FIXTURE_LATER = datetime(2026, 6, 1, tzinfo=UTC)
 

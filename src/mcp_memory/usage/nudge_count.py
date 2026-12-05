@@ -7,8 +7,8 @@ from enum import StrEnum
 import json
 from pathlib import Path
 
-from .atomic_write import locked, write_json_atomic
-from .config import StateFile, get_state_path
+from mcp_memory.config import StateFile, get_state_path
+from mcp_memory.util.atomic_write import locked, write_json_atomic
 
 _KINDS_KEY = "kinds"
 

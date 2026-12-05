@@ -10,10 +10,12 @@ import urllib.error
 
 import pytest
 
-from mcp_memory import api_client, cli, dream, server
-from mcp_memory.api_client import ApiError, call
-from mcp_memory.path_resolver import normalize_path
+from mcp_memory import cli, server
+from mcp_memory.curation import dream
 from mcp_memory.storage import open_writable
+from mcp_memory.util.path_resolver import normalize_path
+from mcp_memory.web import api_client
+from mcp_memory.web.api_client import ApiError, call
 
 if TYPE_CHECKING:
     from collections.abc import Callable
