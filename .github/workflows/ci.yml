@@ -86,7 +86,7 @@ jobs:
   beir-ranking:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.head_ref != 'release-please--branches--main')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       UV_PYTHON_PREFERENCE: only-managed
       UV_PYTHON: "3.14"
@@ -132,6 +132,26 @@ jobs:
         with:
           path: ~/.cache/mcp-memory-beir
           key: ${{ steps.cache-key.outputs.key }}
+      - if: (steps.changes.outputs.changed || github.event_name == 'push')
+        id: embeddings
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/mcp-memory-beir-embed
+          key: ${{ steps.cache-key.outputs.key }}-embed-${{ github.run_id }}
+          restore-keys: ${{ steps.cache-key.outputs.key }}-embed-
+      - name: Embed the BEIR datasets
+        id: warm
+        if: github.event_name == 'push'
+        timeout-minutes: 40
+        run: |
+          before=$(stat -c %s ~/.cache/mcp-memory-beir-embed/vectors.db 2>/dev/null || echo 0)
+          just bench-beir-warm
+          if [ "$(stat -c %s ~/.cache/mcp-memory-beir-embed/vectors.db)" != "$before" ]; then echo "grew=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.warm.outputs.grew
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/mcp-memory-beir-embed
+          key: ${{ steps.cache-key.outputs.key }}-embed-${{ github.run_id }}
       - name: Compare BEIR ranking with the base
         if: steps.changes.outputs.changed
         timeout-minutes: 10
@@ -139,12 +159,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
+          EMBEDDINGS: ${{ steps.embeddings.outputs.cache-matched-key }}
         run: |
           labels=$(gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name')
           flags=""
           if grep -qx 'ranking-drop-accepted' <<< "$labels"; then flags="--allow-ranking-drop"; fi
+          dense=""
+          if [ -n "$EMBEDDINGS" ]; then dense="beir_dense=--dense"; else echo "No embedding cache yet: lexical ranking only." | tee -a "$GITHUB_STEP_SUMMARY"; fi
           status=0
-          just bench-beir-diff "$BASE_SHA" $flags > beir.txt || status=$?
+          just $dense bench-beir-diff "$BASE_SHA" $flags > beir.txt || status=$?
           cat beir.txt
           { echo '```'; cat beir.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"

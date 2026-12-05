@@ -92,6 +92,24 @@ def test_dump_writes_per_query_scores_of_the_checkouts_own_search(
     assert list(dump["toy+dense"]["scores"]) == ["q1"]
 
 
+def test_dump_reuses_cached_embeddings_without_loading_the_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_dataset(tmp_path / "toy")
+    args = ["--dense", "--cache", str(tmp_path), "--embed-cache", str(tmp_path / "embed.db"), "toy"]
+    monkeypatch.setattr(semantic, "fastembed_embedder", _keyword_embedder)
+    main(["--dump", str(tmp_path / "cold.json"), *args])
+
+    def _no_model(model: str) -> semantic.Embedder:
+        raise AssertionError(model)
+
+    monkeypatch.setattr(semantic, "fastembed_embedder", _no_model)
+    main(["--dump", str(tmp_path / "warm.json"), *args])
+
+    cold, warm = (json.loads((tmp_path / f"{n}.json").read_text()) for n in ("cold", "warm"))
+    assert warm["toy+dense"]["scores"] == cold["toy+dense"]["scores"]
+
+
 def test_dump_exits_incompatible_only_when_the_checkout_lacks_code_the_harness_calls(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
