@@ -8,6 +8,7 @@ Prints per-dataset and pooled nDCG@10, recall@10 and MRR, with a paired bootstra
 interval on the per-query difference, plus p50/p95 search milliseconds and index seconds.
 ``--dump`` writes the per-query scores of the checkout's own lexical ranking (plus the fused ranking with
 ``--dense``) to a file, and
+``--embed-cache`` keeps embeddings by model and text hash, so a later run loads the model only for new texts, and
 ``--compare`` compares two dumps (from different checkouts), exiting non-zero when the pooled
 nDCG@10 interval lies wholly below zero, unless ``--allow-ranking-drop`` is given. ``--dump`` exits
 with ``INCOMPATIBLE_EXIT`` when the checkout lacks code the harness calls.
@@ -18,19 +19,24 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
+import hashlib
 import io
 import json
 from pathlib import Path
 import random
 import re
+import sqlite3
 import statistics
 import sys
 import tempfile
 import time
 import urllib.request
 import zipfile
+
+import numpy as np
 
 from mcp_memory.search import semantic
 from mcp_memory.storage import Storage, open_writable
@@ -47,6 +53,7 @@ _PROJECT = "bench"
 _WEIGHTS = re.compile(r"bm25\(entities_fts, ([^)]*)\)")
 _METRICS = ("ndcg", "recall", "mrr")
 INCOMPATIBLE_EXIT = 3
+_LOCK_SECONDS = 600
 _WEIGHT_SPEC = re.compile(r"\s*\d+(\.\d+)?([\s,]+\d+(\.\d+)?){3}\s*")
 
 Scores = dict[str, tuple[float, float, float]]
@@ -241,6 +248,30 @@ def compare(
     return _paired(base_run, head_run, index_seconds)
 
 
+def _cached_embedder(model: str, path: Path) -> semantic.Embedder:
+    """Return an embedder that keeps vectors in the sqlite file at ``path`` and loads ``model`` only on a miss."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    loaded: list[semantic.Embedder] = []
+
+    def embed(texts: list[str]) -> list[list[float]]:
+        hashes = [hashlib.sha256(text.encode()).hexdigest() for text in texts]
+        with closing(sqlite3.connect(path, timeout=_LOCK_SECONDS)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS vectors (model, hash, vector, PRIMARY KEY (model, hash))")
+            sql = f"SELECT hash, vector FROM vectors WHERE model = ? AND hash IN ({','.join('?' * len(hashes))})"
+            found = dict(db.execute(sql, (model, *hashes)).fetchall())
+            missing = [(h, t) for h, t in zip(hashes, texts, strict=True) if h not in found]
+            if missing:
+                if not loaded:
+                    loaded.append(semantic.fastembed_embedder(model))
+                vectors = np.asarray(loaded[0]([t for _, t in missing]), dtype=np.float32)
+                rows = [(model, h, v.tobytes()) for (h, _), v in zip(missing, vectors, strict=True)]
+                db.executemany("INSERT OR IGNORE INTO vectors VALUES (?, ?, ?)", rows)
+                found.update({h: blob for _, h, blob in rows})
+        return [np.frombuffer(found[h], dtype=np.float32).tolist() for h in hashes]
+
+    return embed
+
+
 def _download(name: str, cache: Path) -> Path:
     """Downloads a dataset once. It extracts into a staging folder first, so a concurrent run never reads a part."""
     corpus = cache / name / "corpus.jsonl"
@@ -273,12 +304,18 @@ def _pool(pooled: Run, name: str, run: Run) -> None:
     pooled.millis.extend(run.millis)
 
 
-def _dump(datasets: list[str], cache: Path, out: Path, dense: bool) -> None:
+def _embedder_factory(embed_cache: Path | None) -> Callable[[str], semantic.Embedder]:
+    if embed_cache:
+        return lambda model: _cached_embedder(model, embed_cache)
+    return semantic.fastembed_embedder
+
+
+def _dump(datasets: list[str], cache: Path, out: Path, dense: bool, embed_cache: Path | None) -> None:
     dump = {}
     for name in datasets:
         print(f"{name}: scoring into {out.name}", file=sys.stderr, flush=True)
         rankers = (Ranker(), parse_ranker(f"{_WEIGHTS.search(reads._SEARCH_SQL)[1]}+dense")) if dense else (Ranker(),)
-        runs, seconds = _runs(_download(name, cache), rankers, semantic.fastembed_embedder)
+        runs, seconds = _runs(_download(name, cache), rankers, _embedder_factory(embed_cache))
         for key, run in zip((name, f"{name}+dense"), runs, strict=False):
             dump[key] = {"scores": run.scores, "millis": run.millis, "index_seconds": seconds}
     out.write_text(json.dumps(dump), encoding="utf-8")
@@ -325,6 +362,7 @@ def main(argv: list[str] | None = None) -> None:
         "--head", default=current.group(1) if current else None, help="ranker, default: the current weights"
     )
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "mcp-memory-beir")
+    parser.add_argument("--embed-cache", type=Path, help="sqlite file that keeps embeddings across runs")
     parser.add_argument("datasets", nargs="*", default=list(_DATASETS))
     args = parser.parse_args(argv)
     if args.fetch:
@@ -336,7 +374,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     if args.dump:
         try:
-            _dump(args.datasets, args.cache, args.dump, args.dense)
+            _dump(args.datasets, args.cache, args.dump, args.dense, args.embed_cache)
         except AttributeError as error:
             print(f"this checkout lacks code the harness calls: {error}", file=sys.stderr)
             raise SystemExit(INCOMPATIBLE_EXIT) from error
@@ -347,7 +385,7 @@ def main(argv: list[str] | None = None) -> None:
     pooled_base, pooled_head = Run({}, []), Run({}, [])
     pooled_index = 0.0
     for name in args.datasets:
-        (base, head), index_seconds = _runs(_download(name, args.cache), rankers, semantic.fastembed_embedder)
+        (base, head), index_seconds = _runs(_download(name, args.cache), rankers, _embedder_factory(args.embed_cache))
         print(_line(name, _paired(base, head, index_seconds)), flush=True)
         _pool(pooled_base, name, base)
         _pool(pooled_head, name, head)

@@ -113,6 +113,13 @@ ranking_paths := "src/mcp_memory/storage src/mcp_memory/migrations src/mcp_memor
 
 # Set to --dense (just beir_dense=--dense bench-beir-diff) to also score the fused bm25+embedding ranker.
 beir_dense := ""
+beir_embed_cache := env("HOME") / ".cache/mcp-memory-beir-embed/vectors.db"
+beir_embed_flag := if beir_dense == "" { "" } else { "--embed-cache " + quote(beir_embed_cache) }
+beir_uv_extra := if beir_dense == "" { "" } else { "--extra semantic" }
+
+# Embed the BEIR diff datasets into the embedding cache, so bench-beir-diff --dense skips the model.
+bench-beir-warm:
+    {{uv_run}} --extra semantic python -m tests.eval.beir_bench --dump "$(mktemp)" --dense --embed-cache {{quote(beir_embed_cache)}} {{beir_diff_datasets}}
 
 # Compare BEIR ranking per query with ref's when ranking code changed. Fails on a pooled nDCG@10 drop.
 bench-beir-diff ref="origin/main" *args:
@@ -126,15 +133,15 @@ bench-beir-diff ref="origin/main" *args:
     git worktree add --detach "$base_dir" {{ref}} >&2 || exit 1
     trap 'git worktree remove --force "$base_dir"; rm -r "$dumps"' EXIT
     cp tests/eval/beir_bench.py "$base_dir/tests/eval/beir_bench.py"
-    (cd "$base_dir" && uv sync --locked >&2) || exit 1
+    (cd "$base_dir" && uv sync --locked {{beir_uv_extra}} >&2) || exit 1
     if ! incompatible=$(cd "$base_dir" && uv run python -c 'from tests.eval.beir_bench import INCOMPATIBLE_EXIT; print(INCOMPATIBLE_EXIT)'); then
         echo "No base measurement: {{ref}} lacks code the harness imports."
         exit 0
     fi
-    (cd "$base_dir" && {{low}} uv run python -m tests.eval.beir_bench --dump "$dumps/base.json" {{beir_dense}} {{beir_diff_datasets}} >&2) &
+    (cd "$base_dir" && {{low}} uv run {{beir_uv_extra}} python -m tests.eval.beir_bench --dump "$dumps/base.json" {{beir_dense}} {{beir_embed_flag}} {{beir_diff_datasets}} >&2) &
     base_pid=$!
     head_status=0
-    {{uv_run}} python -m tests.eval.beir_bench --dump "$dumps/head.json" {{beir_dense}} {{beir_diff_datasets}} >&2 || head_status=$?
+    {{uv_run}} {{beir_uv_extra}} python -m tests.eval.beir_bench --dump "$dumps/head.json" {{beir_dense}} {{beir_embed_flag}} {{beir_diff_datasets}} >&2 || head_status=$?
     base_status=0
     wait "$base_pid" || base_status=$?
     if [ "$head_status" -ne 0 ]; then exit 2; fi
