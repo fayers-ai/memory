@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.12.0](https://github.com/fayers-ai/memory/compare/v0.11.0...v0.12.0) (2026-12-05)
+
+
+### Features
+
+#### eval
+
+* fail PRs whose ranking changes drop BEIR nDCG@10 ([#395](https://github.com/fayers-ai/memory/issues/395)) ([66cc646](https://github.com/fayers-ai/memory/commit/66cc646c95efc777ba6ea396b370eeeb6c93de4c))
+
+#### search
+
+* weight name and observation matches above entity type and project matches ([#375](https://github.com/fayers-ai/memory/issues/375)) ([2efba8f](https://github.com/fayers-ai/memory/commit/2efba8fdab50d32f5faac362eb947df64a15dfcb))
+
+#### semantic
+
+* re-embed entities whose text changed ([#407](https://github.com/fayers-ai/memory/issues/407)) ([41efb24](https://github.com/fayers-ai/memory/commit/41efb240400d924776daf981271e1e687fb109d1))
+
+#### visualise
+
+* render the panels with Preact ([#399](https://github.com/fayers-ai/memory/issues/399)) ([0cbc798](https://github.com/fayers-ai/memory/commit/0cbc79865eba6df844a025f5957ebd165fe977ec))
+
+
+### Bug Fixes
+
+#### search
+
+* scan the FTS index first on older SQLite ([#409](https://github.com/fayers-ai/memory/issues/409)) ([f32e35d](https://github.com/fayers-ai/memory/commit/f32e35d56a0cbe39f46619bf924faba1a0c889e2))
+
 ## [0.11.0](https://github.com/fayers-ai/memory/compare/v0.10.0...v0.11.0) (2026-12-05)
 
 
