@@ -8,7 +8,7 @@ Every event carries the OS, the Python version and the version tags. For llm-pro
 
 Size ranges are powers of ten: the database size in MB, and the entity, project, link and linked-entity counts.
 
-The table names each event's field groups. [`telemetry.py`](https://github.com/fayers-ai/memory/blob/main/src/mcp_memory/telemetry.py) builds each event and holds the exact fields and the idle delay.
+The table names each event's field groups. [`telemetry.py`](https://github.com/fayers-ai/memory/blob/main/src/mcp_memory/usage/telemetry.py) builds each event and holds the exact fields and the idle delay.
 
 | Event | When | What |
 |---|---|---|

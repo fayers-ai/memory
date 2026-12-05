@@ -24,10 +24,7 @@ import tempfile
 import time
 from typing import TYPE_CHECKING, cast
 
-from . import activity, backup, dream_status, telemetry
-from .atomic_write import write_json_atomic
-from .audit import audit_graph, propose_plan
-from .config import (
+from mcp_memory.config import (
     DREAM_SESSION_ENV,
     get_backup_enabled,
     get_capture_enabled,
@@ -51,12 +48,19 @@ from .config import (
     get_memory_url,
     get_pi_agent_dir,
 )
+from mcp_memory.db import backup
+from mcp_memory.search.tool_names import MUTATING_TOOLS
+from mcp_memory.storage import open_readonly, open_writable
+from mcp_memory.storage.operations.maintenance import GC_DOWNVOTE_FLOOR
+from mcp_memory.usage import telemetry
+from mcp_memory.util.atomic_write import write_json_atomic
+from mcp_memory.util.jsonc import read_config, write_config
+from mcp_memory.web import activity
+
+from . import dream_status
+from .audit import audit_graph, propose_plan
 from .github_issues import IssueStates
-from .jsonc import read_config, write_config
 from .plan_apply import apply_safe_steps, archive_stale, resolve_done_tasks
-from .storage import open_readonly, open_writable
-from .storage.operations.maintenance import GC_DOWNVOTE_FLOOR
-from .tool_names import MUTATING_TOOLS
 
 __all__ = ["dream_status", "shutil", "time"]
 
@@ -67,7 +71,7 @@ if TYPE_CHECKING:
 
     from mcp.server.mcpserver import Context
 
-    from .storage.repositories.capture import CapturedTurn
+    from mcp_memory.storage.repositories.capture import CapturedTurn
 
 
 class SpawnResult(dream_status.RunMetrics):

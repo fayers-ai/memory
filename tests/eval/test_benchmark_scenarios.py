@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import eval as ranking_eval
+from mcp_memory.usage import eval as ranking_eval
 from tests import SeedEntity, rank_of, seed_store
 
 if TYPE_CHECKING:

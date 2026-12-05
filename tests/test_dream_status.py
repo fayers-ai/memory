@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mcp_memory import dream_status
+from mcp_memory.curation import dream_status
 
 
 @pytest.fixture(autouse=True)

@@ -13,13 +13,13 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .storage import open_writable
+from mcp_memory.storage import open_writable
 
 if TYPE_CHECKING:
     from datetime import datetime
     from pathlib import Path
 
-    from .storage import Storage
+    from mcp_memory.storage import Storage
 
 DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
 _BATCH = 64

@@ -11,13 +11,13 @@ from datetime import UTC, datetime
 import json
 from typing import TYPE_CHECKING, Any
 
-from .migrations.schema import MIGRATIONS
-from .models import Relation, validate_provenance, validate_triggers
+from mcp_memory.migrations.schema import MIGRATIONS
+from mcp_memory.models import Relation, validate_provenance, validate_triggers
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from .storage import Storage
+    from mcp_memory.storage import Storage
 
 EXPORT_FORMAT = "mcp-memory-export"
 EXPORT_FORMAT_VERSION = 2

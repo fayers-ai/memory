@@ -16,7 +16,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mcp_memory import backup, cli, config, dream
+from mcp_memory import cli, config
+from mcp_memory.curation import dream
+from mcp_memory.db import backup
 from mcp_memory.storage import open_writable
 
 
@@ -55,7 +57,7 @@ class TestEmbed:
     def test_embeds_entities_of_the_local_database(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        from mcp_memory import semantic
+        from mcp_memory.search import semantic
         from mcp_memory.storage import open_writable
 
         db_path = tmp_path / "memory.db"

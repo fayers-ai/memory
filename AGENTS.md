@@ -37,7 +37,7 @@ Rules shared by every repo, such as commits, PRs and Copilot review, are in [.gi
 
 ```sh
 MCP_MEMORY_DB_PATH=/tmp/mem-snapshot.db uv run python - <<'PY'
-from mcp_memory.payload import payload_size
+from mcp_memory.usage.payload import payload_size
 from mcp_memory.server import search_nodes
 
 for project, query in [("global", "user preferences"), ("mcp-memory", "budgeting")]:

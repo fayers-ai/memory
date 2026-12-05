@@ -20,9 +20,6 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import Response
 import uvicorn
 
-from . import activity, backup, dream, metrics, provenance_backfill, telemetry, usefulness
-from .activity import record_tool
-from .api import register_api_routes
 from .config import (
     get_backup_enabled,
     get_backup_interval_seconds,
@@ -33,7 +30,8 @@ from .config import (
     resolve_port,
     unread_env_names,
 )
-from .dedupe import dedupe_read
+from .curation import dream
+from .db import backup, provenance_backfill
 from .models import (
     MAX_VOTE_MAGNITUDE,
     TRIGGER_ACTIONS,
@@ -45,12 +43,17 @@ from .models import (
     Relation,
     normalize_relation_type,
 )
-from .payload import compact_json
+from .search.dedupe import dedupe_read
 from .storage import GraphResult, NodeList, open_writable
 from .storage.pure.ranking import ARCHIVE_STALE_DAYS
 from .storage.pure.rows import reject_status_observation, strip_redundant_labels
 from .storage.repositories.entities import KEEP_USER_TOMBSTONES
-from .visualise import register_visualise_routes
+from .usage import metrics, telemetry, usefulness
+from .usage.payload import compact_json
+from .web import activity
+from .web.activity import record_tool
+from .web.api import register_api_routes
+from .web.visualise import register_visualise_routes
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -453,7 +456,7 @@ def _get_db() -> Storage:
 
 @functools.cache
 def _embedder() -> Callable[[list[str]], list[list[float]]]:
-    from .semantic import fastembed_embedder  # ruff: ignore[import-outside-top-level] - optional extra
+    from .search.semantic import fastembed_embedder  # ruff: ignore[import-outside-top-level] - optional extra
 
     return fastembed_embedder()
 
@@ -463,7 +466,7 @@ def _semantic_order(db: Storage, project: str, query: str, limit: int) -> list[s
     if not get_semantic_enabled():
         return None
     try:
-        from .semantic import DEFAULT_MODEL, fused_names  # ruff: ignore[import-outside-top-level] - optional extra
+        from .search.semantic import DEFAULT_MODEL, fused_names  # ruff: ignore[import-outside-top-level] - optional extra
 
         names = fused_names(db, _embedder(), DEFAULT_MODEL, project, query, limit=limit)
     except (ImportError, SystemExit):

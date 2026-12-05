@@ -17,10 +17,13 @@ from llm_prompts import (
 )
 import pytest
 
-from mcp_memory import activity, dream, metrics, nudge_count, server, telemetry
-from mcp_memory.eval import clear_cache
+from mcp_memory import server
+from mcp_memory.curation import dream
 from mcp_memory.models import Relation
-from mcp_memory.nudge_count import NudgeKind
+from mcp_memory.usage import metrics, nudge_count, telemetry
+from mcp_memory.usage.eval import clear_cache
+from mcp_memory.usage.nudge_count import NudgeKind
+from mcp_memory.web import activity
 
 from . import SeedEntity, seed_store, soft_delete_store
 from .eval.eval_fixture import mark_used

@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import api, api_client, server
+from mcp_memory import server
+from mcp_memory.web import api, api_client
 
 if TYPE_CHECKING:
     from collections.abc import Callable

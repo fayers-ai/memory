@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mcp_memory.eval import EvalReport
+from mcp_memory.usage.eval import EvalReport
 from tests.eval.eval_baseline import (
     RANKING_METRICS,
     Baseline,

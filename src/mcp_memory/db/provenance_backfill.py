@@ -7,8 +7,8 @@ import json
 import re
 from typing import TYPE_CHECKING
 
-from mcp_memory.backup import backup_database
 from mcp_memory.config import get_backup_dir
+from mcp_memory.db.backup import backup_database
 from mcp_memory.storage.services.provenance import raise_provenance
 
 if TYPE_CHECKING:

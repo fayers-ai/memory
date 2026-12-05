@@ -11,8 +11,8 @@ import sqlite3
 
 import pytest
 
-from mcp_memory import backup
 from mcp_memory.config import get_db_path
+from mcp_memory.db import backup
 from mcp_memory.storage import open_readonly, open_writable
 
 

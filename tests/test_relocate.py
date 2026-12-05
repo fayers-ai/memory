@@ -10,7 +10,7 @@ import pytest
 
 from mcp_memory import cli
 from mcp_memory.config import get_db_path, get_default_db_path
-from mcp_memory.relocate import (
+from mcp_memory.db.relocate import (
     parse_db_path_from_plist,
     parse_db_path_from_systemd,
     relocate_db,

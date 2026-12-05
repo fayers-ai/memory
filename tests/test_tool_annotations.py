@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 
-from mcp_memory import server, tool_names
+from mcp_memory import server
+from mcp_memory.search import tool_names
 
 
 class TestToolAnnotations:

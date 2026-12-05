@@ -20,12 +20,12 @@ import sqlite3
 import time
 from typing import TYPE_CHECKING
 
-from .config import get_eval_cache_ttl_seconds
-from .storage import open_readonly
-from .storage.pure.sql import parse_date
+from mcp_memory.config import get_eval_cache_ttl_seconds
+from mcp_memory.storage import open_readonly
+from mcp_memory.storage.pure.sql import parse_date
 
 if TYPE_CHECKING:
-    from .storage import Storage
+    from mcp_memory.storage import Storage
 
 __all__ = ["time"]
 

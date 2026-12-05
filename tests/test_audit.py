@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from mcp_memory import api, cli, github_issues, server
-from mcp_memory.audit import audit_graph, propose_plan
+from mcp_memory import cli, server
+from mcp_memory.curation import github_issues
+from mcp_memory.curation.audit import audit_graph, propose_plan
 from mcp_memory.models import Relation
 from mcp_memory.storage.pure.rows import hash_observation
 from mcp_memory.storage.services.ids import (
@@ -16,6 +17,7 @@ from mcp_memory.storage.services.ids import (
     get_or_create_project_id,
     get_or_create_relation_type_id,
 )
+from mcp_memory.web import api
 from tests import soft_delete_store
 
 if TYPE_CHECKING:

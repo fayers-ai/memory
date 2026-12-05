@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory.eval import EvalReport
+from mcp_memory.usage.eval import EvalReport
 from tests.eval.eval_harness import (
     MeasuredChange,
     _build_eval_fixture,

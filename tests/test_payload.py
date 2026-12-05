@@ -12,9 +12,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import payload, server
+from mcp_memory import server
 from mcp_memory.models import Relation
 from mcp_memory.storage import open_writable
+from mcp_memory.usage import payload
 
 from . import SeedEntity, seed_store
 

@@ -11,15 +11,11 @@ from cline_hooks.core import state as hook_state
 import pytest
 from starlette.testclient import TestClient
 
-from mcp_memory import (
-    api_client,
-    cli,
-    config,
-    eval as ranking_eval,
-    github_issues,
-    server,
-)
+from mcp_memory import cli, config, server
+from mcp_memory.curation import github_issues
 from mcp_memory.storage import open_writable
+from mcp_memory.usage import eval as ranking_eval
+from mcp_memory.web import api_client
 
 if TYPE_CHECKING:
     from collections.abc import Callable

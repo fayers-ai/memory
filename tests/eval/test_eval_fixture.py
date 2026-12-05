@@ -15,10 +15,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import eval as ranking_eval
 from mcp_memory.storage import open_writable
 from mcp_memory.storage.operations.maintenance import GC_DOWNVOTE_FLOOR
 from mcp_memory.storage.pure.ranking import _VOTE_SCALE, _VOTE_WEIGHT
+from mcp_memory.usage import eval as ranking_eval
 
 from .eval_baseline import RANKING_METRICS
 from .eval_fixture import (

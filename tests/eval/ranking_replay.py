@@ -11,16 +11,17 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest import mock
 
-from mcp_memory import server, usefulness
-from mcp_memory.eval import evaluate
+from mcp_memory import server
 from mcp_memory.storage.operations import reads
+from mcp_memory.usage import usefulness
+from mcp_memory.usage.eval import evaluate
 from tests.eval.eval_baseline import Baseline
 from tests.eval.size_baseline import _serving
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from mcp_memory.eval import EvalReport, LabelledQuery
+    from mcp_memory.usage.eval import EvalReport, LabelledQuery
 
     from .eval_fixture import EvalFixture
 

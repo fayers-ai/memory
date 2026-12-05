@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from mcp_memory.eval import EvalReport
+    from mcp_memory.usage.eval import EvalReport
 
 BASELINE_PATH = Path(__file__).with_name("baseline.json")
 

@@ -15,15 +15,15 @@ from datetime import UTC, datetime, timedelta
 import itertools
 from typing import TYPE_CHECKING, cast
 
-from mcp_memory.eval import evaluate
 from mcp_memory.models import Relation
+from mcp_memory.usage.eval import evaluate
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
-    from mcp_memory.eval import EvalReport, LabelledQuery
     from mcp_memory.storage import Storage
+    from mcp_memory.usage.eval import EvalReport, LabelledQuery
 
 _FIXTURE_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 _K = 10

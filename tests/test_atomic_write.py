@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mcp_memory.atomic_write import locked
+from mcp_memory.util.atomic_write import locked
 
 
 def test_lock_file_is_private_and_a_linked_lock_path_is_refused(tmp_path: Path) -> None:

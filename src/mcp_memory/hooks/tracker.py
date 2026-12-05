@@ -10,8 +10,8 @@ import uuid
 
 from cline_hooks.core.state import PluginStateStore
 
-from mcp_memory.atomic_write import locked
 from mcp_memory.config import StateFile, get_state_path
+from mcp_memory.util.atomic_write import locked
 
 logger = logging.getLogger("hooks")
 

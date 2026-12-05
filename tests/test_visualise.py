@@ -13,16 +13,13 @@ import httpx
 from mcp.server.mcpserver import MCPServer
 import pytest
 
-from mcp_memory import (
-    activity,
-    dream,
-    dream_status,
-    eval as eval_module,
-)
+from mcp_memory.curation import dream, dream_status
 from mcp_memory.models import MAX_VOTE_MAGNITUDE, VALID_STATUSES, Relation
 from mcp_memory.server import build_http_app
 from mcp_memory.storage.pure.rows import hash_observation
-from mcp_memory.visualise import (
+from mcp_memory.usage import eval as eval_module
+from mcp_memory.web import activity
+from mcp_memory.web.visualise import (
     get_all_graph_data,
     get_entity_observations,
     get_project_paths,

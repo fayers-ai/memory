@@ -6,7 +6,15 @@ import ast
 from pathlib import Path
 
 _SOURCE = Path(__file__).parent.parent / "src" / "mcp_memory"
-_DB_OPENERS = ("storage/", "server.py", "eval.py", "relocate.py", "backup.py", "dream.py", "semantic.py")
+_DB_OPENERS = (
+    "storage/",
+    "server.py",
+    "usage/eval.py",
+    "db/relocate.py",
+    "db/backup.py",
+    "curation/dream.py",
+    "search/semantic.py",
+)
 _OPENER_NAMES = {"open_readonly", "open_writable"}
 
 

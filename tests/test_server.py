@@ -15,13 +15,15 @@ from unittest.mock import MagicMock
 import pytest
 import uvicorn
 
-from mcp_memory import dream, semantic, server
+from mcp_memory import server
 from mcp_memory.config import get_max_observation_chars
+from mcp_memory.curation import dream
 from mcp_memory.models import Relation
-from mcp_memory.path_resolver import normalize_path
+from mcp_memory.search import semantic
 from mcp_memory.server import _GLOBAL_PROJECT, _ensure_project_root, _validate_and_extract_relations
 from mcp_memory.storage import open_writable
 from mcp_memory.storage.pure.rows import hash_observation
+from mcp_memory.util.path_resolver import normalize_path
 from tests import obs_contents, soft_delete_store
 
 if TYPE_CHECKING:

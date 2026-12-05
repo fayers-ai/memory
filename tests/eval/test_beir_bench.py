@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
-from mcp_memory import semantic
+from mcp_memory.search import semantic
 from tests.eval.beir_bench import compare, parse_ranker
 
 if TYPE_CHECKING:

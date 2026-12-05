@@ -16,11 +16,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import (
-    cli,
-    eval as ranking_eval,
-)
+from mcp_memory import cli
 from mcp_memory.storage.pure import ranking
+from mcp_memory.usage import eval as ranking_eval
 from tests import backdate_store, rank_of
 from tests.eval.eval_harness import (
     _FIXTURE_LATER,

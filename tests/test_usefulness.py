@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory import usefulness
+from mcp_memory.usage import usefulness
 
 if TYPE_CHECKING:
     from mcp_memory.models import Entity, Relation

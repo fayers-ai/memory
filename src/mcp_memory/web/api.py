@@ -12,15 +12,16 @@ from typing import TYPE_CHECKING, Any
 
 from starlette.responses import JSONResponse
 
-from .audit import audit_graph, propose_plan
-from .config import get_capture_enabled
-from .dream import heavy_dreaming_runnable
-from .eval import evaluate_cached_async
-from .export_import import export_database, import_projects, validate_export
-from .github_issues import IssueStates
-from .metrics import usage_report
-from .path_resolver import normalize_path
-from .plan_apply import apply_safe_steps, archive_stale, resolve_done_tasks
+from mcp_memory.config import get_capture_enabled
+from mcp_memory.curation.audit import audit_graph, propose_plan
+from mcp_memory.curation.dream import heavy_dreaming_runnable
+from mcp_memory.curation.github_issues import IssueStates
+from mcp_memory.curation.plan_apply import apply_safe_steps, archive_stale, resolve_done_tasks
+from mcp_memory.db.export_import import export_database, import_projects, validate_export
+from mcp_memory.usage.eval import evaluate_cached_async
+from mcp_memory.usage.metrics import usage_report
+from mcp_memory.util.path_resolver import normalize_path
+
 from .visualise import get_project_paths
 
 if TYPE_CHECKING:
@@ -29,8 +30,8 @@ if TYPE_CHECKING:
     from mcp.server.mcpserver import MCPServer
     from starlette.requests import Request
 
-    from .models import Entity
-    from .storage import Storage
+    from mcp_memory.models import Entity
+    from mcp_memory.storage import Storage
 
 _START_OBSERVATION_CHARS = 80
 _START_PROJECT_RELATIONS = 15

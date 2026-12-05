@@ -735,7 +735,7 @@ MIGRATIONS: list[Migration] = [
         statements=[
             # Durable per-call usage telemetry: one row per @_track-wrapped MCP tool call.
             # input_bytes/output_bytes are payload_size() byte-count PROXIES for token cost
-            # (see payload.py), NOT a real tokenizer. options is a JSON object of the
+            # (see usage/payload.py), NOT a real tokenizer. options is a JSON object of the
             # explicitly-passed, allowlisted scalar options (never raw query/content text).
             # Not in the FTS projection, so no trigger changes are required.
             """CREATE TABLE IF NOT EXISTS tool_calls (

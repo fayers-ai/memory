@@ -13,8 +13,10 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from mcp_memory import dream, dream_status, server, tool_names
+from mcp_memory import server
 from mcp_memory.config import get_db_path
+from mcp_memory.curation import dream, dream_status
+from mcp_memory.search import tool_names
 from mcp_memory.storage import open_writable
 
 if TYPE_CHECKING:

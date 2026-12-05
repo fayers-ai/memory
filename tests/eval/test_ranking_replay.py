@@ -6,11 +6,11 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from mcp_memory.eval import iter_labelled_queries
 from mcp_memory.storage import open_writable
 from mcp_memory.storage.operations import reads
 from mcp_memory.storage.pure import ranking
 from mcp_memory.storage.pure.ranking import score_row
+from mcp_memory.usage.eval import iter_labelled_queries
 from tests.eval.eval_harness import _GATE_METRICS
 from tests.eval.ranking_replay import measure
 

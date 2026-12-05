@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from mcp_memory import semantic
+from mcp_memory.search import semantic
 
 if TYPE_CHECKING:
     from mcp_memory.storage import Storage

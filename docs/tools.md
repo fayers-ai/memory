@@ -45,7 +45,7 @@ Reads sort observations by vote and trim them to the character budget. Each obse
 - A stored provenance only rises (`user` > `observed` > `inferred` > none). A duplicate add raises it. Only `edit_observation` can lower it.
 - A dream pass cannot set provenance, and cannot delete, trim, merge away or downvote a `user` observation or an entity that holds one. Its writes take a live copy's provenance, never `user`. It cannot create a project root over a deleted entity that holds a `user` observation.
 - Orphan GC never removes an entity that holds a `user` observation.
-- On first start, the server tags untagged observations from their opening words, once, after a backup. The word list is in [`provenance_backfill.py`](https://github.com/fayers-ai/memory/blob/main/src/mcp_memory/provenance_backfill.py).
+- On first start, the server tags untagged observations from their opening words, once, after a backup. The word list is in [`provenance_backfill.py`](https://github.com/fayers-ai/memory/blob/main/src/mcp_memory/db/provenance_backfill.py).
 
 ### Triggers
 

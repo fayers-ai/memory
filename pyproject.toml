@@ -86,7 +86,7 @@ extend-ignore = [
 "tests/eval/regen_eval_baseline.py" = ["print"]
 "tests/eval/regen_size_baseline.py" = ["print"]
 "src/mcp_memory/migrations/schema.py" = ["line-too-long"]
-"src/mcp_memory/visualise.py" = [
+"src/mcp_memory/web/visualise.py" = [
     "line-too-long",
     "unused-function-argument",
     "typing-only-third-party-import",
@@ -99,7 +99,7 @@ extend-ignore = [
     "start-process-with-partial-path",
     "import-outside-top-level",
 ]
-"src/mcp_memory/dream.py" = [
+"src/mcp_memory/curation/dream.py" = [
     "subprocess-without-shell-equals-true",
     "start-process-with-partial-path",
     "async-function-with-timeout",

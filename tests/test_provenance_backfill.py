@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from mcp_memory import server
-from mcp_memory.provenance_backfill import backfill_once
+from mcp_memory.db.provenance_backfill import backfill_once
 
 if TYPE_CHECKING:
     from pathlib import Path

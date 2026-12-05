@@ -17,8 +17,8 @@ import re
 import time
 from typing import NotRequired, TypedDict, cast
 
-from .atomic_write import locked, write_json_atomic
-from .config import StateFile, get_state_path
+from mcp_memory.config import StateFile, get_state_path
+from mcp_memory.util.atomic_write import locked, write_json_atomic
 
 __all__ = ["time"]
 

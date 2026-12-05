@@ -15,7 +15,7 @@ import functools
 from typing import TYPE_CHECKING
 
 from mcp_memory import server
-from mcp_memory.payload import payload_size
+from mcp_memory.usage.payload import payload_size
 
 from .eval_fixture import _PROJECTS, _TOPICS
 
