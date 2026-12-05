@@ -75,7 +75,7 @@
 | src/mcp\_memory/web/activity.py                      |      113 |        3 |     97% |153-154, 204 |
 | src/mcp\_memory/web/api.py                           |      119 |        5 |     96% |79, 180, 211, 215-216 |
 | src/mcp\_memory/web/api\_client.py                   |       21 |        3 |     86% | 28, 32-33 |
-| src/mcp\_memory/web/visualise.py                     |      237 |        7 |     97% |184, 263-264, 281-282, 373, 377 |
+| src/mcp\_memory/web/visualise.py                     |      236 |        7 |     97% |181, 260-261, 278-279, 370, 374 |
 | tests/\_\_init\_\_.py                                |       43 |        1 |     98% |        85 |
 | tests/conftest.py                                    |       81 |        4 |     95% |     32-35 |
 | tests/eval/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
@@ -144,7 +144,9 @@
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      742 |        2 |     99% |  195, 201 |
 | tests/test\_visualise\_browser.py                    |      191 |        4 |     98% |     75-78 |
-| **TOTAL**                                            | **21215** |  **502** | **98%** |           |
+| tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
+| tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
+| **TOTAL**                                            | **21234** |  **502** | **98%** |           |
 
 
 ## Setup coverage badge
