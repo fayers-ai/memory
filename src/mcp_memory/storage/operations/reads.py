@@ -89,7 +89,7 @@ _SEARCH_SQL = (
     "e.location IS NOT NULL OR EXISTS (SELECT 1 FROM observations o "
     "WHERE o.entity_id = e.id AND o.deleted_at IS NULL AND o.points_external = 1) AS points_external "
     "FROM entities_fts fts "
-    "JOIN entities e ON fts.rowid = e.id "
+    "CROSS JOIN entities e ON fts.rowid = e.id "
     "JOIN entity_types et ON e.entity_type_id = et.id "
     "JOIN projects p ON e.project_id = p.id "
     "WHERE entities_fts MATCH ? AND e.deleted_at IS NULL"
