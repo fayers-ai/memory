@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Coverage for src/mcp_memory/usefulness.py: 95%</title>
+    <title>Coverage for src/mcp_memory/usage/usefulness.py: 95%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
     <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -11,7 +11,7 @@
 <header>
     <div class="content">
         <h1>
-            <span class="text">Coverage for </span><b>src<span class="sep">/</span>mcp_memory<span class="sep">/</span>usefulness.py</b>:
+            <span class="text">Coverage for </span><b>src<span class="sep">/</span>mcp_memory<span class="sep">/</span>usage<span class="sep">/</span>usefulness.py</b>:
             <span class="pc_cov">95%</span>
         </h1>
         <aside id="help_panel_wrapper">
@@ -60,12 +60,12 @@
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">3<span class="text"> excluded</span></button>
         </h2>
         <p class="text">
-            <a id="prevFileLink" class="nav" href="z_3352f668749ccb62_tool_paths_py.html">&#xab; prev</a> &nbsp; &nbsp;
+            <a id="prevFileLink" class="nav" href="z_fec1833c8a4b595a_telemetry_py.html">&#xab; prev</a> &nbsp; &nbsp;
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
-            <a id="nextFileLink" class="nav" href="z_3352f668749ccb62_visualise_py.html">&#xbb; next</a>
+            <a id="nextFileLink" class="nav" href="z_6dcae1e5b25a653e_atomic_write_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-05 20:45 +0000
+            created at 2026-12-05 20:50 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -97,13 +97,13 @@
     <p class="run"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t"><span class="key">from</span> <span class="nam">typing</span> <span class="key">import</span> <span class="nam">TYPE_CHECKING</span><span class="op">,</span> <span class="nam">Any</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t"><span class="key">import</span> <span class="nam">uuid</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">activity</span> <span class="key">import</span> <span class="nam">names_from_write_kwargs</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">config</span> <span class="key">import</span> <span class="nam">get_auto_vote_max_per_day</span><span class="op">,</span> <span class="nam">get_auto_vote_window_seconds</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">models</span> <span class="key">import</span> <span class="nam">VALID_STATUSES</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="nam">tool_names</span> <span class="key">import</span> <span class="nam">SEARCH_TOOLS</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">config</span> <span class="key">import</span> <span class="nam">get_auto_vote_max_per_day</span><span class="op">,</span> <span class="nam">get_auto_vote_window_seconds</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">models</span> <span class="key">import</span> <span class="nam">VALID_STATUSES</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">search</span><span class="op">.</span><span class="nam">tool_names</span> <span class="key">import</span> <span class="nam">SEARCH_TOOLS</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">web</span><span class="op">.</span><span class="nam">activity</span> <span class="key">import</span> <span class="nam">names_from_write_kwargs</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t"><span class="key">if</span> <span class="nam">TYPE_CHECKING</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="exc show_exc"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="key">from</span> <span class="op">.</span><span class="nam">storage</span> <span class="key">import</span> <span class="nam">Storage</span>&nbsp;</span><span class="r"></span></p>
+    <p class="exc show_exc"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">storage</span> <span class="key">import</span> <span class="nam">Storage</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t"><span class="com"># Ranked-retrieval tools whose hits are recorded as surfacings. read_graph and direct lookups</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t"><span class="com"># are excluded: their ordering is recency/identity, not relevance, so ranking quality is moot.</span>&nbsp;</span><span class="r"></span></p>
@@ -216,12 +216,12 @@
 <footer>
     <div class="content">
         <p>
-            <a class="nav" href="z_3352f668749ccb62_tool_paths_py.html">&#xab; prev</a> &nbsp; &nbsp;
+            <a class="nav" href="z_fec1833c8a4b595a_telemetry_py.html">&#xab; prev</a> &nbsp; &nbsp;
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
-            <a class="nav" href="z_3352f668749ccb62_visualise_py.html">&#xbb; next</a>
+            <a class="nav" href="z_6dcae1e5b25a653e_atomic_write_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-05 20:45 +0000
+            created at 2026-12-05 20:50 +0000
         </p>
     </div>
 </footer>

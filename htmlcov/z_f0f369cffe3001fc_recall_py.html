@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_f0f369cffe3001fc_review_tracker_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-05 20:45 +0000
+            created at 2026-12-05 20:50 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -98,11 +98,11 @@
     <p class="run"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t"><span class="key">from</span> <span class="nam">cline_hooks</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">protocol</span> <span class="key">import</span> <span class="nam">get_protocol</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t"><span class="key">from</span> <span class="nam">cline_hooks</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">vocabulary</span> <span class="key">import</span> <span class="nam">FILE_EDIT_TOOLS</span><span class="op">,</span> <span class="nam">FILE_READ_TOOLS</span><span class="op">,</span> <span class="nam">CanonicalTool</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span> <span class="key">import</span> <span class="nam">api_client</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">atomic_write</span> <span class="key">import</span> <span class="nam">write_json_atomic</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">config</span> <span class="key">import</span> <span class="nam">StateFile</span><span class="op">,</span> <span class="nam">get_state_path</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">git_read</span> <span class="key">import</span> <span class="nam">GitReader</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">hooks</span><span class="op">.</span><span class="nam">tracker</span> <span class="key">import</span> <span class="nam">take_unseen</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">config</span> <span class="key">import</span> <span class="nam">StateFile</span><span class="op">,</span> <span class="nam">get_state_path</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">hooks</span><span class="op">.</span><span class="nam">tracker</span> <span class="key">import</span> <span class="nam">take_unseen</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">util</span><span class="op">.</span><span class="nam">atomic_write</span> <span class="key">import</span> <span class="nam">write_json_atomic</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">util</span><span class="op">.</span><span class="nam">git_read</span> <span class="key">import</span> <span class="nam">GitReader</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t"><span class="key">from</span> <span class="nam">mcp_memory</span><span class="op">.</span><span class="nam">web</span> <span class="key">import</span> <span class="nam">api_client</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t"><span class="key">if</span> <span class="nam">TYPE_CHECKING</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="exc show_exc"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">    <span class="key">from</span> <span class="nam">collections</span><span class="op">.</span><span class="nam">abc</span> <span class="key">import</span> <span class="nam">Mapping</span>&nbsp;</span><span class="r"></span></p>
@@ -342,7 +342,7 @@
             <a class="nav" href="z_f0f369cffe3001fc_review_tracker_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-05 20:45 +0000
+            created at 2026-12-05 20:50 +0000
         </p>
     </div>
 </footer>
