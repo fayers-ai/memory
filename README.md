@@ -80,7 +80,7 @@
 | tests/conftest.py                                    |       81 |        4 |     95% |     32-35 |
 | tests/eval/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | tests/eval/badge\_endpoints.py                       |       27 |        1 |     96% |        48 |
-| tests/eval/beir\_bench.py                            |      168 |       29 |     83% |97, 240-243, 247-253, 257-283, 287 |
+| tests/eval/beir\_bench.py                            |      236 |       28 |     88% |105, 248-257, 331-333, 344-356, 360 |
 | tests/eval/compare\_baseline.py                      |      206 |        3 |     99% |123, 135, 349 |
 | tests/eval/eval\_baseline.py                         |       21 |        0 |    100% |           |
 | tests/eval/eval\_fixture.py                          |      255 |        3 |     99% |590-591, 609 |
@@ -91,7 +91,7 @@
 | tests/eval/regen\_baseline.py                        |       28 |        1 |     96% |        71 |
 | tests/eval/size\_baseline.py                         |       45 |        0 |    100% |           |
 | tests/eval/test\_badge\_endpoints.py                 |       23 |        0 |    100% |           |
-| tests/eval/test\_beir\_bench.py                      |       45 |        0 |    100% |           |
+| tests/eval/test\_beir\_bench.py                      |      102 |        0 |    100% |           |
 | tests/eval/test\_benchmark\_scenarios.py             |       58 |        0 |    100% |           |
 | tests/eval/test\_compare\_baseline.py                |      258 |        0 |    100% |           |
 | tests/eval/test\_eval\_baseline.py                   |       26 |        0 |    100% |           |
@@ -144,7 +144,7 @@
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      762 |        2 |     99% |  195, 201 |
 | tests/test\_visualise\_browser.py                    |      134 |        4 |     97% |     66-69 |
-| **TOTAL**                                            | **21053** |  **503** | **98%** |           |
+| **TOTAL**                                            | **21178** |  **502** | **98%** |           |
 
 
 ## Setup coverage badge
