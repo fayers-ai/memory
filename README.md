@@ -142,9 +142,9 @@
 | tests/test\_tool\_schemas.py                         |       71 |        0 |    100% |           |
 | tests/test\_tracker.py                               |       82 |        0 |    100% |           |
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
-| tests/test\_visualise.py                             |      762 |        2 |     99% |  195, 201 |
-| tests/test\_visualise\_browser.py                    |      134 |        4 |     97% |     66-69 |
-| **TOTAL**                                            | **21178** |  **502** | **98%** |           |
+| tests/test\_visualise.py                             |      742 |        2 |     99% |  195, 201 |
+| tests/test\_visualise\_browser.py                    |      191 |        4 |     98% |     75-78 |
+| **TOTAL**                                            | **21215** |  **502** | **98%** |           |
 
 
 ## Setup coverage badge
