@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 import json
+import os
 from typing import TYPE_CHECKING, Any
 
 from cline_hooks.core import state as hook_state
@@ -24,6 +26,17 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from mcp_memory.storage import Storage
+
+
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """Make the real stdout and stderr blocking again before the summary.
+
+    A node process sharing the pipe in a parallel `just ci` can leave it non-blocking.
+    """
+    capture = session.config.pluginmanager.getplugin("capturemanager")
+    with capture.global_and_fixture_disabled() if capture else nullcontext():
+        for fd in (1, 2):
+            os.set_blocking(fd, True)
 
 
 @pytest.fixture(autouse=True)
