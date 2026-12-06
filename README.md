@@ -6,7 +6,7 @@
 |----------------------------------------------------- | -------: | -------: | ------: | --------: |
 | conftest.py                                          |       20 |        3 |     85% |14, 16, 27 |
 | src/mcp\_memory/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
-| src/mcp\_memory/cli.py                               |      836 |       80 |     90% |202, 209-212, 231-236, 254-267, 272-281, 314, 326, 380, 383, 627, 653, 660-661, 676-678, 692-693, 700-701, 705-707, 790-792, 878-879, 903, 1015-1016, 1021-1023, 1050-1051, 1115-1122, 1131-1133, 1185-1186, 1470, 1472, 1474, 1480-1482, 1518-1520 |
+| src/mcp\_memory/cli.py                               |      835 |       81 |     90% |204, 211-214, 233-238, 256-269, 274-283, 316, 328, 381-383, 623, 649, 656-657, 672-674, 693-694, 701-702, 706-708, 791-793, 879-880, 904, 1016-1017, 1022-1024, 1051-1052, 1116-1123, 1132-1134, 1186-1187, 1471, 1473, 1475, 1481-1483, 1519-1521 |
 | src/mcp\_memory/config.py                            |      263 |        3 |     99% |386-387, 521 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
@@ -18,7 +18,7 @@
 | src/mcp\_memory/db/backup.py                         |       99 |        4 |     96% |   130-133 |
 | src/mcp\_memory/db/export\_import.py                 |       76 |        3 |     96% | 53-54, 89 |
 | src/mcp\_memory/db/provenance\_backfill.py           |       26 |        0 |    100% |           |
-| src/mcp\_memory/db/relocate.py                       |       50 |        2 |     96% |     33-34 |
+| src/mcp\_memory/db/relocate.py                       |       73 |        3 |     96% | 37-38, 49 |
 | src/mcp\_memory/hooks/\_\_init\_\_.py                |        0 |        0 |    100% |           |
 | src/mcp\_memory/hooks/plugin.py                      |      579 |       27 |     95% |192-193, 312, 314, 342, 493, 752-753, 758-766, 788, 832, 913, 916-918, 939, 946-950, 1014 |
 | src/mcp\_memory/hooks/recall.py                      |      170 |        4 |     98% |105, 125, 130, 191 |
@@ -128,7 +128,7 @@
 | tests/test\_plan\_apply.py                           |      361 |        0 |    100% |           |
 | tests/test\_provenance\_backfill.py                  |       39 |        0 |    100% |           |
 | tests/test\_recall.py                                |       52 |        0 |    100% |           |
-| tests/test\_relocate.py                              |      208 |        0 |    100% |           |
+| tests/test\_relocate.py                              |      279 |        0 |    100% |           |
 | tests/test\_review\_tracker.py                       |       44 |        0 |    100% |           |
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
 | tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
@@ -146,7 +146,7 @@
 | tests/test\_visualise\_browser.py                    |      191 |        4 |     98% |     75-78 |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **21310** |  **500** | **98%** |           |
+| **TOTAL**                                            | **21403** |  **502** | **98%** |           |
 
 
 ## Setup coverage badge

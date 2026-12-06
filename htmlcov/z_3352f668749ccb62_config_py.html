@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_54b2ba6017aaa3e4_audit_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-06 01:57 +0000
+            created at 2026-12-06 04:05 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -412,9 +412,9 @@
     <p class="run"><span class="n"><a id="t330" href="#t330">330</a></span><span class="t">    <span class="key">return</span> <span class="nam">load_settings</span><span class="op">(</span><span class="op">)</span><span class="op">.</span><span class="nam">url</span> <span class="key">or</span> <span class="fst">f&quot;</span><span class="fst">http://localhost:</span><span class="op">{</span><span class="nam">resolve_port</span><span class="op">(</span><span class="op">)</span><span class="op">}</span><span class="fst">/mcp</span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t331" href="#t331">331</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t332" href="#t332">332</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t333" href="#t333">333</a></span><span class="t"><span class="key">def</span> <span class="nam">is_server_reachable</span><span class="op">(</span><span class="nam">timeout</span><span class="op">:</span> <span class="nam">float</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">bool</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t334" href="#t334">334</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return whether a process accepts connections on the memory URL&#x27;s host and port.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t335" href="#t335">335</a></span><span class="t">    <span class="nam">parsed</span> <span class="op">=</span> <span class="nam">urlparse</span><span class="op">(</span><span class="nam">get_memory_url</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t333" href="#t333">333</a></span><span class="t"><span class="key">def</span> <span class="nam">is_server_reachable</span><span class="op">(</span><span class="nam">timeout</span><span class="op">:</span> <span class="nam">float</span><span class="op">,</span> <span class="nam">url</span><span class="op">:</span> <span class="nam">str</span> <span class="op">|</span> <span class="key">None</span> <span class="op">=</span> <span class="key">None</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">bool</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t334" href="#t334">334</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return whether a process accepts connections on the host and port of url, by default the memory URL.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t335" href="#t335">335</a></span><span class="t">    <span class="nam">parsed</span> <span class="op">=</span> <span class="nam">urlparse</span><span class="op">(</span><span class="nam">url</span> <span class="key">or</span> <span class="nam">get_memory_url</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t336" href="#t336">336</a></span><span class="t">    <span class="key">try</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t337" href="#t337">337</a></span><span class="t">        <span class="nam">socket</span><span class="op">.</span><span class="nam">create_connection</span><span class="op">(</span><span class="op">(</span><span class="nam">parsed</span><span class="op">.</span><span class="nam">hostname</span> <span class="key">or</span> <span class="str">&quot;localhost&quot;</span><span class="op">,</span> <span class="nam">parsed</span><span class="op">.</span><span class="nam">port</span> <span class="key">or</span> <span class="num">80</span><span class="op">)</span><span class="op">,</span> <span class="nam">timeout</span><span class="op">=</span><span class="nam">timeout</span><span class="op">)</span><span class="op">.</span><span class="nam">close</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t338" href="#t338">338</a></span><span class="t">    <span class="key">except</span> <span class="nam">OSError</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -684,7 +684,7 @@
             <a class="nav" href="z_54b2ba6017aaa3e4_audit_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-06 01:57 +0000
+            created at 2026-12-06 04:05 +0000
         </p>
     </div>
 </footer>
