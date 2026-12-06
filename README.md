@@ -42,7 +42,7 @@ Settings are in `~/.config/mcp-memory/config.toml` (under `$XDG_CONFIG_HOME` whe
 - `no_service`: when true, `setup-service` and `install` leave launchd and systemd alone. Use it when you run the server yourself
 - `dream_enabled`, `dream_heavy_enabled`: curate memory while idle
 
-`mcp-memory settings schema` prints every setting. See [configuration](docs/configuration.md).
+`mcp-memory dev schema` prints every setting. See [configuration](docs/configuration.md).
 
 ## As an llm-prompts overlay
 

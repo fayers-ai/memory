@@ -4,10 +4,75 @@ from __future__ import annotations
 
 import argparse
 from importlib.metadata import version
+from typing import TYPE_CHECKING
 
 from mcp_memory.config import _DEFAULT_PORT, get_db_path, get_surfaced_retention_days, resolve_port
 
+if TYPE_CHECKING:
+    from collections.abc import Collection
+
 _TEARDOWN_AGENTS = ("antigravity", "claude-code", "codex", "copilot", "kiro", "opencode", "pi")
+
+
+def _list_public_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser], hidden: Collection[str]) -> None:
+    """List the subcommands in the usage, leaving out the hidden ones."""
+    sub.metavar = "{" + ",".join(name for name in sub.choices if name not in hidden) + "}"
+
+
+def _add_eval_args(evaluate_cmd: argparse.ArgumentParser) -> None:
+    """Add the flags of the ranking-quality eval command."""
+    evaluate_cmd.add_argument(
+        "--k",
+        type=int,
+        default=10,
+        help="Rank cutoff for precision@k (default: 10)",
+    )
+    retention_days = get_surfaced_retention_days()
+    retention_note = (
+        "telemetry is never pruned, so this reaches back to the oldest recorded retrieval"
+        if retention_days < 0
+        else f"telemetry is pruned after ~{retention_days} days, so this cannot reach further back"
+    )
+    evaluate_cmd.add_argument(
+        "--since",
+        default=None,
+        help=(
+            "Only score retrievals surfaced on or after this point (relative "
+            f"'30m'/'1h'/'7d'/'2w'/'3mo' or ISO date); {retention_note}"
+        ),
+    )
+    evaluate_cmd.add_argument(
+        "--min-content-tokens",
+        type=int,
+        default=0,
+        help=(
+            "Exclude queries with fewer whitespace-separated tokens than this (e.g. the "
+            "single word 'task') from the labelled set (default: 0, no filtering)"
+        ),
+    )
+
+
+def _add_metrics_args(metrics_cmd: argparse.ArgumentParser) -> None:
+    """Add the flags of the usage metrics command."""
+    metrics_cmd.add_argument(
+        "--since",
+        default=None,
+        help=("Only include calls on or after this instant (relative '30m'/'1h'/'7d'/'2w'/'3mo' or ISO date)."),
+    )
+
+
+def _add_dev_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    """Add the `dev` command group of commands for developing mcp-memory."""
+    dev_sub = sub.add_parser("dev", help="Commands for developing mcp-memory").add_subparsers(
+        dest="dev_command", required=True
+    )
+    _add_eval_args(
+        dev_sub.add_parser("eval", help="Report search-ranking quality over recorded retrieval telemetry (read-only)")
+    )
+    _add_metrics_args(
+        dev_sub.add_parser("metrics", help="Report per-tool usage metrics (byte-size proxies and option frequency).")
+    )
+    dev_sub.add_parser("schema", help="Print the JSON schema of the config file settings")
 
 
 def _add_utils_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -43,50 +108,10 @@ def _add_utils_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
         help="Implies --propose-plan: first apply the safe (needs_review false) steps and archive stale entities",
     )
 
-    evaluate_cmd = utils_sub.add_parser(
-        "eval",
-        help="Report search-ranking quality over recorded retrieval telemetry (read-only)",
-    )
-    evaluate_cmd.add_argument(
-        "--k",
-        type=int,
-        default=10,
-        help="Rank cutoff for precision@k (default: 10)",
-    )
-    retention_days = get_surfaced_retention_days()
-    retention_note = (
-        "telemetry is never pruned, so this reaches back to the oldest recorded retrieval"
-        if retention_days < 0
-        else f"telemetry is pruned after ~{retention_days} days, so this cannot reach further back"
-    )
-    evaluate_cmd.add_argument(
-        "--since",
-        default=None,
-        help=(
-            "Only score retrievals surfaced on or after this point (relative "
-            f"'30m'/'1h'/'7d'/'2w'/'3mo' or ISO date); {retention_note}"
-        ),
-    )
-    evaluate_cmd.add_argument(
-        "--min-content-tokens",
-        type=int,
-        default=0,
-        help=(
-            "Exclude queries with fewer whitespace-separated tokens than this (e.g. the "
-            "single word 'task') from the labelled set (default: 0, no filtering)"
-        ),
-    )
-
-    metrics_cmd = utils_sub.add_parser(
-        "metrics", help="Report per-tool usage metrics (byte-size proxies and option frequency)."
-    )
-    metrics_cmd.add_argument(
-        "--since",
-        default=None,
-        help=("Only include calls on or after this instant (relative '30m'/'1h'/'7d'/'2w'/'3mo' or ISO date)."),
-    )
-
     utils_sub.add_parser("telemetry-flush", help="Send the running server's pending usage telemetry now")
+    _add_eval_args(utils_sub.add_parser("eval"))
+    _add_metrics_args(utils_sub.add_parser("metrics"))
+    _list_public_commands(utils_sub, hidden=("eval", "metrics"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -124,10 +149,8 @@ def build_parser() -> argparse.ArgumentParser:
     dream.add_argument("--wait", action="store_true", help=argparse.SUPPRESS)
 
     _add_utils_parser(sub)
-
-    settings = sub.add_parser("settings", help="Show the settings of the config file")
-    settings_sub = settings.add_subparsers(dest="settings_command", required=True)
-    settings_sub.add_parser("schema", help="Print the JSON schema of the config file settings")
+    _add_dev_parser(sub)
+    sub.add_parser("settings").add_subparsers(dest="settings_command", required=True).add_parser("schema")
 
     embed_cmd = sub.add_parser("embed", help="Embed entities for semantic search (needs the semantic extra)")
     embed_cmd.add_argument("--model", default=None, help="fastembed model name (default: BAAI/bge-small-en-v1.5)")
@@ -184,4 +207,5 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
 
+    _list_public_commands(sub, hidden=("settings",))
     return parser

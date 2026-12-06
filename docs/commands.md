@@ -2,7 +2,7 @@
 
 `mcp-memory` with no arguments runs the server in the foreground. Run `mcp-memory <command> --help` for flags.
 
-`utils audit`, `utils eval`, `utils metrics`, `export` and `import` call the running server at `MCP_MEMORY_URL` and fail when it is not reachable. `utils migrate-db` and `utils restore` work on the database file directly.
+`utils audit`, `dev eval`, `dev metrics`, `export` and `import` call the running server at `MCP_MEMORY_URL` and fail when it is not reachable. `utils migrate-db` and `utils restore` work on the database file directly.
 
 | Command | What it does |
 |---|---|
@@ -13,14 +13,16 @@
 | `uninstall copilot` | Remove the server from VS Code's `mcp.json` |
 | `teardown` | Remove the service and the server from agent configs, keeping the database |
 | `utils audit` | Hygiene report on the graph |
-| `utils eval` | Search ranking quality |
-| `utils metrics` | Tool usage report |
+| `dev eval` | Search ranking quality |
+| `dev metrics` | Tool usage report |
 | `utils telemetry-flush` | Send the running server's pending usage telemetry now |
 | `embed` | Embed new and changed entities for semantic search (needs the `semantic` extra) |
 | `export` / `import` | Back up or merge projects |
 | `utils restore` | Replace the database with a backup |
 | `utils migrate-db` | Move the database to the default path |
-| `settings schema` | Print the JSON schema of the config file settings |
+| `dev schema` | Print the JSON schema of the config file settings |
+
+The old names `utils eval`, `utils metrics` and `settings schema` still work until the next release.
 
 ## install
 
@@ -57,7 +59,7 @@ Read-only unless `--apply` is given. Prints a JSON report of graph hygiene probl
 ## eval
 
 ```bash
-mcp-memory utils eval
+mcp-memory dev eval
 ```
 
 Read-only. Scores search ranking from recorded retrieval telemetry.
@@ -65,7 +67,7 @@ Read-only. Scores search ranking from recorded retrieval telemetry.
 ## metrics
 
 ```bash
-mcp-memory utils metrics
+mcp-memory dev metrics
 ```
 
 Prints JSON usage per tool: call counts, input and output bytes, and option use. Bytes stand in for tokens.

@@ -1313,6 +1313,21 @@ def _cmd_utils(args: argparse.Namespace) -> None:
     handlers[args.utils_command](args)
 
 
+def _cmd_schema(_args: argparse.Namespace) -> None:
+    """Print the JSON schema of the config file settings."""
+    print(json.dumps(settings_export()["schema"], indent=2))
+
+
+def _cmd_dev(args: argparse.Namespace) -> None:
+    """Dispatch the `dev` subcommand to its handler."""
+    handlers: dict[str, Callable[[argparse.Namespace], None]] = {
+        "eval": _cmd_eval,
+        "metrics": _cmd_metrics,
+        "schema": _cmd_schema,
+    }
+    handlers[args.dev_command](args)
+
+
 def main() -> None:
     """CLI entry point: no args = serve, setup-service = install as service."""
     parser = build_parser()
@@ -1322,7 +1337,8 @@ def main() -> None:
         "restart": lambda _: _cmd_restart(),
         "dream": _cmd_dream,
         "utils": _cmd_utils,
-        "settings": lambda _: print(json.dumps(settings_export()["schema"], indent=2)),
+        "dev": _cmd_dev,
+        "settings": _cmd_schema,
         "export": _cmd_export,
         "embed": _cmd_embed,
         "import": _cmd_import,

@@ -24,10 +24,10 @@ from mcp_memory.storage import open_writable
 
 
 def _eval_since_help() -> str:
-    """Return the rendered help text of `mcp-memory utils eval --since`."""
-    utils = cli_parser.build_parser()._subparsers._group_actions[0].choices["utils"]  # type: ignore[union-attr]
+    """Return the rendered help text of `mcp-memory dev eval --since`."""
+    dev = cli_parser.build_parser()._subparsers._group_actions[0].choices["dev"]  # type: ignore[union-attr]
     action = next(
-        a for a in utils._subparsers._group_actions[0].choices["eval"]._actions if "--since" in a.option_strings
+        a for a in dev._subparsers._group_actions[0].choices["eval"]._actions if "--since" in a.option_strings
     )
     return str(action.help)
 
@@ -43,15 +43,6 @@ class TestVersion:
 
         assert exc.value.code == 0
         assert capsys.readouterr().out == f"mcp-memory {version('mcp-memory')}\n"
-
-
-class TestUtilsGroup:
-    @pytest.mark.parametrize("name", ["migrate-db", "audit", "eval", "metrics"])
-    def test_maintenance_commands_live_under_utils_only(self, name: str) -> None:
-        parser = cli_parser.build_parser()
-        with pytest.raises(SystemExit):
-            parser.parse_args([name])
-        assert parser.parse_args(["utils", name, *(["--all-projects"] if name == "audit" else [])]).command == "utils"
 
 
 class TestEmbed:
@@ -1882,7 +1873,7 @@ class TestInstallAntigravity:
 def test_settings_schema_prints_the_settings_json_schema(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(cli.sys, "argv", ["mcp-memory", "settings", "schema"])
+    monkeypatch.setattr(cli.sys, "argv", ["mcp-memory", "dev", "schema"])
     cli.main()
     schema = json.loads(capsys.readouterr().out)
     assert schema["properties"]["dream_enabled"]["default"] is False
