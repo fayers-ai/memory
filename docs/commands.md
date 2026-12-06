@@ -15,12 +15,12 @@
 | `audit` | Hygiene report on the graph |
 | `dev eval` | Search ranking quality |
 | `dev metrics` | Tool usage report |
-| `utils telemetry-flush` | Send the running server's pending usage telemetry now |
 | `embed` | Embed new and changed entities for semantic search (needs the `semantic` extra) |
 | `export` / `import` | Back up or merge projects |
 | `restore` | Replace the database with a backup |
-| `utils migrate-db` | Move the database to the default path |
 | `dev schema` | Print the JSON schema of the config file settings |
+
+`--help` leaves out `utils migrate-db`, which moves the database to the default path, and `utils telemetry-flush`, which sends the running server's pending usage telemetry now.
 
 The old names `utils audit`, `utils restore`, `utils eval`, `utils metrics` and `settings schema` still work until the next release.
 

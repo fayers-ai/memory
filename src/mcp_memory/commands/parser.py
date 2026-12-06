@@ -93,9 +93,8 @@ def _add_audit_args(audit: argparse.ArgumentParser) -> None:
 
 
 def _add_utils_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    """Add the `utils` command group of maintenance and diagnostic subcommands."""
-    utils = sub.add_parser("utils", help="Maintenance and diagnostic commands")
-    utils_sub = utils.add_subparsers(dest="utils_command", required=True)
+    """Add the hidden `utils` command group of maintenance commands that other tools run."""
+    utils_sub = sub.add_parser("utils").add_subparsers(dest="utils_command", required=True)
 
     migrate = utils_sub.add_parser(
         "migrate-db",
@@ -213,5 +212,5 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
 
-    _list_public_commands(sub, hidden=("settings",))
+    _list_public_commands(sub, hidden=("settings", "utils"))
     return parser
