@@ -21,7 +21,6 @@ from mcp_memory.curation import dream
 from mcp_memory.models import Relation
 from mcp_memory.search import semantic
 from mcp_memory.server import _GLOBAL_PROJECT, _ensure_project_root, _validate_and_extract_relations
-from mcp_memory.storage import open_writable
 from mcp_memory.storage.pure.rows import hash_observation
 from mcp_memory.util.path_resolver import normalize_path
 from tests import obs_contents, soft_delete_store
@@ -30,16 +29,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from mcp_memory.storage import Storage
-
-
-@pytest.fixture
-def server_db(tmp_path: Path) -> Iterator[Storage]:
-    """Point the server's module-level db singleton at a fresh database."""
-    manager = open_writable(tmp_path / "server.db")
-    original = server._db
-    server._db = manager
-    yield manager
-    server._db = original
 
 
 class _StructuredTools:
@@ -100,7 +89,7 @@ class TestValidateEntityTypes:
             _validate_and_extract_relations("proj", [{"name": "x", "entityType": "changelog", "observations": []}])
 
     def test_user_preferences_requires_relation(self) -> None:
-        with pytest.raises(ValueError, match=r"requires at least one relation.*inline"):
+        with pytest.raises(ValueError, match=r"requires at least one relation.*inside each entity"):
             _validate_and_extract_relations(
                 "proj",
                 [
@@ -122,7 +111,7 @@ class TestValidateEntityTypes:
             _validate_and_extract_relations("proj", [entity])
 
     def test_pattern_requires_relation(self) -> None:
-        with pytest.raises(ValueError, match=r"requires at least one relation.*inline"):
+        with pytest.raises(ValueError, match=r"requires at least one relation.*relations:\[\{target:'<entity name>'"):
             _validate_and_extract_relations(
                 "proj", [{"name": "pattern/x", "entityType": "pattern", "observations": []}]
             )

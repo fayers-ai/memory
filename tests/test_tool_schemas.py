@@ -5,28 +5,12 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Iterator
 import re
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 import pytest
 
 from mcp_memory import server
-from mcp_memory.storage import open_writable
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
-    from mcp_memory.storage import Storage
-
-
-@pytest.fixture
-def server_db(tmp_path: Path) -> Iterator[Storage]:
-    """Point the server's module-level db singleton at a fresh database."""
-    manager = open_writable(tmp_path / "server.db")
-    original = server._db
-    server._db = manager
-    yield manager
-    server._db = original
 
 
 def _schema_nodes(node: object) -> Iterator[dict[str, Any]]:
@@ -44,6 +28,9 @@ def _input_schemas() -> list[dict[str, Any]]:
 
 
 class TestPrunedInputSchemas:
+    def test_unknown_arguments_are_not_allowed(self) -> None:
+        assert all(schema["additionalProperties"] is False for schema in _input_schemas())
+
     def test_no_string_titles(self) -> None:
         for schema in _input_schemas():
             assert not [n for n in _schema_nodes(schema) if isinstance(n.get("title"), str)]
@@ -99,6 +86,19 @@ class TestValidationUnchanged:
             ),
         ):
             asyncio.run(server.mcp.call_tool("add_observations", batch))
+
+    def test_an_unknown_argument_is_rejected_with_the_expected_arguments(self) -> None:
+        call = {"project": "p", "entities": [], "relations": [{"from": "a", "to": "b", "relationType": "x"}]}
+        with pytest.raises(ToolError, match=r"(?s)relations\n  Extra inputs are not permitted.*Expected arguments"):
+            asyncio.run(server.mcp.call_tool("create_entities", call))
+
+    def test_a_missing_relation_target_suggests_creating_it_in_the_same_call(self) -> None:
+        entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
+        entity["relations"] = [{"target": "feature/p/missing", "type": "relates-to"}]
+        error = server.create_entities("p", [entity]).content[0].text
+        assert error.startswith("Target entity 'feature/p/missing' not found in project 'p'")
+        assert "in the same create_entities call" in error
+        assert "type prefix" in error
 
     def test_context_window_arguments_are_accepted_but_hidden_and_include_seen_is_advertised(self) -> None:
         asyncio.run(server.mcp.call_tool("read_graph", {"project": "p", "context_window_id": "w", "context_turn": 1}))
