@@ -68,9 +68,19 @@ class RelationRepository:
         """Create relations between entities, ignoring duplicates and reviving soft-deleted ones."""
         with self._conn.transaction():
             for relation in relations:
-                source_id, target_id = self._endpoint_ids(
-                    relation.source_project or project, relation.source, relation.target, relation.target_project
-                )
+                write_project = relation.source_project or project
+                try:
+                    source_id, target_id = self._endpoint_ids(
+                        write_project, relation.source, relation.target, relation.target_project
+                    )
+                except ValueError as e:
+                    missing_target = str(e).startswith(f"Target entity '{relation.target}' not found")
+                    if not missing_target or relation.target_project in {None, write_project}:
+                        raise
+                    raise ValueError(
+                        f"{e} (create it in project '{relation.target_project}' first, or drop target_project "
+                        f"to link within '{write_project}')"
+                    ) from e
                 if source_id == target_id:
                     raise ValueError(f"Self-referential relation not allowed: '{relation.source}'")
                 source_type = get_entity_type_name(self._conn, source_id)

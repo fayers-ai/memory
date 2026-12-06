@@ -28,6 +28,11 @@ def _input_schemas() -> list[dict[str, Any]]:
 
 
 class TestPrunedInputSchemas:
+    def test_unknown_arguments_are_not_allowed_except_where_hidden_arguments_are_accepted(self) -> None:
+        tools = {tool.name: tool.input_schema for tool in asyncio.run(server.mcp.list_tools())}
+        assert "additionalProperties" not in tools["read_graph"]
+        assert tools["create_entities"]["additionalProperties"] is False
+
     def test_no_string_titles(self) -> None:
         for schema in _input_schemas():
             assert not [n for n in _schema_nodes(schema) if isinstance(n.get("title"), str)]
@@ -83,6 +88,39 @@ class TestValidationUnchanged:
             ),
         ):
             asyncio.run(server.mcp.call_tool("add_observations", batch))
+
+    def test_a_missing_relation_target_suggests_creating_it_in_the_same_call(self) -> None:
+        entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
+        entity["relations"] = [{"target": "feature/p/missing", "type": "relates-to"}]
+        error = server.create_entities("p", [entity]).content[0].text
+        assert error.startswith("Target entity 'feature/p/missing' not found in project 'p'")
+        assert "in the same create_entities call" in error
+        assert "type prefix" in error
+
+    def test_a_missing_relation_target_in_another_project_says_to_create_it_there(self) -> None:
+        entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
+        entity["relations"] = [{"target": "feature/q/missing", "type": "relates-to", "target_project": "q"}]
+        error = server.create_entities("p", [entity]).content[0].text
+        assert error.startswith("Target entity 'feature/q/missing' not found: project 'q' does not exist")
+        assert "create it in project 'q' first" in error
+
+    def test_a_soft_deleted_relation_target_points_to_restore_not_create(self) -> None:
+        for project, target_project in [("p", None), ("q", "q")]:
+            gone = {"name": f"feature/{project}/gone", "entityType": "feature", "observations": ["a"]}
+            gone["relations"] = [{"target": f"project/{project}", "type": "part-of"}]
+            server.create_entities(project, [gone])
+            server.delete_entity(project, gone["name"])
+            entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
+            entity["relations"] = [{"target": gone["name"], "type": "relates-to", "target_project": target_project}]
+            error = server.create_entities("p", [entity]).content[0].text
+            assert f"restore_entity(project='{project}', name='{gone['name']}')" in error
+            assert "create it" not in error
+
+    def test_task_without_relation_is_shown_only_the_implements_shape(self) -> None:
+        with pytest.raises(ValueError, match=r"requires at least one relation") as error:
+            server._validate_and_extract_relations("p", [{"name": "task/x", "entityType": "task", "observations": []}])
+        assert "relates-to" not in str(error.value)
+        assert "type:'implements'" in str(error.value)
 
     def test_context_window_arguments_are_accepted_but_hidden_and_include_seen_is_advertised(self) -> None:
         asyncio.run(server.mcp.call_tool("read_graph", {"project": "p", "context_window_id": "w", "context_turn": 1}))

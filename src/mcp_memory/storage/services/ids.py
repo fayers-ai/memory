@@ -70,8 +70,16 @@ def entity_not_found(
     """Build a not-found error naming up to three entities in the project closest to ``name``.
 
     Names that extend ``name`` as a path prefix (``name/...``) come first, then the closest by spelling.
-    ``deleted`` suggests soft-deleted entities instead of live ones. A live lookup also points to search_nodes.
+    ``deleted`` suggests soft-deleted entities instead of live ones. A live lookup also points to search_nodes,
+    and a soft-deleted ``name`` points to restore_entity.
     """
+    if not deleted and connection.query_one(
+        "SELECT 1 FROM entities WHERE project_id = ? AND name = ? AND deleted_at IS NOT NULL", (project_id, name)
+    ):
+        return ValueError(
+            f"{label} '{name}' in project '{project}' is deleted, so it is not found. Restore it with "
+            f"restore_entity(project='{project}', name='{name}'), since re-creating it purges its history"
+        )
     state = "deleted_at IS NOT NULL" if deleted else "deleted_at IS NULL"
     suggestions = [
         str(row["name"])
