@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import sqlite3
+import subprocess
 
 import pytest
 
@@ -214,6 +215,7 @@ class TestMigrateDbCommand:
         restarted: list[str] = []
         monkeypatch.setattr(cli, "_detect_service_db_path", lambda: str(old))
         monkeypatch.setattr(cli, "_stop_service", lambda: True)
+        monkeypatch.setattr(cli, "_server_is_running", lambda: False)
         monkeypatch.setattr(cli, "_cmd_setup_service", lambda args: restarted.append(args.db_path))
 
         with pytest.raises(SystemExit):
@@ -221,6 +223,54 @@ class TestMigrateDbCommand:
 
         assert restarted == [str(old.resolve())]
         assert old.exists()
+
+    def test_refuses_while_a_server_still_runs_after_the_service_stops(
+        self, shared_home: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        old = shared_home / ".local" / "share" / "llm-prompts" / "mcp-memory" / "data" / "memory.db"
+        old.parent.mkdir(parents=True)
+        _make_db(old)
+        restarted: list[str] = []
+        monkeypatch.setattr(cli, "_detect_service_db_path", lambda: str(old))
+        monkeypatch.setattr(cli, "_stop_service", lambda: True)
+        monkeypatch.setattr(cli, "_server_is_running", lambda: True)
+        monkeypatch.setattr(cli, "_cmd_setup_service", lambda args: restarted.append(args.db_path))
+
+        with pytest.raises(SystemExit):
+            cli._cmd_migrate_db(argparse.Namespace(source=None))
+
+        assert restarted == [str(old.resolve())]
+        assert old.exists()
+        assert not get_default_db_path().exists()
+
+    @pytest.mark.parametrize("euid", [0, 1000])
+    def test_leaves_the_database_when_the_systemd_stop_fails(
+        self, shared_home: Path, monkeypatch: pytest.MonkeyPatch, euid: int
+    ) -> None:
+        old = shared_home / ".local" / "share" / "llm-prompts" / "mcp-memory" / "data" / "memory.db"
+        old.parent.mkdir(parents=True)
+        _make_db(old)
+        unit = shared_home / "mcp-memory.service"
+        unit.write_text(f"[Service]\nEnvironment=MCP_MEMORY_DB_PATH={old}\n", encoding="utf-8")
+        calls: list[list[str]] = []
+        monkeypatch.setattr(cli, "_SYSTEMD_UNIT", unit)
+        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", shared_home / "absent.plist")
+        monkeypatch.setattr(cli.platform, "system", lambda: "Linux")
+        monkeypatch.setattr(cli.os, "geteuid", lambda: euid)
+        monkeypatch.setattr(cli, "_server_is_running", lambda: True)
+        monkeypatch.setattr(
+            cli.subprocess,
+            "run",
+            lambda argv, **_: calls.append(argv) or subprocess.CompletedProcess(argv, 1, "", "a password is required"),
+        )
+
+        with pytest.raises(SystemExit):
+            cli._cmd_migrate_db(argparse.Namespace(source=None))
+
+        prefix = [] if euid == 0 else ["sudo", "-n"]
+        assert calls == [[*prefix, "systemctl", "stop", unit.name]]
+        assert old.exists()
+        assert not get_default_db_path().exists()
 
 
 class TestParseServiceConfig:
