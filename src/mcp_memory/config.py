@@ -330,9 +330,9 @@ def get_memory_url() -> str:
     return load_settings().url or f"http://localhost:{resolve_port()}/mcp"
 
 
-def is_server_reachable(timeout: float) -> bool:
-    """Return whether a process accepts connections on the memory URL's host and port."""
-    parsed = urlparse(get_memory_url())
+def is_server_reachable(timeout: float, url: str | None = None) -> bool:
+    """Return whether a process accepts connections on the host and port of url, by default the memory URL."""
+    parsed = urlparse(url or get_memory_url())
     try:
         socket.create_connection((parsed.hostname or "localhost", parsed.port or 80), timeout=timeout).close()
     except OSError:

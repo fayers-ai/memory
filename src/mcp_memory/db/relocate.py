@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import errno
+import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
+import tempfile
 
 _PLIST_DB_RE = re.compile(
     r"<key>MCP_MEMORY_DB_PATH</key>\s*<string>([^<]+)</string>",
@@ -36,11 +40,33 @@ def _entity_count(path: Path) -> int:
         conn.close()
 
 
+def _move(source: Path, target: Path) -> None:
+    """Rename source to target, copying through a temporary file beside target across filesystems."""
+    try:
+        source.replace(target)
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+        fd, name = tempfile.mkstemp(prefix=f".{target.name}.", dir=target.parent)
+        temp = Path(name)
+        try:
+            with source.open("rb") as original, os.fdopen(fd, "wb") as copy:
+                shutil.copyfileobj(original, copy)
+                copy.flush()
+                os.fsync(copy.fileno())
+            temp.replace(target)
+        except BaseException:
+            temp.unlink(missing_ok=True)
+            raise
+        source.unlink()
+
+
 def relocate_db(source: Path, target: Path) -> int:
     """Move a memory database from source to target, returning entities moved.
 
-    Checkpoints the WAL into the main file first, refuses to overwrite a target that
-    already contains entities, and removes leftover source sidecar files. A no-op
+    Checkpoints the WAL into the main file first and refuses to move while the WAL still
+    holds writes, so the source stays whole on any failure. Refuses to overwrite a target
+    that already contains entities, and removes leftover source sidecar files. A no-op
     (returns 0) when source and target resolve to the same path.
     """
     source = Path(source).expanduser().resolve()
@@ -54,9 +80,7 @@ def relocate_db(source: Path, target: Path) -> int:
     if target.exists() and _entity_count(target) > 0:
         raise ValueError(f"Target '{target}' already contains data; refusing to overwrite")
 
-    # Best-effort: collapse the WAL into the main file. If the DB is locked (a reader or a
-    # not-fully-stopped service still holds it), skip this - the sidecars are moved alongside
-    # the main file below so no committed data is lost either way.
+    # Collapse the WAL into the main file. A lock that blocks this leaves a non-empty WAL, checked below.
     conn = sqlite3.connect(str(source))
     try:
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -66,6 +90,9 @@ def relocate_db(source: Path, target: Path) -> int:
     finally:
         conn.close()
 
+    wal = Path(f"{source}-wal")
+    if wal.exists() and wal.stat().st_size:
+        raise OSError(f"{wal} still holds writes; stop every process using {source}, then try again")
     moved = _entity_count(source)
 
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -75,12 +102,9 @@ def relocate_db(source: Path, target: Path) -> int:
             stale.unlink()
     if target.exists():
         target.unlink()
-    source.replace(target)
+    _move(source, target)
 
-    # Move any remaining WAL sidecars alongside the main file so un-checkpointed commits survive.
     for suffix in SIDECAR_SUFFIXES:
-        leftover = Path(f"{source}{suffix}")
-        if leftover.exists():
-            leftover.replace(Path(f"{target}{suffix}"))
+        Path(f"{source}{suffix}").unlink(missing_ok=True)
 
     return moved
