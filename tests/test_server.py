@@ -114,7 +114,7 @@ class TestValidateEntityTypes:
 
     @pytest.mark.parametrize(
         ("entity_type", "hint"),
-        [("task", r"'implements'.*create_entities call"), ("feature", r"part-of.*project/<project>")],
+        [("task", r"'feature/<project>/<capability>',type:'implements'"), ("feature", r"part-of.*project/<project>")],
     )
     def test_relation_error_says_what_to_link_to(self, entity_type: str, hint: str) -> None:
         entity = {"name": f"{entity_type}/x", "entityType": entity_type, "observations": []}
