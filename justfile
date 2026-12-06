@@ -184,7 +184,7 @@ upgrade-smoke:
         echo "upgrade-smoke: schema_version is $actual, expected the highest migration $expected" >&2
         exit 1
     fi
-    audit="$(mcp-memory utils audit --project {{upgrade_project}})" || { echo "upgrade-smoke: mcp-memory utils audit failed" >&2; exit 1; }
+    audit="$(mcp-memory audit --project {{upgrade_project}})" || { echo "upgrade-smoke: mcp-memory audit failed" >&2; exit 1; }
     findings="$(jq -r 'to_entries[] | select(.value | type == "array" and length > 0) | "\(.key): \(.value | tojson)"' <<< "$audit")" || { echo "upgrade-smoke: could not read the audit report" >&2; exit 1; }
     if [ -n "$findings" ]; then
         printf 'upgrade-smoke: the audit found issues in the seeded data:\n%s\n' "$findings" >&2

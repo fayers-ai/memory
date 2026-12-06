@@ -886,4 +886,4 @@ class TestAuditCommand:
     def test_parser_requires_a_scope(self) -> None:
         parser = cli_parser.build_parser()
         with pytest.raises(SystemExit):
-            parser.parse_args(["utils", "audit"])
+            parser.parse_args(["audit"])

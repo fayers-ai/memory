@@ -1336,6 +1336,8 @@ def main() -> None:
         "setup-service": _cmd_setup_service,
         "restart": lambda _: _cmd_restart(),
         "dream": _cmd_dream,
+        "audit": _cmd_audit,
+        "restore": _cmd_restore,
         "utils": _cmd_utils,
         "dev": _cmd_dev,
         "settings": _cmd_schema,

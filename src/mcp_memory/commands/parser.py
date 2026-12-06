@@ -75,6 +75,23 @@ def _add_dev_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     dev_sub.add_parser("schema", help="Print the JSON schema of the config file settings")
 
 
+def _add_audit_args(audit: argparse.ArgumentParser) -> None:
+    """Add the flags of the graph hygiene audit command."""
+    scope = audit.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--project", help="Audit a single project scope")
+    scope.add_argument("--all-projects", action="store_true", help="Audit every project scope")
+    audit.add_argument(
+        "--propose-plan",
+        action="store_true",
+        help="Emit a structured plan of tool calls to fix findings, instead of the raw report",
+    )
+    audit.add_argument(
+        "--apply",
+        action="store_true",
+        help="Implies --propose-plan: first apply the safe (needs_review false) steps and archive stale entities",
+    )
+
+
 def _add_utils_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """Add the `utils` command group of maintenance and diagnostic subcommands."""
     utils = sub.add_parser("utils", help="Maintenance and diagnostic commands")
@@ -90,28 +107,12 @@ def _add_utils_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
         help="Source database path (default: auto-detected from the installed service)",
     )
 
-    restore = utils_sub.add_parser("restore", help="Replace the local database with a backup (server must be stopped)")
-    restore.add_argument("backup_file")
-
-    audit = utils_sub.add_parser("audit", help="Report structural memory-graph hygiene issues as JSON (read-only)")
-    scope = audit.add_mutually_exclusive_group(required=True)
-    scope.add_argument("--project", help="Audit a single project scope")
-    scope.add_argument("--all-projects", action="store_true", help="Audit every project scope")
-    audit.add_argument(
-        "--propose-plan",
-        action="store_true",
-        help="Emit a structured plan of tool calls to fix findings, instead of the raw report",
-    )
-    audit.add_argument(
-        "--apply",
-        action="store_true",
-        help="Implies --propose-plan: first apply the safe (needs_review false) steps and archive stale entities",
-    )
-
     utils_sub.add_parser("telemetry-flush", help="Send the running server's pending usage telemetry now")
+    utils_sub.add_parser("restore").add_argument("backup_file")
+    _add_audit_args(utils_sub.add_parser("audit"))
     _add_eval_args(utils_sub.add_parser("eval"))
     _add_metrics_args(utils_sub.add_parser("metrics"))
-    _list_public_commands(utils_sub, hidden=("eval", "metrics"))
+    _list_public_commands(utils_sub, hidden=("restore", "audit", "eval", "metrics"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -147,6 +148,11 @@ def build_parser() -> argparse.ArgumentParser:
     dream.add_argument("tier", choices=["light", "heavy"], help="Dream tier to run")
     dream.add_argument("--detach", action="store_true", help="Start the pass and return without following it")
     dream.add_argument("--wait", action="store_true", help=argparse.SUPPRESS)
+
+    _add_audit_args(sub.add_parser("audit", help="Report structural memory-graph hygiene issues as JSON (read-only)"))
+    sub.add_parser("restore", help="Replace the local database with a backup (server must be stopped)").add_argument(
+        "backup_file"
+    )
 
     _add_utils_parser(sub)
     _add_dev_parser(sub)

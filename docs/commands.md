@@ -2,7 +2,7 @@
 
 `mcp-memory` with no arguments runs the server in the foreground. Run `mcp-memory <command> --help` for flags.
 
-`utils audit`, `dev eval`, `dev metrics`, `export` and `import` call the running server at `MCP_MEMORY_URL` and fail when it is not reachable. `utils migrate-db` and `utils restore` work on the database file directly.
+`audit`, `dev eval`, `dev metrics`, `export` and `import` call the running server at `MCP_MEMORY_URL` and fail when it is not reachable. `utils migrate-db` and `restore` work on the database file directly.
 
 | Command | What it does |
 |---|---|
@@ -12,17 +12,17 @@
 | `install <target>` | Register the server with an agent |
 | `uninstall copilot` | Remove the server from VS Code's `mcp.json` |
 | `teardown` | Remove the service and the server from agent configs, keeping the database |
-| `utils audit` | Hygiene report on the graph |
+| `audit` | Hygiene report on the graph |
 | `dev eval` | Search ranking quality |
 | `dev metrics` | Tool usage report |
 | `utils telemetry-flush` | Send the running server's pending usage telemetry now |
 | `embed` | Embed new and changed entities for semantic search (needs the `semantic` extra) |
 | `export` / `import` | Back up or merge projects |
-| `utils restore` | Replace the database with a backup |
+| `restore` | Replace the database with a backup |
 | `utils migrate-db` | Move the database to the default path |
 | `dev schema` | Print the JSON schema of the config file settings |
 
-The old names `utils eval`, `utils metrics` and `settings schema` still work until the next release.
+The old names `utils audit`, `utils restore`, `utils eval`, `utils metrics` and `settings schema` still work until the next release.
 
 ## install
 
@@ -46,8 +46,8 @@ Logs go to `mcp-memory.log` in the state folder.
 ## audit
 
 ```bash
-mcp-memory utils audit --project <scope>
-mcp-memory utils audit --all-projects --propose-plan
+mcp-memory audit --project <scope>
+mcp-memory audit --all-projects --propose-plan
 ```
 
 Read-only unless `--apply` is given. Prints a JSON report of graph hygiene problems.
@@ -88,7 +88,7 @@ Import only adds, so it is safe to re-run. An existing entity keeps its status, 
 ## restore
 
 ```bash
-mcp-memory utils restore <backup_file>
+mcp-memory restore <backup_file>
 ```
 
 Replaces the database with a backup. Stop the server first. Backups are in `backup_dir` as `<db name>-<UTC timestamp>.db`. The replaced database and its WAL files are copied there first, even when damaged.

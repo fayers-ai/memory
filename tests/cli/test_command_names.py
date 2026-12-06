@@ -28,6 +28,10 @@ def _listed_commands(*argv: str) -> list[str]:
         (["utils", "metrics"], "_cmd_metrics"),
         (["dev", "schema"], "_cmd_schema"),
         (["settings", "schema"], "_cmd_schema"),
+        (["audit", "--all-projects"], "_cmd_audit"),
+        (["utils", "audit", "--all-projects"], "_cmd_audit"),
+        (["restore", "backup.db"], "_cmd_restore"),
+        (["utils", "restore", "backup.db"], "_cmd_restore"),
     ],
 )
 def test_each_name_dispatches_to_its_handler(argv: list[str], handler: str, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -43,4 +47,5 @@ def test_each_name_dispatches_to_its_handler(argv: list[str], handler: str, monk
 def test_help_lists_only_the_public_commands() -> None:
     assert "settings" not in _listed_commands()
     assert _listed_commands("dev") == ["eval", "metrics", "schema"]
-    assert not {"eval", "metrics"} & set(_listed_commands("utils"))
+    assert {"audit", "restore"} <= set(_listed_commands())
+    assert not {"eval", "metrics", "audit", "restore"} & set(_listed_commands("utils"))
