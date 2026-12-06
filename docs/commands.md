@@ -10,7 +10,6 @@
 | `restart` | Restart the service |
 | `dream` | Run a dream pass now on the running server, or a heavy dream with you on a terminal |
 | `install <target>` | Register the server with an agent |
-| `uninstall copilot` | Remove the server from VS Code's `mcp.json` |
 | `teardown` | Remove the service and the server from agent configs, keeping the database |
 | `audit` | Hygiene report on the graph |
 | `dev eval` | Search ranking quality |
@@ -22,7 +21,7 @@
 
 `--help` leaves out `utils migrate-db`, which moves the database to the default path, and `utils telemetry-flush`, which sends the running server's pending usage telemetry now.
 
-The old names `utils audit`, `utils restore`, `utils eval`, `utils metrics` and `settings schema` still work until the next release.
+The old names `utils audit`, `utils restore`, `utils eval`, `utils metrics`, `settings schema` and `uninstall copilot` still work until the next release. `teardown --agent copilot --keep-service` replaces `uninstall copilot` for the default Copilot config, where the `memory` entry points at a local mcp-memory URL. Use `uninstall copilot` to remove the entries from a config at another path (`--mcp-config <path>`), a `memory` entry with another URL, or the old `memory-agent` and `memory_agent` entries.
 
 ## install
 

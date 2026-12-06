@@ -200,7 +200,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     teardown.add_argument("--keep-service", action="store_true", help="Leave the background service installed.")
 
-    uninstall = sub.add_parser("uninstall", help="Remove the memory MCP server from agent config")
+    uninstall = sub.add_parser("uninstall")
     uninstall.add_argument("target", choices=["copilot"], help="Agent to uninstall from.")
     uninstall.add_argument(
         "--mcp-config",
@@ -212,5 +212,5 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
 
-    _list_public_commands(sub, hidden=("settings", "utils"))
+    _list_public_commands(sub, hidden=("settings", "utils", "uninstall"))
     return parser
