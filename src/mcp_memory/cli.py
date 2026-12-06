@@ -28,6 +28,7 @@ import textwrap
 import time
 from typing import TYPE_CHECKING, Any, cast
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from cline_hooks.core.user_install import resolve_user_binary, user_path
@@ -40,6 +41,7 @@ from .config import (
     LOG_NAME,
     adopt_env_settings,
     api_base,
+    detect_service_port,
     get_backup_dir,
     get_backup_enabled,
     get_config_path,
@@ -378,26 +380,22 @@ def _detect_service_db_path() -> str | None:
     """Read the configured DB path from an installed service config, if any."""
     if _LAUNCHD_PLIST.exists():
         return parse_db_path_from_plist(_LAUNCHD_PLIST.read_text(encoding="utf-8"))
-    if _SYSTEMD_UNIT.exists():
-        return parse_db_path_from_systemd(_SYSTEMD_UNIT.read_text(encoding="utf-8"))
-    return None
+    return parse_db_path_from_systemd(_SYSTEMD_UNIT.read_text(encoding="utf-8")) if _SYSTEMD_UNIT.exists() else None
 
 
 def _stop_service() -> bool:
     """Stop the running service if installed. Returns True if a service was found. Exits if the stop fails."""
-    system = platform.system()
-    if system == "Darwin" and _LAUNCHD_PLIST.exists():
-        subprocess.run(
-            ["launchctl", "bootout", f"gui/{os.getuid()}", str(_LAUNCHD_PLIST)], capture_output=True, check=False
-        )
-        return True
-    if system == "Linux" and _SYSTEMD_UNIT.exists():
-        if subprocess.run(
-            [*([] if os.geteuid() == 0 else ["sudo", "-n"]), "systemctl", "stop", _SYSTEMD_UNIT.name], check=False
-        ).returncode:
-            sys.exit(f"Error: could not stop {_SYSTEMD_UNIT.name}. Run sudo systemctl stop {_SYSTEMD_UNIT.name} first")
-        return True
-    return False
+    if platform.system() == "Darwin" and _LAUNCHD_PLIST.exists():
+        stop, loaded = (["launchctl", verb, f"gui/{os.getuid()}/{_LAUNCHD_LABEL}"] for verb in ("bootout", "print"))
+    elif platform.system() == "Linux" and _SYSTEMD_UNIT.exists():
+        sudo = [] if os.geteuid() == 0 else ["sudo"] if sys.stdin.isatty() else ["sudo", "-n"]
+        stop, loaded = [*sudo, "systemctl", "stop", _SYSTEMD_UNIT.name], ["systemctl", "is-active", _SYSTEMD_UNIT.name]
+    else:
+        return False
+    stopped, status = (subprocess.run(c, capture_output=True, check=False).returncode for c in (stop, loaded))
+    if stopped and status != {"launchctl": 113, "systemctl": 3}[loaded[0]]:
+        sys.exit(f"Error: could not stop the mcp-memory service with {shlex.join(stop)}. Stop it first")
+    return True
 
 
 def _remove_service() -> bool:
@@ -417,14 +415,12 @@ def _remove_service() -> bool:
 
 def _cmd_restart() -> None:
     """Restart the running mcp-memory service, or report that none is installed."""
-    system = platform.system()
-    if system == "Darwin" and _LAUNCHD_PLIST.exists():
+    if platform.system() == "Darwin" and _LAUNCHD_PLIST.exists():
         returncode = subprocess.run(
-            ["launchctl", "kickstart", "-k", f"gui/{os.getuid()}/{_LAUNCHD_LABEL}"],
-            check=False,
+            ["launchctl", "kickstart", "-k", f"gui/{os.getuid()}/{_LAUNCHD_LABEL}"], check=False
         ).returncode
         hint = ""
-    elif system == "Linux" and _SYSTEMD_UNIT.exists():
+    elif platform.system() == "Linux" and _SYSTEMD_UNIT.exists():
         command = ["systemctl", "restart", _SYSTEMD_UNIT.name]
         check_status = f"Check: systemctl status {_SYSTEMD_UNIT.name}"
         argv = command if os.geteuid() == 0 else ["sudo", "-n", *command]
@@ -681,8 +677,13 @@ def _cmd_migrate_db(args: argparse.Namespace) -> None:
 
 
 def _server_is_running() -> bool:
-    """Return whether something is listening on the configured server URL."""
-    return is_server_reachable(_PORT_PROBE_TIMEOUT_SECONDS)
+    """Return whether a server listens on the memory URL, or on this machine's server port when that URL is remote."""
+    return is_server_reachable(
+        _PORT_PROBE_TIMEOUT_SECONDS,
+        None
+        if urllib.parse.urlparse(get_memory_url()).hostname in {"localhost", "127.0.0.1"}
+        else f"http://localhost:{detect_service_port() or resolve_port()}",
+    )
 
 
 def _cmd_restore(args: argparse.Namespace) -> None:

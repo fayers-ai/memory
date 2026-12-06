@@ -462,7 +462,7 @@ class TestTeardown:
         self._teardown()
 
         assert not plist.exists()
-        assert any(c[:2] == ["launchctl", "bootout"] and c[-1] == str(plist) for c in self.calls)
+        assert any(c[:2] == ["launchctl", "bootout"] and c[-1].endswith(f"/{cli._LAUNCHD_LABEL}") for c in self.calls)
 
     def _fake_agent_clis(self, monkeypatch: pytest.MonkeyPatch, url: str, remove_code: int = 0) -> None:
         monkeypatch.setattr(cli.shutil, "which", lambda name: f"/bin/{name}")
