@@ -78,6 +78,9 @@ naming-check-final:
 test *args:
     {{uv_run}} pytest {{args}}
 
+playwright-install:
+    {{uv_run}} playwright install chromium
+
 js-test:
     {{low}} node --test tests/js/*.test.mjs
 
