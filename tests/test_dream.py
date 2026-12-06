@@ -146,7 +146,7 @@ class TestInteractiveHeavyDreamCommand:
         assert command is not None
         assert "list each change and wait for my yes. This overrides any checklist step." in command[-1]
         assert "--all-projects --apply" not in command[-1]
-        assert "`mcp-memory utils audit --all-projects --propose-plan`" in command[-1]
+        assert "`mcp-memory audit --all-projects --propose-plan`" in command[-1]
 
     def test_falls_back_to_claude(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         self._install(monkeypatch, tmp_path, None, "/bin/claude")

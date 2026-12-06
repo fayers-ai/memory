@@ -32,7 +32,7 @@ Rules shared by every repo, such as commits, PRs and Copilot review, are in [.gi
 - To check against real data, compare on one frozen copy of the database, never two live runs. The `surfaced_entities` table grows between runs.
   1. Copy the database: `cp "$(uv run python -c 'from mcp_memory.config import get_db_path; print(get_db_path())')" /tmp/mem-snapshot.db`.
   2. Serve the copy: `MCP_MEMORY_DB_PATH=/tmp/mem-snapshot.db MCP_MEMORY_PORT=8765 uv run mcp-memory`.
-  3. Run `MCP_MEMORY_URL=http://localhost:8765/mcp uv run mcp-memory utils eval --k 5 --min-content-tokens 2`.
+  3. Run `MCP_MEMORY_URL=http://localhost:8765/mcp uv run mcp-memory dev eval --k 5 --min-content-tokens 2`.
   4. `git stash`, restart the server on a fresh copy (startup can change the database), and run the same command. The two reports MUST match. Then `git stash pop`.
 - To measure the bytes saved, compare unlimited (`-1`) with the default on the same copy:
 

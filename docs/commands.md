@@ -2,7 +2,7 @@
 
 `mcp-memory` with no arguments runs the server in the foreground. Run `mcp-memory <command> --help` for flags.
 
-`utils audit`, `utils eval`, `utils metrics`, `export` and `import` call the running server at `MCP_MEMORY_URL` and fail when it is not reachable. `utils migrate-db` and `utils restore` work on the database file directly.
+`audit`, `dev eval`, `dev metrics`, `export` and `import` call the running server at `MCP_MEMORY_URL` and fail when it is not reachable. `utils migrate-db` and `restore` work on the database file directly.
 
 | Command | What it does |
 |---|---|
@@ -10,17 +10,18 @@
 | `restart` | Restart the service |
 | `dream` | Run a dream pass now on the running server, or a heavy dream with you on a terminal |
 | `install <target>` | Register the server with an agent |
-| `uninstall copilot` | Remove the server from VS Code's `mcp.json` |
 | `teardown` | Remove the service and the server from agent configs, keeping the database |
-| `utils audit` | Hygiene report on the graph |
-| `utils eval` | Search ranking quality |
-| `utils metrics` | Tool usage report |
-| `utils telemetry-flush` | Send the running server's pending usage telemetry now |
+| `audit` | Hygiene report on the graph |
+| `dev eval` | Search ranking quality |
+| `dev metrics` | Tool usage report |
 | `embed` | Embed new and changed entities for semantic search (needs the `semantic` extra) |
 | `export` / `import` | Back up or merge projects |
-| `utils restore` | Replace the database with a backup |
-| `utils migrate-db` | Move the database to the default path |
-| `settings schema` | Print the JSON schema of the config file settings |
+| `restore` | Replace the database with a backup |
+| `dev schema` | Print the JSON schema of the config file settings |
+
+`--help` leaves out `utils migrate-db`, which moves the database to the default path, and `utils telemetry-flush`, which sends the running server's pending usage telemetry now.
+
+The old names `utils audit`, `utils restore`, `utils eval`, `utils metrics`, `settings schema` and `uninstall copilot` still work until the next release. `teardown --agent copilot --keep-service` replaces `uninstall copilot` for the default Copilot config, where the `memory` entry points at a local mcp-memory URL. Use `uninstall copilot` to remove the entries from a config at another path (`--mcp-config <path>`), a `memory` entry with another URL, or the old `memory-agent` and `memory_agent` entries.
 
 ## install
 
@@ -44,8 +45,8 @@ Logs go to `mcp-memory.log` in the state folder.
 ## audit
 
 ```bash
-mcp-memory utils audit --project <scope>
-mcp-memory utils audit --all-projects --propose-plan
+mcp-memory audit --project <scope>
+mcp-memory audit --all-projects --propose-plan
 ```
 
 Read-only unless `--apply` is given. Prints a JSON report of graph hygiene problems.
@@ -57,7 +58,7 @@ Read-only unless `--apply` is given. Prints a JSON report of graph hygiene probl
 ## eval
 
 ```bash
-mcp-memory utils eval
+mcp-memory dev eval
 ```
 
 Read-only. Scores search ranking from recorded retrieval telemetry.
@@ -65,7 +66,7 @@ Read-only. Scores search ranking from recorded retrieval telemetry.
 ## metrics
 
 ```bash
-mcp-memory utils metrics
+mcp-memory dev metrics
 ```
 
 Prints JSON usage per tool: call counts, input and output bytes, and option use. Bytes stand in for tokens.
@@ -86,7 +87,7 @@ Import only adds, so it is safe to re-run. An existing entity keeps its status, 
 ## restore
 
 ```bash
-mcp-memory utils restore <backup_file>
+mcp-memory restore <backup_file>
 ```
 
 Replaces the database with a backup. Stop the server first. Backups are in `backup_dir` as `<db name>-<UTC timestamp>.db`. The replaced database and its WAL files are copied there first, even when damaged.

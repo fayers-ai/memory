@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from mcp_memory.cli import _build_parser
+from mcp_memory.commands.parser import build_parser
 from mcp_memory.config import Settings
 
 _DOCS = Path(__file__).parent.parent / "docs"
@@ -21,7 +21,7 @@ def _command_paths(parser: argparse.ArgumentParser, prefix: tuple[str, ...] = ()
 
 def test_commands_doc_lists_every_command() -> None:
     doc = (_DOCS / "commands.md").read_text()
-    missing = [" ".join(path) for path in _command_paths(_build_parser()) if f"`{' '.join(path)}" not in doc]
+    missing = [" ".join(path) for path in _command_paths(build_parser()) if f"`{' '.join(path)}" not in doc]
     assert not missing
 
 

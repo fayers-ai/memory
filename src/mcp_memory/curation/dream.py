@@ -184,7 +184,7 @@ _RULES_PRECEDENCE = (
 )
 _INTERACTIVE_HEAVY_DREAM_PROMPT = (
     "Run a heavy dream with me: audit and clean up the memory graph by the heavy-dream checklist in your system "
-    "prompt. First run `mcp-memory utils audit --all-projects --propose-plan`, then work through the checklist. "
+    "prompt. First run `mcp-memory audit --all-projects --propose-plan`, then work through the checklist. "
     "You may move entities across scopes, change task status, write outcome summaries with edit_observation or "
     "add_observations, extract patterns into new entities, and check steering files against memory. "
     "Before you change anything that already exists (delete, edit or trim, merge, move, status change, or the "

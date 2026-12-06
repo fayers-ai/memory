@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from mcp_memory import cli, server
+from mcp_memory.commands import parser as cli_parser
 from mcp_memory.curation import github_issues
 from mcp_memory.curation.audit import audit_graph, propose_plan
 from mcp_memory.models import Relation
@@ -883,6 +884,6 @@ class TestAuditCommand:
         assert api.calls == [("audit", {"project": None, "plan": True, "apply": False})]
 
     def test_parser_requires_a_scope(self) -> None:
-        parser = cli._build_parser()
+        parser = cli_parser.build_parser()
         with pytest.raises(SystemExit):
-            parser.parse_args(["utils", "audit"])
+            parser.parse_args(["audit"])

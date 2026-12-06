@@ -17,16 +17,17 @@ from types import SimpleNamespace
 import pytest
 
 from mcp_memory import cli, config
+from mcp_memory.commands import parser as cli_parser
 from mcp_memory.curation import dream
 from mcp_memory.db import backup
 from mcp_memory.storage import open_writable
 
 
 def _eval_since_help() -> str:
-    """Return the rendered help text of `mcp-memory utils eval --since`."""
-    utils = cli._build_parser()._subparsers._group_actions[0].choices["utils"]  # type: ignore[union-attr]
+    """Return the rendered help text of `mcp-memory dev eval --since`."""
+    dev = cli_parser.build_parser()._subparsers._group_actions[0].choices["dev"]  # type: ignore[union-attr]
     action = next(
-        a for a in utils._subparsers._group_actions[0].choices["eval"]._actions if "--since" in a.option_strings
+        a for a in dev._subparsers._group_actions[0].choices["eval"]._actions if "--since" in a.option_strings
     )
     return str(action.help)
 
@@ -44,15 +45,6 @@ class TestVersion:
         assert capsys.readouterr().out == f"mcp-memory {version('mcp-memory')}\n"
 
 
-class TestUtilsGroup:
-    @pytest.mark.parametrize("name", ["migrate-db", "audit", "eval", "metrics"])
-    def test_maintenance_commands_live_under_utils_only(self, name: str) -> None:
-        parser = cli._build_parser()
-        with pytest.raises(SystemExit):
-            parser.parse_args([name])
-        assert parser.parse_args(["utils", name, *(["--all-projects"] if name == "audit" else [])]).command == "utils"
-
-
 class TestEmbed:
     def test_embeds_entities_of_the_local_database(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -67,7 +59,7 @@ class TestEmbed:
         monkeypatch.setattr(cli, "get_db_path", lambda: db_path)
         monkeypatch.setattr(semantic, "fastembed_embedder", lambda _model: lambda texts: [[1.0, 0.0]] * len(texts))
 
-        cli._cmd_embed(cli._build_parser().parse_args(["embed", "--model", "m"]))
+        cli._cmd_embed(cli_parser.build_parser().parse_args(["embed", "--model", "m"]))
 
         assert capsys.readouterr().out == "Embedded 1 entities with m\n"
 
@@ -100,7 +92,7 @@ class TestSetupServiceDispatch:
     def test_keeps_installed_service_port_by_default(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("MCP_MEMORY_PORT", raising=False)
         monkeypatch.setattr(config, "detect_service_port", lambda: "3000")
-        assert cli._build_parser().parse_args(["setup-service"]).port == "3000"
+        assert cli_parser.build_parser().parse_args(["setup-service"]).port == "3000"
 
 
 class TestNoService:
@@ -433,7 +425,7 @@ class TestTeardown:
         monkeypatch.setattr(cli.subprocess, "run", lambda c, **_: self.calls.append(c) or SimpleNamespace(returncode=0))
 
     def _teardown(self, *argv: str) -> None:
-        cli._cmd_teardown(cli._build_parser().parse_args(["teardown", *argv]))
+        cli._cmd_teardown(cli_parser.build_parser().parse_args(["teardown", *argv]))
 
     def test_nothing_installed_exits_cleanly(self, capsys: pytest.CaptureFixture[str]) -> None:
         self._teardown()
@@ -739,7 +731,7 @@ class TestInstallOpencode:
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         monkeypatch.setattr(cli.subprocess, "run", lambda *_a, **_kw: None)
 
-        cli._cmd_install(cli._build_parser().parse_args(["install", "opencode"]), cli._build_parser())
+        cli._cmd_install(cli_parser.build_parser().parse_args(["install", "opencode"]), cli_parser.build_parser())
 
         assert {p.name: p.read_bytes() for p in config_dir.iterdir()} == before
 
@@ -762,7 +754,7 @@ class TestInstallOpencode:
         monkeypatch.setattr(cli.subprocess, "run", lambda *_a, **_kw: None)
         monkeypatch.setattr(cli, "resolve_port", lambda: "8000")
 
-        cli._cmd_install(cli._build_parser().parse_args(["install", "opencode"]), cli._build_parser())
+        cli._cmd_install(cli_parser.build_parser().parse_args(["install", "opencode"]), cli_parser.build_parser())
 
         data = json.loads((tmp_path / "opencode" / "opencode.json").read_text(encoding="utf-8"))
         assert data == {"mcp": {"servers": {"memory": {"type": "remote", "url": "http://localhost:8000/mcp"}}}}
@@ -781,7 +773,7 @@ class TestInstallRemovesRetiredAgentService:
         monkeypatch.setattr(cli, "resolve_port", lambda: "8000")
         (tmp_path / "mcp.json").write_text('{"mcpServers": {"memory": {"url": "u"}}}', encoding="utf-8")
 
-        cli._cmd_install(cli._build_parser().parse_args(["install", "pi"]), cli._build_parser())
+        cli._cmd_install(cli_parser.build_parser().parse_args(["install", "pi"]), cli_parser.build_parser())
 
         assert not plist.exists()
 
@@ -1416,7 +1408,7 @@ class TestCmdDream:
         assert "pi or claude" in capsys.readouterr().err
 
     def test_still_accepts_the_old_wait_flag_as_following(self) -> None:
-        args = cli._build_parser().parse_args(["dream", "heavy", "--wait"])
+        args = cli_parser.build_parser().parse_args(["dream", "heavy", "--wait"])
 
         assert (args.tier, args.detach) == ("heavy", False)
 
@@ -1881,7 +1873,7 @@ class TestInstallAntigravity:
 def test_settings_schema_prints_the_settings_json_schema(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(cli.sys, "argv", ["mcp-memory", "settings", "schema"])
+    monkeypatch.setattr(cli.sys, "argv", ["mcp-memory", "dev", "schema"])
     cli.main()
     schema = json.loads(capsys.readouterr().out)
     assert schema["properties"]["dream_enabled"]["default"] is False
