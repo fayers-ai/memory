@@ -430,7 +430,7 @@ class TestTeardown:
         monkeypatch.setattr(cli.platform, "system", lambda: "Linux")
         monkeypatch.setattr(cli.shutil, "which", lambda _name: None)
         self.calls: list[list[str]] = []
-        monkeypatch.setattr(cli.subprocess, "run", lambda cmd, **_kw: self.calls.append(cmd))
+        monkeypatch.setattr(cli.subprocess, "run", lambda c, **_: self.calls.append(c) or SimpleNamespace(returncode=0))
 
     def _teardown(self, *argv: str) -> None:
         cli._cmd_teardown(cli._build_parser().parse_args(["teardown", *argv]))

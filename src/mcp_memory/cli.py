@@ -384,17 +384,18 @@ def _detect_service_db_path() -> str | None:
 
 
 def _stop_service() -> bool:
-    """Stop the running service if installed. Returns True if a service was found."""
+    """Stop the running service if installed. Returns True if a service was found. Exits if the stop fails."""
     system = platform.system()
     if system == "Darwin" and _LAUNCHD_PLIST.exists():
         subprocess.run(
-            ["launchctl", "bootout", f"gui/{os.getuid()}", str(_LAUNCHD_PLIST)],
-            capture_output=True,
-            check=False,
+            ["launchctl", "bootout", f"gui/{os.getuid()}", str(_LAUNCHD_PLIST)], capture_output=True, check=False
         )
         return True
     if system == "Linux" and _SYSTEMD_UNIT.exists():
-        subprocess.run(["sudo", "systemctl", "stop", _SYSTEMD_UNIT.name], check=False)
+        if subprocess.run(
+            [*([] if os.geteuid() == 0 else ["sudo", "-n"]), "systemctl", "stop", _SYSTEMD_UNIT.name], check=False
+        ).returncode:
+            sys.exit(f"Error: could not stop {_SYSTEMD_UNIT.name}. Run sudo systemctl stop {_SYSTEMD_UNIT.name} first")
         return True
     return False
 
@@ -660,10 +661,9 @@ def _cmd_migrate_db(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     had_service = _stop_service()
-    if not had_service and _server_is_running():
-        print("Error: an mcp-memory server is running; stop it, then run migrate-db again", file=sys.stderr)
-        sys.exit(1)
     try:
+        if _server_is_running():
+            raise OSError("an mcp-memory server is running; stop it, then run migrate-db again")
         moved = relocate_db(source, target)
     except (ValueError, OSError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
