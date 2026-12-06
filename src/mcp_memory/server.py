@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Annotated, Any, cast
 import anyio
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
+from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
 from mcp.types import CallToolResult, TextContent, Tool, ToolAnnotations
 from pydantic import ValidationError, WithJsonSchema
 from starlette.middleware.gzip import GZipMiddleware
@@ -151,7 +152,7 @@ def _expected_arguments(schema: dict[str, Any]) -> str:
     required = set(schema.get("required", []))
     return ", ".join(
         f"{name}{'' if name in required else '?'}: {_schema_type(node)}"
-        for name, node in schema.get("properties", {}).items()
+        for name, node in _prune_schema(schema).get("properties", {}).items()
     )
 
 
@@ -174,10 +175,10 @@ class _PrunedSchemaMCPServer(MCPServer):
             tool = self._tool_manager.get_tool(name)
             if tool is None or isinstance(exc, UnexpectedToolError) or not isinstance(exc.__cause__, ValidationError):
                 raise
-            schema = _prune_schema(tool.parameters)
-            raise ToolError(f"{exc}\nExpected arguments: {_expected_arguments(schema)}") from exc.__cause__
+            raise ToolError(f"{exc}\nExpected arguments: {_expected_arguments(tool.parameters)}") from exc.__cause__
 
 
+ArgModelBase.model_config["extra"] = "forbid"
 mcp = _PrunedSchemaMCPServer("mcp-memory")
 
 _STRING_SCHEMA = {"type": "string"}
@@ -672,8 +673,8 @@ def _validate_and_extract_relations(
                 raise ValueError(
                     f"Entity type '{entity_type}' requires at least one relation. "
                     f"Only {sorted(_RELATION_EXEMPT_ENTITY_TYPES)} are exempt. "
-                    "Pass relations inline in this call; create_relations afterwards cannot "
-                    f"fix it because the entity is not created.{link_hint}"
+                    "Pass relations:[{target:'<entity name>',type:'relates-to'}] inside each entity. create_relations "
+                    f"afterwards cannot fix it because the entity is not created.{link_hint}"
                 )
 
         if isinstance(relations_raw, list):
@@ -743,8 +744,7 @@ def _create_entities(
     with db.transaction():
         db.entities.create(project, entities)  # type: ignore[arg-type]
 
-        if all_relations:
-            db.relations.create(project, all_relations)
+        db.relations.create(project, all_relations)
 
     names = [str(entity_data.get("name", "")) for entity_data in entities]
     return {
@@ -786,7 +786,8 @@ def create_entities(
             return _create_entities(project, entities)
         return _create_dream_entities(project, entities)
     except Exception as e:
-        return {"error": str(e)}
+        hint = " (you can create it in the same create_entities call, in any order, under a name with its type prefix)"
+        return {"error": f"{e}{hint}" if f"not found in project '{project}'" in str(e) else str(e)}
 
 
 @mcp.tool(

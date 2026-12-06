@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator
 import contextlib
 import socket
 import threading
-from typing import TYPE_CHECKING
 import urllib.request
 
 from mcp import Client
@@ -16,22 +15,6 @@ import pytest
 import uvicorn
 
 from mcp_memory import server
-from mcp_memory.storage import open_writable
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
-    from mcp_memory.storage import Storage
-
-
-@pytest.fixture
-def server_db(tmp_path: Path) -> Iterator[Storage]:
-    """Point the server's module-level db singleton at a fresh database."""
-    manager = open_writable(tmp_path / "server.db")
-    original, original_usage = server._db, server._usage
-    server._db, server._usage = manager, None
-    yield manager
-    server._db, server._usage = original, original_usage
 
 
 def _text(result: CallToolResult) -> str:

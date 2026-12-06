@@ -18,10 +18,20 @@ from mcp_memory.usage import eval as ranking_eval
 from mcp_memory.web import api_client
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from mcp_memory.storage import Storage
+
+
+@pytest.fixture
+def server_db(tmp_path: Path) -> Iterator[Storage]:
+    """Point the server's module-level db singleton at a fresh database."""
+    manager = open_writable(tmp_path / "server.db")
+    original, original_usage = server._db, server._usage
+    server._db, server._usage = manager, None
+    yield manager
+    server._db, server._usage = original, original_usage
 
 
 def pytest_sessionfinish(session: pytest.Session) -> None:
