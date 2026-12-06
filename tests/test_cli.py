@@ -1226,7 +1226,7 @@ class TestSetupLaunchd:
 
 class TestSetupSystemd:
     def test_refuses_to_replace_unit_when_home_is_redirected(
-        self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+        self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         unit = tmp_path / "mcp-memory.service"
         unit.write_text("", encoding="utf-8")
@@ -1238,9 +1238,8 @@ class TestSetupSystemd:
         with pytest.raises(SystemExit) as exc_info:
             cli._setup_systemd(cli._memory_spec("3000", tmp_path / "m.db"), "/bin/mcp-memory")
 
-        assert exc_info.value.code == 1
         assert calls == []
-        assert str(unit) in capsys.readouterr().err
+        assert str(unit) in str(exc_info.value.code)
 
 
 class TestCmdDream:

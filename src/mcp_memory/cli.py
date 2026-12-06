@@ -246,27 +246,26 @@ def _setup_systemd(spec: _ServiceSpec, binary: str) -> None:
     """
     real_home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     if spec.systemd_unit.exists() and Path.home() != real_home:
-        print(
+        sys.exit(
             f"Error: {spec.systemd_unit} already exists and HOME is {Path.home()}, not {real_home}; "
-            "run with the real HOME to replace it",
-            file=sys.stderr,
+            "run with the real HOME to replace it"
         )
-        sys.exit(1)
 
     spec.log_path.parent.mkdir(parents=True, exist_ok=True)
-    unit_content = _render_systemd(spec, binary=binary, user=getpass.getuser())
+    unit_content = _render_systemd(spec, binary=binary, user=getpass.getuser()).encode()
 
-    subprocess.run(
-        ["sudo", "tee", str(spec.systemd_unit)],
-        input=unit_content.encode(),
-        capture_output=True,
-        check=True,
+    try:
+        subprocess.run(["sudo", "tee", str(spec.systemd_unit)], input=unit_content, capture_output=True, check=True)
+        subprocess.run(["sudo", "systemctl", "daemon-reload"], check=True)
+        subprocess.run(["sudo", "systemctl", "enable", "--now", spec.systemd_unit.name], check=True)
+    except subprocess.CalledProcessError as exc:
+        sys.exit(f"Error: {shlex.join(exc.cmd)} failed. {(exc.stderr or b'').decode(errors='replace')}".strip())
+    except OSError as exc:
+        sys.exit(f"Error: could not run sudo: {exc}")
+    print(
+        f"Installed systemd service: {spec.systemd_unit}\n  Logs: {spec.log_path}\n"
+        f"  Status: sudo systemctl status {spec.name}"
     )
-    subprocess.run(["sudo", "systemctl", "daemon-reload"], check=True)
-    subprocess.run(["sudo", "systemctl", "enable", "--now", spec.systemd_unit.name], check=True)
-    print(f"Installed systemd service: {spec.systemd_unit}")
-    print(f"  Logs: {spec.log_path}")
-    print(f"  Status: sudo systemctl status {spec.name}")
 
 
 def _setup_service_from_spec(spec: _ServiceSpec) -> None:
