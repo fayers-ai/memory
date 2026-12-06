@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.12.0](https://github.com/fayers-ai/memory/compare/v0.11.0...v0.12.0) (2026-12-06)
+
+
+### Features
+
+* **eval:** fail PRs whose ranking changes drop BEIR nDCG@10 ([#395](https://github.com/fayers-ai/memory/issues/395)) ([66cc646](https://github.com/fayers-ai/memory/commit/66cc646c95efc777ba6ea396b370eeeb6c93de4c))
+* **eval:** gate the fused bm25+embedding ranking with cached embeddings ([#412](https://github.com/fayers-ai/memory/issues/412)) ([a183d5d](https://github.com/fayers-ai/memory/commit/a183d5d76e0d267034bd88effb969324aababce3))
+* **search:** weight name and observation matches above entity type and project matches ([#375](https://github.com/fayers-ai/memory/issues/375)) ([2efba8f](https://github.com/fayers-ai/memory/commit/2efba8fdab50d32f5faac362eb947df64a15dfcb))
+* **semantic:** re-embed entities whose text changed ([#407](https://github.com/fayers-ai/memory/issues/407)) ([41efb24](https://github.com/fayers-ai/memory/commit/41efb240400d924776daf981271e1e687fb109d1))
+* **visualise:** render the panels with Preact ([#399](https://github.com/fayers-ai/memory/issues/399)) ([0cbc798](https://github.com/fayers-ai/memory/commit/0cbc79865eba6df844a025f5957ebd165fe977ec))
+* **visualise:** run the force layouts in a Web Worker ([#400](https://github.com/fayers-ai/memory/issues/400)) ([730fdc3](https://github.com/fayers-ai/memory/commit/730fdc3f19645af4567c05cc137250d8e5607e22))
+
+
+### Bug Fixes
+
+* **cli:** probe the local server and check every service stop in migrate-db ([#415](https://github.com/fayers-ai/memory/issues/415)) ([ed09ab5](https://github.com/fayers-ai/memory/commit/ed09ab5fee7e3be8db78f3fb520083131b4a06db))
+* **cli:** stop migrate-db when the service stop fails or a server still runs ([#414](https://github.com/fayers-ai/memory/issues/414)) ([582d8aa](https://github.com/fayers-ai/memory/commit/582d8aa5f092bc208ce23439779c97c9c4ac7477))
+* **search:** scan the FTS index first on older SQLite ([#409](https://github.com/fayers-ai/memory/issues/409)) ([f32e35d](https://github.com/fayers-ai/memory/commit/f32e35d56a0cbe39f46619bf924faba1a0c889e2))
+* **server:** show the inline relation shape in the task link hint ([#413](https://github.com/fayers-ai/memory/issues/413)) ([aa8f04f](https://github.com/fayers-ai/memory/commit/aa8f04f7120084751066bba7a3a5e0f8d73850db))
+
 ## [0.11.0](https://github.com/fayers-ai/memory/compare/v0.10.0...v0.11.0) (2026-12-05)
 
 
