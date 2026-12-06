@@ -235,8 +235,8 @@ _LINK_RULES = {
         "implements",
         "feature/",
         (
-            "Link a task to the feature it implements with 'implements'. If no feature fits, create one named "
-            "for the capability (feature/<project>/<capability>), "
+            "Link a task to the feature it implements: relations:[{target:'feature/<project>/<capability>',"
+            "type:'implements'}]. If no feature fits, create one named for the capability, "
             "in the task's create_entities call when the task is new."
         ),
     ),
