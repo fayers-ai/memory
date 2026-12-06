@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/fayers-ai/memory/compare/v0.12.0...v0.12.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **cli:** report a failed sudo step in setup-service without a traceback ([#417](https://github.com/fayers-ai/memory/issues/417)) ([12f99e4](https://github.com/fayers-ai/memory/commit/12f99e45584ecdd9f229e9cca874434cee1992ab))
+
 ## [0.12.0](https://github.com/fayers-ai/memory/compare/v0.11.0...v0.12.0) (2026-12-06)
 
 
