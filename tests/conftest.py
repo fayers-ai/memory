@@ -39,10 +39,10 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
 def server_db(tmp_path: Path) -> Iterator[Storage]:
     """Point the server's module-level db singleton at a fresh database."""
     manager = open_writable(tmp_path / "server.db")
-    original = server._db
-    server._db = manager
+    original, original_usage = server._db, server._usage
+    server._db, server._usage = manager, None
     yield manager
-    server._db = original
+    server._db, server._usage = original, original_usage
 
 
 @pytest.fixture(autouse=True)

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Annotated, Any, cast
 import anyio
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
+from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
 from mcp.types import CallToolResult, TextContent, Tool, ToolAnnotations
 from pydantic import ValidationError, WithJsonSchema
 from starlette.middleware.gzip import GZipMiddleware
@@ -114,7 +115,7 @@ _HIDDEN_ARGUMENTS = frozenset({"context_window_id", "context_turn"})
 
 
 def _prune_schema(node: Any) -> Any:
-    """Drop string titles, null-valued defaults and null union branches from a JSON schema."""
+    """Drop string titles, null defaults, null union branches and hidden arguments (and their schema's extra ban)."""
     if isinstance(node, list):
         return [_prune_schema(item) for item in node]
     if not isinstance(node, dict):
@@ -123,6 +124,7 @@ def _prune_schema(node: Any) -> Any:
         key: _prune_schema(value)
         for key, value in node.items()
         if key not in _HIDDEN_ARGUMENTS
+        and not (key == "additionalProperties" and _HIDDEN_ARGUMENTS & set(node.get("properties", ())))
         and not (key == "title" and isinstance(value, str))
         and not (key == "default" and value is None)
     }
@@ -151,7 +153,7 @@ def _expected_arguments(schema: dict[str, Any]) -> str:
     required = set(schema.get("required", []))
     return ", ".join(
         f"{name}{'' if name in required else '?'}: {_schema_type(node)}"
-        for name, node in schema.get("properties", {}).items()
+        for name, node in _prune_schema(schema).get("properties", {}).items()
     )
 
 
@@ -174,10 +176,10 @@ class _PrunedSchemaMCPServer(MCPServer):
             tool = self._tool_manager.get_tool(name)
             if tool is None or isinstance(exc, UnexpectedToolError) or not isinstance(exc.__cause__, ValidationError):
                 raise
-            schema = _prune_schema(tool.parameters)
-            raise ToolError(f"{exc}\nExpected arguments: {_expected_arguments(schema)}") from exc.__cause__
+            raise ToolError(f"{exc}\nExpected arguments: {_expected_arguments(tool.parameters)}") from exc.__cause__
 
 
+ArgModelBase.model_config["extra"] = "forbid"
 mcp = _PrunedSchemaMCPServer("mcp-memory")
 
 _STRING_SCHEMA = {"type": "string"}
@@ -246,6 +248,8 @@ _LINK_RULES = {
         ("Link a feature part-of its project: relations:[{target:'project/<project>',type:'part-of'}]."),
     ),
 }
+
+_ANY_LINK = ("relates-to", "", "Pass relations:[{target:'<entity name>',type:'relates-to'}] inside each entity.")
 
 # Mirrors audit._RESOLVED_TASK_CEILING and the heavy-dream SKILL.md resolved-task
 # size target (1-3 obs).
@@ -668,12 +672,10 @@ def _validate_and_extract_relations(
 
         if entity_type not in _RELATION_EXEMPT_ENTITY_TYPES:
             if not relations_raw or not isinstance(relations_raw, list):
-                link_hint = f" {_LINK_RULES[str(entity_type)][2]}" if str(entity_type) in _LINK_RULES else ""
                 raise ValueError(
-                    f"Entity type '{entity_type}' requires at least one relation. "
-                    f"Only {sorted(_RELATION_EXEMPT_ENTITY_TYPES)} are exempt. "
-                    "Pass relations inline in this call; create_relations afterwards cannot "
-                    f"fix it because the entity is not created.{link_hint}"
+                    f"Entity type '{entity_type}' requires at least one relation. Only "
+                    f"{sorted(_RELATION_EXEMPT_ENTITY_TYPES)} are exempt. create_relations afterwards cannot fix it "
+                    f"because the entity is not created. {_LINK_RULES.get(str(entity_type), _ANY_LINK)[2]}"
                 )
 
         if isinstance(relations_raw, list):
@@ -743,8 +745,7 @@ def _create_entities(
     with db.transaction():
         db.entities.create(project, entities)  # type: ignore[arg-type]
 
-        if all_relations:
-            db.relations.create(project, all_relations)
+        db.relations.create(project, all_relations)
 
     names = [str(entity_data.get("name", "")) for entity_data in entities]
     return {
@@ -786,7 +787,8 @@ def create_entities(
             return _create_entities(project, entities)
         return _create_dream_entities(project, entities)
     except Exception as e:
-        return {"error": str(e)}
+        hint = " (you can create it in the same create_entities call, in any order, under a name with its type prefix)"
+        return {"error": f"{e}{hint}" if f"not found in project '{project}'" in str(e) else str(e)}
 
 
 @mcp.tool(

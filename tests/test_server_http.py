@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator
 import contextlib
 import socket
 import threading
-from typing import TYPE_CHECKING
 import urllib.request
 
 from mcp import Client
@@ -16,22 +15,6 @@ import pytest
 import uvicorn
 
 from mcp_memory import server
-from mcp_memory.storage import open_writable
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
-    from mcp_memory.storage import Storage
-
-
-@pytest.fixture
-def server_db(tmp_path: Path) -> Iterator[Storage]:
-    """Point the server's module-level db singleton at a fresh database."""
-    manager = open_writable(tmp_path / "server.db")
-    original, original_usage = server._db, server._usage
-    server._db, server._usage = manager, None
-    yield manager
-    server._db, server._usage = original, original_usage
 
 
 def _text(result: CallToolResult) -> str:
@@ -95,6 +78,18 @@ def test_failed_tool_call_is_an_mcp_error_with_the_message_text() -> None:
     result = asyncio.run(scenario())
     assert result.is_error
     assert _text(result) == "Invalid kind 'bogus'. Must be one of: projects, paths, groups, retention."
+
+
+@pytest.mark.usefixtures("server_db")
+def test_an_unknown_argument_is_an_mcp_error_naming_the_expected_arguments() -> None:
+    async def scenario() -> CallToolResult:
+        async with _serving() as url, Client(url) as client:
+            return await client.call_tool("create_entities", {"project": "p", "entities": [], "relations": []})
+
+    result = asyncio.run(scenario())
+    assert result.is_error
+    assert "Extra inputs are not permitted" in _text(result)
+    assert "Expected arguments: project: string, entities: [object]" in _text(result)
 
 
 @pytest.mark.usefixtures("server_db")

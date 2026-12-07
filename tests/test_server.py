@@ -89,7 +89,7 @@ class TestValidateEntityTypes:
             _validate_and_extract_relations("proj", [{"name": "x", "entityType": "changelog", "observations": []}])
 
     def test_user_preferences_requires_relation(self) -> None:
-        with pytest.raises(ValueError, match=r"requires at least one relation.*inline"):
+        with pytest.raises(ValueError, match=r"requires at least one relation.*inside each entity"):
             _validate_and_extract_relations(
                 "proj",
                 [
@@ -111,7 +111,7 @@ class TestValidateEntityTypes:
             _validate_and_extract_relations("proj", [entity])
 
     def test_pattern_requires_relation(self) -> None:
-        with pytest.raises(ValueError, match=r"requires at least one relation.*inline"):
+        with pytest.raises(ValueError, match=r"requires at least one relation.*relations:\[\{target:'<entity name>'"):
             _validate_and_extract_relations(
                 "proj", [{"name": "pattern/x", "entityType": "pattern", "observations": []}]
             )
