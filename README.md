@@ -34,7 +34,7 @@
 | src/mcp\_memory/search/dedupe.py                     |       35 |        1 |     97% |        45 |
 | src/mcp\_memory/search/semantic.py                   |       57 |        6 |     89% |     34-39 |
 | src/mcp\_memory/search/tool\_names.py                |        4 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      745 |       39 |     95% |103-104, 145, 176, 459-461, 472-473, 577, 587, 629, 642, 733-735, 739, 839-840, 870-871, 879, 887, 903-904, 992-993, 1007-1008, 1208-1209, 1356, 1767-1768, 1811-1815, 1819 |
+| src/mcp\_memory/server.py                            |      745 |       38 |     95% |103-104, 145, 176, 459-461, 472-473, 577, 587, 629, 642, 733-735, 739, 839-840, 870-871, 879, 887, 903-904, 992-993, 1007-1008, 1208-1209, 1356, 1768, 1811-1815, 1819 |
 | src/mcp\_memory/storage/\_\_init\_\_.py              |        5 |        0 |    100% |           |
 | src/mcp\_memory/storage/bootstrap.py                 |       39 |        0 |    100% |           |
 | src/mcp\_memory/storage/connection.py                |       69 |        0 |    100% |           |
@@ -152,7 +152,7 @@
 | tests/test\_visualise\_browser.py                    |      191 |        4 |     98% |     75-78 |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **21465** |  **496** | **98%** |           |
+| **TOTAL**                                            | **21465** |  **495** | **98%** |           |
 
 
 ## Setup coverage badge
