@@ -65,7 +65,7 @@
 | src/mcp\_memory/storage/services/triggers.py         |        9 |        0 |    100% |           |
 | src/mcp\_memory/tool\_paths.py                       |       26 |        0 |    100% |           |
 | src/mcp\_memory/usage/\_\_init\_\_.py                |        0 |        0 |    100% |           |
-| src/mcp\_memory/usage/eval.py                        |      135 |        0 |    100% |           |
+| src/mcp\_memory/usage/eval.py                        |      135 |        1 |     99% |       292 |
 | src/mcp\_memory/usage/metrics.py                     |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                     |       12 |        0 |    100% |           |
@@ -85,11 +85,12 @@
 | tests/\_\_init\_\_.py                                |       43 |        1 |     98% |        85 |
 | tests/cli/\_\_init\_\_.py                            |        0 |        0 |    100% |           |
 | tests/cli/test\_command\_names.py                    |       24 |        0 |    100% |           |
-| tests/conftest.py                                    |       90 |        4 |     96% |     33-36 |
+| tests/conftest.py                                    |      103 |        4 |     96% |     34-37 |
 | tests/eval/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | tests/eval/badge\_endpoints.py                       |       27 |        1 |     96% |        48 |
 | tests/eval/beir\_bench.py                            |      265 |       28 |     89% |112, 279-288, 369-371, 382-394, 398 |
 | tests/eval/compare\_baseline.py                      |      206 |        3 |     99% |123, 135, 349 |
+| tests/eval/conftest.py                               |       19 |        0 |    100% |           |
 | tests/eval/eval\_baseline.py                         |       21 |        0 |    100% |           |
 | tests/eval/eval\_fixture.py                          |      255 |        3 |     99% |590-591, 609 |
 | tests/eval/eval\_harness.py                          |       72 |        0 |    100% |           |
@@ -103,14 +104,14 @@
 | tests/eval/test\_benchmark\_scenarios.py             |       58 |        0 |    100% |           |
 | tests/eval/test\_compare\_baseline.py                |      258 |        0 |    100% |           |
 | tests/eval/test\_eval\_baseline.py                   |       26 |        0 |    100% |           |
-| tests/eval/test\_eval\_fixture.py                    |      172 |        1 |     99% |       151 |
+| tests/eval/test\_eval\_fixture.py                    |      170 |        1 |     99% |       149 |
 | tests/eval/test\_eval\_harness.py                    |       96 |        0 |    100% |           |
-| tests/eval/test\_latency\_baseline.py                |       18 |        0 |    100% |           |
+| tests/eval/test\_latency\_baseline.py                |       16 |        0 |    100% |           |
 | tests/eval/test\_link\_scenarios.py                  |       14 |        0 |    100% |           |
 | tests/eval/test\_ranking\_eval.py                    |      403 |        0 |    100% |           |
-| tests/eval/test\_ranking\_replay.py                  |       50 |        0 |    100% |           |
-| tests/eval/test\_regen\_baseline.py                  |       56 |        0 |    100% |           |
-| tests/eval/test\_size\_baseline.py                   |       42 |        0 |    100% |           |
+| tests/eval/test\_ranking\_replay.py                  |       48 |        0 |    100% |           |
+| tests/eval/test\_regen\_baseline.py                  |       50 |        0 |    100% |           |
+| tests/eval/test\_size\_baseline.py                   |       41 |        0 |    100% |           |
 | tests/hooks/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
 | tests/hooks/test\_scope\_paths.py                    |       39 |        0 |    100% |           |
 | tests/naming\_check.py                               |      105 |      105 |      0% |    12-162 |
@@ -160,7 +161,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **21668** |  **496** | **98%** |           |
+| **TOTAL**                                            | **21687** |  **497** | **98%** |           |
 
 
 ## Setup coverage badge
