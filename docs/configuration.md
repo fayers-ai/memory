@@ -74,7 +74,7 @@ State files and the server log are in `$XDG_STATE_HOME/mcp-memory` (default `~/.
 | `tools.readonly_agents` | Extra agent types exempt from the memory-update gate |
 | `tools.edit` | Extra file-edit tool names, counted at reduced weight toward the gate |
 | `tools.wrapper` | Extra tools that run other tool calls. Counted as one call, unless their input names a memory write tool |
-| `allow_subagent_writes` | When true, subagents and teammates write memory. Otherwise their memory writes are blocked and their reads still run |
+| `allow_subagent_writes` | When true, subagents and teammates run every memory write. Otherwise they may only append with `add_observations` without `triggers`, and `vote`. Their reads still run |
 | `tools.uncounted` | Extra bookkeeping tools that are not counted toward the gate |
 
 What the plugin does:

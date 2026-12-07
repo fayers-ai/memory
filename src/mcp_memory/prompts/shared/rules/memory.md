@@ -25,7 +25,7 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 - A plan of ordered steps MUST be one `task/` per step, each linking to the step it waits on with `depends-on`. The startup block's `## next` section lists the step to do next.
 - New information that replaces or contradicts an observation: MUST `search_nodes` for it first, then `edit_observation` it in place. MUST edit or delete a contradicted observation in the same step.
 - MUST record a confirmed external change (merge, deploy, close) in the same response; plans MUST include memory updates.
-- Subagents MUST NOT write; main writes after a fresh read.
+- A subagent MAY append (`add_observations` without `triggers`, `vote`) after a `search_nodes` for duplicates. Its `add_observations` MUST pass provenance `observed` or `inferred` (`user` only for user words its task quotes). Its reply MUST name what it wrote. Every other write is main's, after a fresh read, unless `allow_subagent_writes` is set.
 - A memory hook block MUST get a real memory write on the NEXT tool call, never a placeholder shell command.
 - Every observation write MUST pass `provenance`: `user` for what the user said, asked, decided or corrected, `observed` for what you read or ran, `inferred` for your own unchecked conclusion.
   It is one field per `create_entities` entity or per `add_observations` call. Observations are plain strings.
