@@ -27,54 +27,9 @@ lint-check:
 ascii-code:
     git grep -nP '[^\x00-\x7f]' -- '*.py' '*.ts' '*.js' '*.mjs' ':!src/mcp_memory/static'; test $? -eq 1
 
-# Fails a new file over max lines, or an existing file over max plus 10% that grew (ignoring import and blank lines) since the merge-base with main (or FILE_LENGTH_BASE). Skips test files.
-file-length max="400":
-    #!/usr/bin/env bash
-    base="${FILE_LENGTH_BASE:-}"
-    if [ -z "$base" ]; then
-        git fetch -q origin +refs/heads/main:refs/remotes/origin/main || { echo "file-length: cannot fetch origin main" >&2; exit 1; }
-        if ! base="$(git merge-base origin/main HEAD 2> /dev/null)"; then
-            mapfile -t parents < <(git cat-file -p HEAD | sed -n 's/^parent //p')
-            if [ "${#parents[@]}" -eq 2 ]; then
-                base="${parents[0]}"
-                git fetch -q --depth 1 origin "$base" || { echo "file-length: cannot fetch the merge commit's base $base" >&2; exit 1; }
-            else
-                git fetch -q --unshallow origin 2> /dev/null
-                base="$(git merge-base origin/main HEAD)" || { echo "file-length: no merge-base with origin/main" >&2; exit 1; }
-            fi
-        fi
-    fi
-    paths=('*.py' '*.ts' '*.mjs' ':(exclude,glob)**/tests/**' ':(exclude,glob)**/*.test.ts' ':(exclude,glob)**/test_*.py')
-    status=0
-    non_import_lines() {
-        awk '/^[ \t]*(import|from)[ \t]/ { in_import = ($0 ~ /\([^)]*$/); next } in_import { if ($0 ~ /\)/) in_import = 0; next } /^[ \t]*$/ { next } { n++ } END { print n + 0 }'
-    }
-    allowance=$(( {{max}} + {{max}} / 10 ))
-    check() {
-        local lines before after
-        lines="$(wc -l < "$1")"
-        [ "$lines" -gt {{max}} ] || return 0
-        git check-attr linguist-generated -- "$1" | grep -qE ': (set|true)$' && return 0
-        if ! git cat-file -e "$base:$2" 2> /dev/null; then
-            echo "file-length: $1 is a new file with $lines lines, over {{max}}" >&2
-            status=1
-            return
-        fi
-        [ "$lines" -gt "$allowance" ] || return 0
-        before="$(git show "$base:$2" 2> /dev/null | non_import_lines)"
-        after="$(non_import_lines < "$1")"
-        if [ "$after" -gt "$before" ]; then
-            echo "file-length: $1 has $lines lines, over $allowance, and $after non-import lines, up from $before at the base" >&2
-            status=1
-        fi
-    }
-    while IFS= read -r -d '' kind && IFS= read -r -d '' path; do
-        old="$path"
-        if [[ $kind == R* ]]; then IFS= read -r -d '' path; fi
-        check "$path" "$old"
-    done < <(git diff -z -M --name-status --diff-filter=d "$base" -- "${paths[@]}")
-    while IFS= read -r -d '' path; do check "$path" "$path"; done < <(git ls-files -z --others --exclude-standard -- "${paths[@]}")
-    exit "$status"
+# Fails a new file over the shared line limit, or an existing file over it plus 10% that grew, since the merge-base with main (or FILE_LENGTH_BASE). Skips test and generated files.
+file-length:
+    {{uv_run}} python -m cline_hooks.quality.file_length
 
 dead-code-check:
     {{uv_run}} vulture
