@@ -1333,6 +1333,22 @@ class TestRestoreEntityTool:
         assert "error" in tools.restore_entity("proj", "nope")
 
 
+class TestAppendToADeletedEntity:
+    @pytest.mark.parametrize(
+        "append",
+        [
+            lambda: tools.add_observations("proj", "e1", ["new"]),
+            lambda: tools.vote("proj", "e1", 1),
+        ],
+    )
+    def test_append_neither_revives_nor_purges(self, server_db: Storage, append: Callable[[], dict[str, Any]]) -> None:
+        server_db.entities.create("proj", [{"name": "e1", "entityType": "task", "observations": ["x"]}])
+        soft_delete_store(server_db, "proj", "e1")
+        assert "is deleted" in append()["error"]
+        tools.restore_entity("proj", "e1")
+        assert obs_contents(server_db.reads.get_entity("proj", "e1")) == ["x"]
+
+
 class TestMergeEntitiesTool:
     def test_merge_reports_counts_and_folds_source(self, server_db: Storage) -> None:
         server_db.entities.create(

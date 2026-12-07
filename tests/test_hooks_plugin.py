@@ -1683,7 +1683,7 @@ class TestSubagentMemoryWritesBlocked:
         result = plugin.on_hook(
             "PreToolUse",
             task_id="t1",
-            tool_name="mcp__memory__add_observations",
+            tool_name="mcp__memory__edit_observation",
             parameters={},
             agent_type=agent_type,
             agent_id="sub1",
@@ -1697,12 +1697,55 @@ class TestSubagentMemoryWritesBlocked:
         result = plugin.on_hook(
             "PreMcpToolUse",
             task_id="t1",
-            mcp_tool_name="create_entities",
+            mcp_tool_name="delete_entity",
             agent_type=agent_type,
             agent_id="sub1",
         )
         assert result is not None
         assert result.block is not None
+
+    def _call(self, plugin: MemoryPlugin, hook: str, tool: str, args: dict | None = None) -> HookResult | None:
+        return plugin.on_hook(
+            hook,
+            task_id="t1",
+            tool_name=f"mcp__memory__{tool}",
+            mcp_tool_name=tool,
+            parameters=args or {},
+            mcp_arguments=json.dumps(args or {}),
+            agent_id="sub1",
+        )
+
+    @pytest.mark.parametrize("hook", ["PreToolUse", "PreMcpToolUse"])
+    @pytest.mark.parametrize("tool", ["add_observations", "vote"])
+    def test_subagent_append_allowed(self, plugin: MemoryPlugin, hook: str, tool: str) -> None:
+        result = self._call(plugin, hook, tool)
+        assert result is None or result.block is None
+
+    @pytest.mark.parametrize("hook", ["PreToolUse", "PreMcpToolUse"])
+    @pytest.mark.parametrize("tool", ["create_entities", "create_relations"])
+    def test_subagent_create_blocked(self, plugin: MemoryPlugin, hook: str, tool: str) -> None:
+        result = self._call(plugin, hook, tool)
+        assert result is not None
+        assert result.block is not None
+        assert "add_observations" in result.block
+
+    @pytest.mark.parametrize("hook", ["PreToolUse", "PreMcpToolUse"])
+    def test_subagent_append_with_triggers_blocked(self, plugin: MemoryPlugin, hook: str) -> None:
+        result = self._call(plugin, hook, "add_observations", {"triggers": [{"kind": "pattern", "value": "x"}]})
+        assert result is not None
+        assert result.block is not None
+        assert "triggers" in result.block
+
+    @pytest.mark.parametrize("tool", ["search_nodes", "add_observations"])
+    def test_subagent_wrapper_with_non_object_arguments_not_blocked(self, plugin: MemoryPlugin, tool: str) -> None:
+        result = plugin.on_hook(
+            "PreToolUse",
+            task_id="t1",
+            tool_name="use_mcp_tool",
+            parameters={"tool_name": tool, "arguments": '["x"]'},
+            agent_id="sub1",
+        )
+        assert result is None or result.block is None
 
     @pytest.mark.parametrize("hook", ["PreToolUse", "PreMcpToolUse"])
     def test_subagent_read_allowed(self, plugin: MemoryPlugin, hook: str) -> None:
@@ -1728,7 +1771,7 @@ class TestSubagentMemoryWritesBlocked:
         result = plugin.on_hook(
             "PreToolUse",
             task_id="t1",
-            tool_name="mcp__memory__add_observations",
+            tool_name="mcp__memory__edit_observation",
             parameters={},
             agent_id="sub1",
         )
@@ -2550,16 +2593,8 @@ class TestRecallTriggers:
         assert self._edit(live_plugin, source, "one") is None
 
 
+@pytest.mark.usefixtures("surface_store")
 class TestSurfaceRelevant:
-    @pytest.fixture(autouse=True)
-    def _serve(self, live_server: None, store: Storage, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setattr(server, "_db", store)
-        fillers = [
-            {"name": f"task/filler-{index}", "entityType": "task", "observations": ["chore"]} for index in range(20)
-        ]
-        target = {"name": "task/visualise-rebuild", "entityType": "task", "observations": ["Rebuild the visualiser."]}
-        store.entities.create("proj", [*fillers, target])
-
     def test_a_strong_match_is_noted_once_per_task(self, live_plugin: MemoryPlugin) -> None:
         set_scope("t1", "proj")
         with patch("mcp_memory.hooks.plugin.should_nudge", return_value=False):

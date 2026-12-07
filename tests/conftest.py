@@ -148,6 +148,16 @@ def _opt_out_of_telemetry(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
+def surface_store(live_server: None, store: Storage, monkeypatch: pytest.MonkeyPatch) -> Storage:
+    """Serve one strong surface match, task/visualise-rebuild, among 20 filler tasks over the real /api handlers."""
+    monkeypatch.setattr(server, "_db", store)
+    fillers = [{"name": f"task/filler-{index}", "entityType": "task", "observations": ["chore"]} for index in range(20)]
+    target = {"name": "task/visualise-rebuild", "entityType": "task", "observations": ["Rebuild the visualiser."]}
+    store.entities.create("proj", [*fillers, target])
+    return store
+
+
+@pytest.fixture
 def store(tmp_path: Path, new_store: Callable[[Path], Storage]) -> Storage:
     """Create a fresh store-backed database for each test."""
     return new_store(tmp_path / "test.db")

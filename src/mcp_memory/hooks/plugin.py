@@ -63,7 +63,7 @@ from mcp_memory.hooks.tracker import (
     take_prompt,
     tick_turn,
 )
-from mcp_memory.search.tool_names import DEDUPED_READ_TOOLS, MUTATING_TOOLS, READ_ONLY_TOOLS
+from mcp_memory.search.tool_names import APPEND_TOOLS, DEDUPED_READ_TOOLS, MUTATING_TOOLS, READ_ONLY_TOOLS
 from mcp_memory.storage.pure.rows import strip_redundant_labels
 from mcp_memory.usage import nudge_count
 from mcp_memory.usage.nudge_count import NudgeKind
@@ -147,12 +147,19 @@ _DEFAULT_WRAPPER_TOOLS = frozenset({CanonicalTool.CODEMODE})
 
 _UNCOUNTED_TOOLS = BOOKKEEPING_TOOLS | SKILL_TOOLS | MESSAGE_TOOLS
 
-_SUBAGENT_WRITE_BLOCK = "Subagents MUST NOT write memory. Report this fact to your lead instead."
+_SUBAGENT_WRITE_BLOCK = (
+    f"Subagents may only append to memory ({', '.join(APPEND_TOOLS)}), without triggers. Ask your lead for the rest."
+)
 
 
-def _blocks_subagent_write(kwargs: dict[str, object], is_write: bool) -> bool:
-    """Return True if a memory write comes from a subagent while subagent writes are blocked."""
-    return is_write and is_subagent(kwargs) and not load_settings().allow_subagent_writes
+def _blocks_subagent_write(kwargs: dict[str, object], tool: str, tool_name: str, parameters: dict[str, object]) -> bool:
+    """Return True if a subagent runs a write other than a trigger-free append while subagent writes are blocked."""
+    return (
+        tool in _MEMORY_WRITE_TOOL_NAMES
+        and (tool not in APPEND_TOOLS or bool(_parse_mcp_arguments(tool_name, parameters).get("triggers")))
+        and is_subagent(kwargs)
+        and not load_settings().allow_subagent_writes
+    )
 
 
 def _read_only_agent_types() -> frozenset[str]:
@@ -444,7 +451,7 @@ def _parse_mcp_arguments(
         if isinstance(raw, str):
             try:
                 return dict(json.loads(raw))
-            except (json.JSONDecodeError, TypeError):
+            except (ValueError, TypeError):
                 return {}
         if isinstance(raw, dict):
             return raw
@@ -963,7 +970,7 @@ class MemoryPlugin(HooksPlugin):
     def _gate_tool_use(self, **kwargs: object) -> HookResult | None:
         tool_name = str(kwargs.get("tool_name", ""))
         parameters = _str_dict(kwargs.get("parameters", {}))
-        if _blocks_subagent_write(kwargs, _is_memory_write(tool_name, parameters)):
+        if _blocks_subagent_write(kwargs, _resolve_memory_tool(tool_name, parameters), tool_name, parameters):
             return HookResult(block=_SUBAGENT_WRITE_BLOCK)
         agent_type = str(kwargs.get("agent_type", ""))
         if _is_exempt_agent(agent_type):
@@ -995,7 +1002,9 @@ class MemoryPlugin(HooksPlugin):
 
     def _gate_mcp_tool_use(self, **kwargs: object) -> HookResult | None:
         mcp_tool_name = str(kwargs.get("mcp_tool_name", ""))
-        if _blocks_subagent_write(kwargs, mcp_tool_name in _MEMORY_WRITE_TOOL_NAMES):
+        if _blocks_subagent_write(
+            kwargs, mcp_tool_name, "use_mcp_tool", {"arguments": kwargs.get("mcp_arguments", "{}")}
+        ):
             return HookResult(block=_SUBAGENT_WRITE_BLOCK)
         agent_type = str(kwargs.get("agent_type", ""))
         if _is_exempt_agent(agent_type):

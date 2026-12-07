@@ -23,6 +23,7 @@ MUTATING_TOOLS: tuple[str, ...] = (
     "move_entity_cross_scope",
     "vote",
 )
+APPEND_TOOLS: tuple[str, ...] = ("add_observations", "vote")
 READ_ONLY_TOOLS: tuple[str, ...] = (
     "search_nodes",
     "read_graph",

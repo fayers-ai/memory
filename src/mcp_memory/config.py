@@ -140,7 +140,9 @@ class Settings(BaseSettings):
         description="Directory names that mark a multi-package workspace root, so sibling packages share one project",
     )
     tools: ToolsSettings = Field(default_factory=ToolsSettings, description="Tools the memory-update gate counts")
-    allow_subagent_writes: bool = Field(default=False, description="Let subagents and teammates write memory")
+    allow_subagent_writes: bool = Field(
+        default=False, description="Let subagents and teammates run every memory write, not only appends"
+    )
     capture_enabled: bool = Field(
         default=False, description="Queue each finished conversation turn for the dream agent to distill"
     )
