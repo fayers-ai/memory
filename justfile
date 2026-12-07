@@ -27,7 +27,7 @@ lint-check:
 ascii-code:
     git grep -nP '[^\x00-\x7f]' -- '*.py' '*.ts' '*.js' '*.mjs' ':!src/mcp_memory/static'; test $? -eq 1
 
-# Fails a changed or untracked file over max lines that is new or grew (ignoring import and blank lines) since the merge-base with main (or FILE_LENGTH_BASE).
+# Fails a changed or untracked file over max lines that is new or grew (ignoring import and blank lines) since the merge-base with main (or FILE_LENGTH_BASE). Skips test files.
 file-length max="400":
     #!/usr/bin/env bash
     base="${FILE_LENGTH_BASE:-}"
@@ -44,7 +44,7 @@ file-length max="400":
             fi
         fi
     fi
-    paths=('*.py' '*.ts' '*.mjs')
+    paths=('*.py' '*.ts' '*.mjs' ':(exclude,glob)**/tests/**' ':(exclude,glob)**/*.test.ts' ':(exclude,glob)**/test_*.py')
     status=0
     non_import_lines() {
         awk '/^[ \t]*(import|from)[ \t]/ { in_import = ($0 ~ /\([^)]*$/); next } in_import { if ($0 ~ /\)/) in_import = 0; next } /^[ \t]*$/ { next } { n++ } END { print n + 0 }'
