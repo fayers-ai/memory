@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pytest
 
-from mcp_memory.storage import open_writable
 from tests.eval.size_baseline import (
     TOOLS,
     SizeBaseline,
@@ -13,7 +14,13 @@ from tests.eval.size_baseline import (
     section,
 )
 
-from .eval_fixture import _TOPICS, _build_populated_fixture
+from .eval_fixture import _TOPICS
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
+    from .eval_fixture import EvalFixture
 
 
 def _baseline(**overrides: int) -> SizeBaseline:
@@ -43,9 +50,8 @@ class TestMoveRow:
 
 
 @pytest.fixture(scope="class")
-def measured(tmp_path_factory: pytest.TempPathFactory) -> SizeBaseline:
-    db = open_writable(tmp_path_factory.mktemp("probe-fixture") / "full.db")
-    return measure(_build_populated_fixture(db))
+def measured(tmp_path_factory: pytest.TempPathFactory, populated_copy: Callable[[Path], EvalFixture]) -> SizeBaseline:
+    return measure(populated_copy(tmp_path_factory.mktemp("probe-fixture") / "full.db"))
 
 
 class TestProbes:

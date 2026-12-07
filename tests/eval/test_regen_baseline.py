@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mcp_memory.storage import open_writable
 from tests.eval import regen_baseline
 from tests.eval.eval_baseline import (
     Baseline,
@@ -25,9 +24,8 @@ from tests.eval.size_baseline import (
     section as section_size,
 )
 
-from .eval_fixture import _build_populated_fixture
-
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from mcp_memory.storage import Storage
@@ -81,11 +79,12 @@ class TestMeasureAll:
         assert size.entity_count > 0
         assert ranking.query_count > 0
 
-    def test_ranking_is_the_real_tool_replay_of_the_fixture(self, tmp_path: Path) -> None:
+    def test_ranking_is_the_real_tool_replay_of_the_fixture(
+        self, tmp_path: Path, populated_copy: Callable[[Path], EvalFixture]
+    ) -> None:
         ranking, *_ = _measure_all()
 
-        db = open_writable(tmp_path / "replay.db")
-        assert ranking == measure_ranking(_build_populated_fixture(db))
+        assert ranking == measure_ranking(populated_copy(tmp_path / "replay.db"))
 
 
 class TestWrite:

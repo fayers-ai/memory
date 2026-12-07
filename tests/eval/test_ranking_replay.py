@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from mcp_memory.storage import open_writable
 from mcp_memory.storage.operations import reads
 from mcp_memory.storage.pure import ranking
 from mcp_memory.storage.pure.ranking import score_row
@@ -14,9 +13,8 @@ from mcp_memory.usage.eval import iter_labelled_queries
 from tests.eval.eval_harness import _GATE_METRICS
 from tests.eval.ranking_replay import measure
 
-from .eval_fixture import _build_populated_fixture
-
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from datetime import datetime
     from pathlib import Path
 
@@ -45,9 +43,9 @@ _ABLATIONS: dict[str, tuple[tuple[object, str, object], ...]] = {
 
 
 @pytest.fixture
-def fixture(tmp_path: Path) -> EvalFixture:
-    """Build the full populated fixture on a fresh database."""
-    return _build_populated_fixture(open_writable(tmp_path / "replay.db"))
+def fixture(tmp_path: Path, populated_copy: Callable[[Path], EvalFixture]) -> EvalFixture:
+    """Copy the full populated fixture to a fresh database."""
+    return populated_copy(tmp_path / "replay.db")
 
 
 class TestMeasure:

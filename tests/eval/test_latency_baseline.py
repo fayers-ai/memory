@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from mcp_memory.storage import open_writable
 from tests.eval.latency_baseline import LatencyBaseline, measure, section
 from tests.eval.size_baseline import TOOLS
 
-from .eval_fixture import _build_populated_fixture
-
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+
+    from .eval_fixture import EvalFixture
 
 
 class TestSection:
@@ -25,8 +25,10 @@ class TestSection:
 
 
 class TestMeasure:
-    def test_every_probed_tool_has_a_positive_median_per_call(self, tmp_path: Path) -> None:
-        fixture = _build_populated_fixture(open_writable(tmp_path / "latency.db"))
+    def test_every_probed_tool_has_a_positive_median_per_call(
+        self, tmp_path: Path, populated_copy: Callable[[Path], EvalFixture]
+    ) -> None:
+        fixture = populated_copy(tmp_path / "latency.db")
 
         baseline = measure(fixture, repeats=2)
 
