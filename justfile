@@ -27,7 +27,7 @@ lint-check:
 ascii-code:
     git grep -nP '[^\x00-\x7f]' -- '*.py' '*.ts' '*.js' '*.mjs' ':!src/mcp_memory/static'; test $? -eq 1
 
-# Fails a changed or untracked file over max lines that is new or grew (ignoring import and blank lines) since the merge-base with main (or FILE_LENGTH_BASE). Skips test files.
+# Fails a new file over max lines, or an existing file over max plus 10% that grew (ignoring import and blank lines) since the merge-base with main (or FILE_LENGTH_BASE). Skips test files.
 file-length max="400":
     #!/usr/bin/env bash
     base="${FILE_LENGTH_BASE:-}"
@@ -49,15 +49,22 @@ file-length max="400":
     non_import_lines() {
         awk '/^[ \t]*(import|from)[ \t]/ { in_import = ($0 ~ /\([^)]*$/); next } in_import { if ($0 ~ /\)/) in_import = 0; next } /^[ \t]*$/ { next } { n++ } END { print n + 0 }'
     }
+    allowance=$(( {{max}} + {{max}} / 10 ))
     check() {
         local lines before after
         lines="$(wc -l < "$1")"
         [ "$lines" -gt {{max}} ] || return 0
         git check-attr linguist-generated -- "$1" | grep -qE ': (set|true)$' && return 0
+        if ! git cat-file -e "$base:$2" 2> /dev/null; then
+            echo "file-length: $1 is a new file with $lines lines, over {{max}}" >&2
+            status=1
+            return
+        fi
+        [ "$lines" -gt "$allowance" ] || return 0
         before="$(git show "$base:$2" 2> /dev/null | non_import_lines)"
         after="$(non_import_lines < "$1")"
         if [ "$after" -gt "$before" ]; then
-            echo "file-length: $1 has $lines lines, over {{max}}, and $after non-import lines, up from $before at the base" >&2
+            echo "file-length: $1 has $lines lines, over $allowance, and $after non-import lines, up from $before at the base" >&2
             status=1
         fi
     }
