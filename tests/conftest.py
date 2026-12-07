@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 import json
 import os
+import shutil
 from typing import TYPE_CHECKING, Any
 
 from cline_hooks.core import state as hook_state
@@ -37,9 +38,9 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
 
 
 @pytest.fixture
-def server_db(tmp_path: Path) -> Iterator[Storage]:
+def server_db(tmp_path: Path, new_store: Callable[[Path], Storage]) -> Iterator[Storage]:
     """Point the server's module-level db singleton at a fresh database."""
-    manager = open_writable(tmp_path / "server.db")
+    manager = new_store(tmp_path / "server.db")
     original, original_usage = server._db, server._usage
     server._db, server._usage = manager, None
     yield manager
@@ -147,6 +148,26 @@ def _opt_out_of_telemetry(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def store(tmp_path: Path) -> Storage:
+def store(tmp_path: Path, new_store: Callable[[Path], Storage]) -> Storage:
     """Create a fresh store-backed database for each test."""
-    return open_writable(tmp_path / "test.db")
+    return new_store(tmp_path / "test.db")
+
+
+@pytest.fixture(scope="session")
+def _migrated_db(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A database with every migration applied, built once per worker for fixtures to copy."""
+    path = tmp_path_factory.mktemp("migrated") / "migrated.db"
+    open_writable(path).connection.close()
+    return path
+
+
+@pytest.fixture
+def new_store(_migrated_db: Path) -> Callable[[Path], Storage]:
+    """Return a function that opens a fresh, fully migrated database at a path, copied from a prebuilt one."""
+
+    def make(path: Path) -> Storage:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(_migrated_db, path)
+        return open_writable(path)
+
+    return make
