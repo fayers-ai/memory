@@ -5,32 +5,55 @@
 
 ### Features
 
-* **cli:** tidy the command list ([#423](https://github.com/fayers-ai/memory/issues/423)) ([fb2100f](https://github.com/fayers-ai/memory/commit/fb2100f3b5bcdd332d49c759b54e86b04fd34c65))
-* **config:** group settings into tables ([#432](https://github.com/fayers-ai/memory/issues/432)) ([58f7179](https://github.com/fayers-ai/memory/commit/58f717997187799c53039396a91c64875b3e4b8c))
+#### cli
+
+* tidy the command list ([#423](https://github.com/fayers-ai/memory/issues/423)) ([fb2100f](https://github.com/fayers-ai/memory/commit/fb2100f3b5bcdd332d49c759b54e86b04fd34c65))
+
+#### config
+
+* group settings into tables ([#432](https://github.com/fayers-ai/memory/issues/432)) ([58f7179](https://github.com/fayers-ai/memory/commit/58f717997187799c53039396a91c64875b3e4b8c))
 
 
 ### Bug Fixes
 
-* **hooks:** keep a home-dir session's scope from following nested repo reads ([#437](https://github.com/fayers-ai/memory/issues/437)) ([b18e90b](https://github.com/fayers-ai/memory/commit/b18e90bfebed86e36bc0d2dfcec757fd954fd46c))
-* **hooks:** keep the session scope when a tool runs in a repo outside the workspace ([#430](https://github.com/fayers-ai/memory/issues/430)) ([07af1f9](https://github.com/fayers-ai/memory/commit/07af1f992c02ff44face5e949dfebbb13abb104d))
-* **memory:** point a missing entity name to search_nodes ([#427](https://github.com/fayers-ai/memory/issues/427)) ([8ed4dcf](https://github.com/fayers-ai/memory/commit/8ed4dcfee732a9634ecc83ad042abdbc715a3cbf))
-* **memory:** say restore_observations and delete_observations need observations or observationHashes ([#436](https://github.com/fayers-ai/memory/issues/436)) ([d9a835a](https://github.com/fayers-ai/memory/commit/d9a835a76618b21de31543ae8d32e4ce2529e25b))
-* **server:** name the per-entity shape when add_observations gets a batched list ([#438](https://github.com/fayers-ai/memory/issues/438)) ([283240f](https://github.com/fayers-ai/memory/commit/283240f69be591ba00eaa148fd0cba71ad8c1f2b))
-* **server:** reject unknown tool arguments and show the relation shape for every type ([#421](https://github.com/fayers-ai/memory/issues/421)) ([466fc2b](https://github.com/fayers-ai/memory/commit/466fc2b53f820ba3d337cfcd3eae0a292b95f3e2))
-* **visualise:** keep the zoom after the user's own vote ([#428](https://github.com/fayers-ai/memory/issues/428)) ([25fba86](https://github.com/fayers-ai/memory/commit/25fba863778ca654c8165e4d0a47034c23851c3b))
+#### hooks
+
+* keep a home-dir session's scope from following nested repo reads ([#437](https://github.com/fayers-ai/memory/issues/437)) ([b18e90b](https://github.com/fayers-ai/memory/commit/b18e90bfebed86e36bc0d2dfcec757fd954fd46c))
+* keep the session scope when a tool runs in a repo outside the workspace ([#430](https://github.com/fayers-ai/memory/issues/430)) ([07af1f9](https://github.com/fayers-ai/memory/commit/07af1f992c02ff44face5e949dfebbb13abb104d))
+
+#### memory
+
+* point a missing entity name to search_nodes ([#427](https://github.com/fayers-ai/memory/issues/427)) ([8ed4dcf](https://github.com/fayers-ai/memory/commit/8ed4dcfee732a9634ecc83ad042abdbc715a3cbf))
+* say restore_observations and delete_observations need observations or observationHashes ([#436](https://github.com/fayers-ai/memory/issues/436)) ([d9a835a](https://github.com/fayers-ai/memory/commit/d9a835a76618b21de31543ae8d32e4ce2529e25b))
+
+#### server
+
+* name the per-entity shape when add_observations gets a batched list ([#438](https://github.com/fayers-ai/memory/issues/438)) ([283240f](https://github.com/fayers-ai/memory/commit/283240f69be591ba00eaa148fd0cba71ad8c1f2b))
+* reject unknown tool arguments and show the relation shape for every type ([#421](https://github.com/fayers-ai/memory/issues/421)) ([466fc2b](https://github.com/fayers-ai/memory/commit/466fc2b53f820ba3d337cfcd3eae0a292b95f3e2))
+
+#### visualise
+
+* keep the zoom after the user's own vote ([#428](https://github.com/fayers-ai/memory/issues/428)) ([25fba86](https://github.com/fayers-ai/memory/commit/25fba863778ca654c8165e4d0a47034c23851c3b))
 
 
 ### Performance Improvements
 
-* **just:** run tests in parallel and drop coverage from the local run ([#429](https://github.com/fayers-ai/memory/issues/429)) ([cb27f31](https://github.com/fayers-ai/memory/commit/cb27f3127ecd154a828f5b82a436f1b7c3525a46))
+#### just
+
+* run tests in parallel and drop coverage from the local run ([#429](https://github.com/fayers-ai/memory/issues/429)) ([cb27f31](https://github.com/fayers-ai/memory/commit/cb27f3127ecd154a828f5b82a436f1b7c3525a46))
 
 
 ### Miscellaneous Chores
 
-* **deps:** lock file maintenance ([#425](https://github.com/fayers-ai/memory/issues/425)) ([269d762](https://github.com/fayers-ai/memory/commit/269d7628686be501da32d722805711d5ff0e0592))
-* **just:** let an existing file grow to 10% over the file-length limit ([#435](https://github.com/fayers-ai/memory/issues/435)) ([0425642](https://github.com/fayers-ai/memory/commit/042564293d2ce18aeca48059a88f5e8606c20dca))
-* **just:** skip linguist-generated files in the file-length check ([#431](https://github.com/fayers-ai/memory/issues/431)) ([aa952cc](https://github.com/fayers-ai/memory/commit/aa952cc16d9e075c8d8040a2fadbe3873c2e26ec))
-* **just:** skip test files in the file-length check ([#433](https://github.com/fayers-ai/memory/issues/433)) ([904bd66](https://github.com/fayers-ai/memory/commit/904bd6629122645f0f9f7e3038f835c265ff2008))
+#### deps
+
+* lock file maintenance ([#425](https://github.com/fayers-ai/memory/issues/425)) ([269d762](https://github.com/fayers-ai/memory/commit/269d7628686be501da32d722805711d5ff0e0592))
+
+#### just
+
+* let an existing file grow to 10% over the file-length limit ([#435](https://github.com/fayers-ai/memory/issues/435)) ([0425642](https://github.com/fayers-ai/memory/commit/042564293d2ce18aeca48059a88f5e8606c20dca))
+* skip linguist-generated files in the file-length check ([#431](https://github.com/fayers-ai/memory/issues/431)) ([aa952cc](https://github.com/fayers-ai/memory/commit/aa952cc16d9e075c8d8040a2fadbe3873c2e26ec))
+* skip test files in the file-length check ([#433](https://github.com/fayers-ai/memory/issues/433)) ([904bd66](https://github.com/fayers-ai/memory/commit/904bd6629122645f0f9f7e3038f835c265ff2008))
 
 ## [0.12.1](https://github.com/fayers-ai/memory/compare/v0.12.0...v0.12.1) (2026-12-06)
 
