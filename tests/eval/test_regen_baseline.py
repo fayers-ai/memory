@@ -62,7 +62,9 @@ def _latency() -> LatencyBaseline:
 class TestMeasureAll:
     """The shared fixture must be built exactly once per regeneration, not once per section."""
 
-    def test_builds_the_fixture_exactly_once(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_builds_the_fixture_once_and_replays_its_ranking_through_the_real_tools(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, populated_copy: Callable[[Path], EvalFixture]
+    ) -> None:
         original = regen_baseline._build_populated_fixture
         calls: list[Storage] = []
 
@@ -73,17 +75,10 @@ class TestMeasureAll:
         monkeypatch.setattr(regen_baseline, "_build_populated_fixture", counting)
         ranking, size, latency = _measure_all()
         assert len(calls) == 1
-        assert isinstance(ranking, Baseline)
         assert isinstance(size, SizeBaseline)
         assert set(latency.median_ms) == set(TOOLS)
         assert size.entity_count > 0
         assert ranking.query_count > 0
-
-    def test_ranking_is_the_real_tool_replay_of_the_fixture(
-        self, tmp_path: Path, populated_copy: Callable[[Path], EvalFixture]
-    ) -> None:
-        ranking, *_ = _measure_all()
-
         assert ranking == measure_ranking(populated_copy(tmp_path / "replay.db"))
 
 
