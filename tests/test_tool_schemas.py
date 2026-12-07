@@ -94,6 +94,11 @@ class TestValidationUnchanged:
         with pytest.raises(ToolError, match=r"one call per entity: entityName, observations: \[string\], provenance"):
             asyncio.run(server.mcp.call_tool("add_observations", batch))
 
+    def test_a_null_observations_list_still_reports_the_validation_error(self) -> None:
+        null_observations = {"project": "p", "entityName": "e", "observations": None}
+        with pytest.raises(ToolError, match="Expected arguments"):
+            asyncio.run(server.mcp.call_tool("add_observations", null_observations))
+
     def test_a_missing_relation_target_suggests_creating_it_in_the_same_call(self) -> None:
         entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
         entity["relations"] = [{"target": "feature/p/missing", "type": "relates-to"}]
