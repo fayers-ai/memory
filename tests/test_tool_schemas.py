@@ -5,28 +5,12 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Iterator
 import re
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 import pytest
 
 from mcp_memory import server
-from mcp_memory.storage import open_writable
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
-    from mcp_memory.storage import Storage
-
-
-@pytest.fixture
-def server_db(tmp_path: Path) -> Iterator[Storage]:
-    """Point the server's module-level db singleton at a fresh database."""
-    manager = open_writable(tmp_path / "server.db")
-    original = server._db
-    server._db = manager
-    yield manager
-    server._db = original
 
 
 def _schema_nodes(node: object) -> Iterator[dict[str, Any]]:
