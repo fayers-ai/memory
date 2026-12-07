@@ -16,9 +16,15 @@ export function getJson(url: string): Promise<any> {
 
 export interface PostResult { ok: boolean; status: number; body: any }
 
+let lastPostAt = 0;
+// When the page last sent a POST or got its response.
+export const lastPostTime = (): number => lastPostAt;
+
 // POST a JSON payload. Resolves for every status, with the parsed body or {} when it isn't JSON.
 export async function postJson(url: string, payload: unknown): Promise<PostResult> {
+  lastPostAt = Date.now();
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  lastPostAt = Date.now();
   return { ok: res.ok, status: res.status, body: await res.json().catch(() => ({})) };
 }
 
