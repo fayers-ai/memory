@@ -50,6 +50,7 @@ from .storage.pure.rows import reject_status_observation, strip_redundant_labels
 from .storage.repositories.entities import KEEP_USER_TOMBSTONES
 from .usage import metrics, telemetry, usefulness
 from .usage.payload import compact_json
+from .util.arg_hints import hints
 from .web import activity
 from .web.activity import record_tool
 from .web.api import register_api_routes
@@ -175,7 +176,7 @@ class _PrunedSchemaMCPServer(MCPServer):
             tool = self._tool_manager.get_tool(name)
             if tool is None or isinstance(exc, UnexpectedToolError) or not isinstance(exc.__cause__, ValidationError):
                 raise
-            raise ToolError(f"{exc}\nExpected arguments: {_expected_arguments(tool.parameters)}") from exc.__cause__
+            raise ToolError(f"{exc}{hints(name, arguments, _expected_arguments(tool.parameters))}") from exc.__cause__
 
 
 ArgModelBase.model_config["extra"] = "forbid"

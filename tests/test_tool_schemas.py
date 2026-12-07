@@ -89,6 +89,11 @@ class TestValidationUnchanged:
         ):
             asyncio.run(server.mcp.call_tool("add_observations", batch))
 
+    def test_a_batch_shaped_call_names_the_per_entity_shape(self) -> None:
+        batch = {"project": "p", "observations": [{"entityName": "e", "contents": ["a"]}]}
+        with pytest.raises(ToolError, match=r"one call per entity: entityName, observations: \[string\], provenance"):
+            asyncio.run(server.mcp.call_tool("add_observations", batch))
+
     def test_a_missing_relation_target_suggests_creating_it_in_the_same_call(self) -> None:
         entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
         entity["relations"] = [{"target": "feature/p/missing", "type": "relates-to"}]
