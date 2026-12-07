@@ -24,12 +24,10 @@ import uvicorn
 from .config import (
     get_backup_enabled,
     get_backup_interval_seconds,
-    get_config_path,
     get_db_path,
     get_semantic_enabled,
     get_sweep_interval_seconds,
     resolve_port,
-    unread_env_names,
 )
 from .curation import dream
 from .db import backup, provenance_backfill
@@ -45,6 +43,7 @@ from .models import (
     normalize_relation_type,
 )
 from .search.dedupe import dedupe_read
+from .settings.legacy import unread_setting_warnings
 from .storage import GraphResult, NodeList, open_writable
 from .storage.pure.ranking import ARCHIVE_STALE_DAYS
 from .storage.pure.rows import reject_status_observation, strip_redundant_labels
@@ -1770,10 +1769,10 @@ async def _telemetry_loop() -> None:
             logger.exception("Usage telemetry failed")
 
 
-def _warn_unread_env_names() -> None:
-    """Warn about unread variables."""
-    if names := unread_env_names():
-        logger.warning("Ignored %s: set them in %s instead", ", ".join(names), get_config_path())
+def _warn_unread_settings() -> None:
+    """Warn about unread variables and flat config keys."""
+    for warning in unread_setting_warnings():
+        logger.warning("%s", warning)
 
 
 def build_http_app(app_server: MCPServer) -> Starlette:
@@ -1791,7 +1790,7 @@ async def _serve() -> None:
     spawned and cancelled per client session rather than once globally, which is wrong
     for a singleton periodic job. Cancelled cleanly on shutdown.
     """
-    await asyncio.to_thread(_warn_unread_env_names)
+    await asyncio.to_thread(_warn_unread_settings)
     await asyncio.to_thread(_backfill_provenance_once)
     sweeper = asyncio.create_task(_sweep_loop())
     backer = asyncio.create_task(_backup_loop()) if get_backup_enabled() else None

@@ -2017,5 +2017,5 @@ class TestServe:
 def test_warns_about_unread_variables(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
     monkeypatch.setenv("MCP_DREAM_ENABLED", "true")
     with caplog.at_level("WARNING", logger="mcp-memory"):
-        server._warn_unread_env_names()
+        server._warn_unread_settings()
     assert "MCP_DREAM_ENABLED" in caplog.text

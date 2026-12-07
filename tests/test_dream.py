@@ -1481,7 +1481,7 @@ class TestPiBackend:
         )
         with caplog.at_level("WARNING", logger="mcp-memory"):
             assert asyncio.run(dream.run_dream_pass()) == "[p/e] - demoted"
-        assert "dream_pi_extensions" in caplog.text
+        assert "dream.pi_extensions" in caplog.text
 
     def test_a_pi_custom_model_warning_does_not_fall_back_to_claude(
         self,

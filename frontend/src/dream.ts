@@ -43,13 +43,13 @@ function renderDream(d) {
   lightButton.title = d.available
     ? lightEnabled
       ? "Run a light dream pass now"
-      : "Enable with dream_enabled = true in the mcp-memory config file and restart mcp-memory"
-    : "Dream status unavailable. Set dream_enabled = true in the mcp-memory config file, then restart mcp-memory";
+      : "Enable with enabled = true in the [dream] table of the mcp-memory config file and restart mcp-memory"
+    : "Dream status unavailable. Set enabled = true in the [dream] table of the mcp-memory config file, then restart mcp-memory";
   heavyButton.title = d.available
     ? heavyEnabled
       ? "Run a heavy dream pass now"
-      : "Enable with dream_heavy_enabled = true in the mcp-memory config file and restart mcp-memory"
-    : "Dream status unavailable. Set dream_heavy_enabled = true in the mcp-memory config file, then restart mcp-memory";
+      : "Enable with heavy_enabled = true in the [dream] table of the mcp-memory config file and restart mcp-memory"
+    : "Dream status unavailable. Set heavy_enabled = true in the [dream] table of the mcp-memory config file, then restart mcp-memory";
   const tierLines = ["light", "heavy"].map(n => tierLine(n, tiers[n], d.idle_seconds)).join("");
   if (tierLines) {
     lines.push(tierLines);

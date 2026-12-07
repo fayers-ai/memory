@@ -5,6 +5,7 @@ from pathlib import Path
 
 from mcp_memory.commands.parser import build_parser
 from mcp_memory.config import Settings
+from mcp_memory.settings.tables import FLAT_KEYS, TABLES
 
 _DOCS = Path(__file__).parent.parent / "docs"
 
@@ -27,5 +28,6 @@ def test_commands_doc_lists_every_command() -> None:
 
 def test_configuration_doc_lists_every_setting() -> None:
     doc = (_DOCS / "configuration.md").read_text()
-    missing = [name for name in Settings.model_fields if f"`{name}`" not in doc]
+    names = [*(Settings.model_fields.keys() - TABLES.keys()), *(".".join(path) for path in FLAT_KEYS.values())]
+    missing = [name for name in names if f"`{name}`" not in doc]
     assert not missing

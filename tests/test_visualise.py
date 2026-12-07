@@ -290,8 +290,8 @@ class TestVisualisePage:
     @pytest.mark.anyio
     async def test_dream_buttons_include_enable_tooltips(self, client: httpx.AsyncClient) -> None:
         app = (await client.get("/visualise/app.js")).text
-        assert "dream_enabled = true" in app
-        assert "dream_heavy_enabled = true" in app
+        assert "Enable with enabled = true in the [dream] table" in app
+        assert "Enable with heavy_enabled = true in the [dream] table" in app
         assert "lightButton.disabled = !lightEnabled" in app
         assert "heavyButton.disabled = !heavyEnabled" in app
 

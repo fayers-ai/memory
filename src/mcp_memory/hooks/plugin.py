@@ -157,7 +157,7 @@ def _blocks_subagent_write(kwargs: dict[str, object], is_write: bool) -> bool:
 
 def _read_only_agent_types() -> frozenset[str]:
     """Return the agent types exempt from the memory gate, including configured extras."""
-    return _DEFAULT_READ_ONLY_AGENT_TYPES | set(load_settings().readonly_agents)
+    return _DEFAULT_READ_ONLY_AGENT_TYPES | set(load_settings().tools.readonly_agents)
 
 
 def _is_exempt_agent(agent_type: str) -> bool:
@@ -244,12 +244,12 @@ def _writes_task(project_scope: str, tool_name: str, parameters: dict[str, objec
 
 def _is_wrapper_tool(tool_name: str) -> bool:
     """Return True if a tool call only wraps inner tool calls, which are gated separately."""
-    return _extract_mcp_suffix(tool_name) in _DEFAULT_WRAPPER_TOOLS | set(load_settings().wrapper_tools)
+    return _extract_mcp_suffix(tool_name) in _DEFAULT_WRAPPER_TOOLS | set(load_settings().tools.wrapper)
 
 
 def _is_bookkeeping_tool(tool_name: str) -> bool:
     """Return True if a tool only does harness bookkeeping and is not counted toward the gate."""
-    return _extract_mcp_suffix(tool_name) in _UNCOUNTED_TOOLS | set(load_settings().uncounted_tools)
+    return _extract_mcp_suffix(tool_name) in _UNCOUNTED_TOOLS | set(load_settings().tools.uncounted)
 
 
 def _is_uncounted_call(tool_name: str, parameters: dict[str, object], kwargs: dict[str, object]) -> bool:
@@ -260,7 +260,7 @@ def _is_uncounted_call(tool_name: str, parameters: dict[str, object], kwargs: di
 
 def _file_edit_tool_names() -> frozenset[str]:
     """Return file-edit tool names, including configured extras."""
-    return FILE_EDIT_TOOLS | set(load_settings().edit_tools)
+    return FILE_EDIT_TOOLS | set(load_settings().tools.edit)
 
 
 def _is_file_edit(tool_name: str) -> bool:

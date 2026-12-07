@@ -40,7 +40,7 @@ Settings are in `~/.config/mcp-memory/config.toml` (under `$XDG_CONFIG_HOME` whe
 - `db_path`: the database file. `MCP_MEMORY_DB_PATH` overrides it
 - `port`: the HTTP port. `MCP_MEMORY_PORT` overrides it
 - `no_service`: when true, `setup-service` and `install` leave launchd and systemd alone. Use it when you run the server yourself
-- `dream_enabled`, `dream_heavy_enabled`: curate memory while idle
+- `dream.enabled`, `dream.heavy_enabled`: curate memory while idle
 
 `mcp-memory dev schema` prints every setting. See [configuration](docs/configuration.md).
 
