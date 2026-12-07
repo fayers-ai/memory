@@ -56,11 +56,9 @@ def topic0(tmp_path: Path) -> EvalFixture:
 
 
 @pytest.fixture(scope="module")
-def fixture(tmp_path_factory: pytest.TempPathFactory) -> EvalFixture:
-    """Build the full 12-project, 6-topic fixture once for every test in this module."""
-    db_path = tmp_path_factory.mktemp("eval-fixture") / "full.db"
-    db = open_writable(db_path)
-    return _build_populated_fixture(db)
+def fixture(tmp_path_factory: pytest.TempPathFactory, populated_copy: Callable[[Path], EvalFixture]) -> EvalFixture:
+    """Copy the full 12-project, 6-topic fixture once for every test in this module."""
+    return populated_copy(tmp_path_factory.mktemp("eval-fixture") / "full.db")
 
 
 class TestTopicZeroSlice:
