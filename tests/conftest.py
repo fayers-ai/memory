@@ -18,7 +18,7 @@ from mcp_memory.usage import eval as ranking_eval
 from mcp_memory.web import api_client
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from mcp_memory.storage import Storage
@@ -33,6 +33,16 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
     with capture.global_and_fixture_disabled() if capture else nullcontext():
         for fd in (1, 2):
             os.set_blocking(fd, True)
+
+
+@pytest.fixture
+def server_db(tmp_path: Path) -> Iterator[Storage]:
+    """Point the server's module-level db singleton at a fresh database."""
+    manager = open_writable(tmp_path / "server.db")
+    original = server._db
+    server._db = manager
+    yield manager
+    server._db = original
 
 
 @pytest.fixture(autouse=True)

@@ -70,7 +70,7 @@ def entity_not_found(
     """Build a not-found error naming up to three entities in the project closest to ``name``.
 
     Names that extend ``name`` as a path prefix (``name/...``) come first, then the closest by spelling.
-    ``deleted`` suggests soft-deleted entities instead of live ones.
+    ``deleted`` suggests soft-deleted entities instead of live ones. A live lookup also points to search_nodes.
     """
     state = "deleted_at IS NOT NULL" if deleted else "deleted_at IS NULL"
     suggestions = [
@@ -91,6 +91,8 @@ def entity_not_found(
         suggestions += difflib.get_close_matches(name, names, n=_MAX_SUGGESTIONS)
     suggestions = list(dict.fromkeys(suggestions))[:_MAX_SUGGESTIONS]
     message = f"{label} '{name}' not found in project '{project}'"
+    search = "" if deleted else "run search_nodes (include_archived=true) with keywords from the name."
     if not suggestions:
-        return ValueError(message)
-    return ValueError(f"{message}. Did you mean: {', '.join(repr(n) for n in suggestions)}?")
+        return ValueError(f"{message}. {search.capitalize()}" if search else message)
+    did_you_mean = f"{message}. Did you mean: {', '.join(repr(n) for n in suggestions)}?"
+    return ValueError(f"{did_you_mean} Else {search}" if search else did_you_mean)

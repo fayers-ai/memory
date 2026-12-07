@@ -166,7 +166,7 @@ class Reads:
         if row is None:
             if project_id is not None:
                 raise entity_not_found(self._conn, name, project, project_id)
-            raise ValueError(f"Entity '{name}' not found in project '{project}'")
+            raise ValueError(f"Entity '{name}' not found in project '{project}'. Check the project name.")
         return self._hydrate_entity(row, row["id"], compact=compact, max_observation_chars=max_observation_chars)
 
     def get_entity_with_relations(
