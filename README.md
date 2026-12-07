@@ -34,7 +34,7 @@
 | src/mcp\_memory/search/dedupe.py                     |       35 |        1 |     97% |        45 |
 | src/mcp\_memory/search/semantic.py                   |       57 |        6 |     89% |     34-39 |
 | src/mcp\_memory/search/tool\_names.py                |        4 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      747 |       39 |     95% |103-104, 146, 177, 462-464, 475-476, 580, 590, 632, 645, 734-736, 740, 840-841, 871-872, 880, 888, 904-905, 993-994, 1008-1009, 1209-1210, 1357, 1768-1769, 1812-1816, 1820 |
+| src/mcp\_memory/server.py                            |      748 |       39 |     95% |104-105, 147, 178, 463-465, 476-477, 581, 591, 633, 646, 735-737, 741, 841-842, 872-873, 881, 889, 905-906, 994-995, 1009-1010, 1210-1211, 1358, 1769-1770, 1813-1817, 1821 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -72,6 +72,7 @@
 | src/mcp\_memory/usage/telemetry.py                   |      191 |        6 |     97% |66-67, 147-148, 174-175 |
 | src/mcp\_memory/usage/usefulness.py                  |       64 |        3 |     95% |53-54, 117 |
 | src/mcp\_memory/util/\_\_init\_\_.py                 |        0 |        0 |    100% |           |
+| src/mcp\_memory/util/arg\_hints.py                   |        7 |        0 |    100% |           |
 | src/mcp\_memory/util/atomic\_write.py                |       31 |        3 |     90% |     34-36 |
 | src/mcp\_memory/util/git\_read.py                    |       19 |        2 |     89% |    27, 42 |
 | src/mcp\_memory/util/jsonc.py                        |       74 |       11 |     85% |17, 19, 41-46, 62-64 |
@@ -150,7 +151,7 @@
 | tests/test\_telemetry.py                             |      470 |        1 |     99% |       810 |
 | tests/test\_telemetry\_contract.py                   |       11 |        0 |    100% |           |
 | tests/test\_tool\_annotations.py                     |       18 |        0 |    100% |           |
-| tests/test\_tool\_schemas.py                         |       96 |        0 |    100% |           |
+| tests/test\_tool\_schemas.py                         |      100 |        0 |    100% |           |
 | tests/test\_tracker.py                               |       82 |        0 |    100% |           |
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      742 |        2 |     99% |  195, 201 |
@@ -159,7 +160,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **21656** |  **496** | **98%** |           |
+| **TOTAL**                                            | **21668** |  **496** | **98%** |           |
 
 
 ## Setup coverage badge
