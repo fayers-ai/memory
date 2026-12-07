@@ -367,8 +367,8 @@ wheels = [
 
 [[package]]
 name = "cline-hooks"
-version = "0.12.1"
-source = { git = "https://github.com/fayers-ai/hooks.git#83fd9d98ad7ce7e2b63993b4002d56ab07d8d26b" }
+version = "0.13.0"
+source = { git = "https://github.com/fayers-ai/hooks.git#d0636071ae2c94c70637a0c3319067766f4c55b7" }
 dependencies = [
     { name = "bashlex" },
     { name = "pluggy" },
