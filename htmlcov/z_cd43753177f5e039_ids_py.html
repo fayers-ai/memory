@@ -54,8 +54,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">42 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">42<span class="text"> run</span></button>
+            <span class="text">44 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">44<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">0<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">3<span class="text"> excluded</span></button>
         </h2>
@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_cd43753177f5e039_integrity_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-07 00:40 +0000
+            created at 2026-12-07 00:53 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -152,7 +152,7 @@
     <p class="pln"><span class="n"><a id="t70" href="#t70">70</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Build a not-found error naming up to three entities in the project closest to ``name``.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t71" href="#t71">71</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t72" href="#t72">72</a></span><span class="t"><span class="str">    Names that extend ``name`` as a path prefix (``name/...``) come first, then the closest by spelling.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t73" href="#t73">73</a></span><span class="t"><span class="str">    ``deleted`` suggests soft-deleted entities instead of live ones.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t73" href="#t73">73</a></span><span class="t"><span class="str">    ``deleted`` suggests soft-deleted entities instead of live ones. A live lookup also points to search_nodes.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t74" href="#t74">74</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t75" href="#t75">75</a></span><span class="t">    <span class="nam">state</span> <span class="op">=</span> <span class="str">&quot;deleted_at IS NOT NULL&quot;</span> <span class="key">if</span> <span class="nam">deleted</span> <span class="key">else</span> <span class="str">&quot;deleted_at IS NULL&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t76" href="#t76">76</a></span><span class="t">    <span class="nam">suggestions</span> <span class="op">=</span> <span class="op">[</span>&nbsp;</span><span class="r"></span></p>
@@ -173,9 +173,11 @@
     <p class="run"><span class="n"><a id="t91" href="#t91">91</a></span><span class="t">        <span class="nam">suggestions</span> <span class="op">+=</span> <span class="nam">difflib</span><span class="op">.</span><span class="nam">get_close_matches</span><span class="op">(</span><span class="nam">name</span><span class="op">,</span> <span class="nam">names</span><span class="op">,</span> <span class="nam">n</span><span class="op">=</span><span class="nam">_MAX_SUGGESTIONS</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t92" href="#t92">92</a></span><span class="t">    <span class="nam">suggestions</span> <span class="op">=</span> <span class="nam">list</span><span class="op">(</span><span class="nam">dict</span><span class="op">.</span><span class="nam">fromkeys</span><span class="op">(</span><span class="nam">suggestions</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="op">:</span><span class="nam">_MAX_SUGGESTIONS</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t93" href="#t93">93</a></span><span class="t">    <span class="nam">message</span> <span class="op">=</span> <span class="fst">f&quot;</span><span class="op">{</span><span class="nam">label</span><span class="op">}</span><span class="fst"> &#x27;</span><span class="op">{</span><span class="nam">name</span><span class="op">}</span><span class="fst">&#x27; not found in project &#x27;</span><span class="op">{</span><span class="nam">project</span><span class="op">}</span><span class="fst">&#x27;</span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t94" href="#t94">94</a></span><span class="t">    <span class="key">if</span> <span class="key">not</span> <span class="nam">suggestions</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t">        <span class="key">return</span> <span class="nam">ValueError</span><span class="op">(</span><span class="nam">message</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t">    <span class="key">return</span> <span class="nam">ValueError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">message</span><span class="op">}</span><span class="fst">. Did you mean: </span><span class="op">{</span><span class="str">&#x27;, &#x27;</span><span class="op">.</span><span class="nam">join</span><span class="op">(</span><span class="nam">repr</span><span class="op">(</span><span class="nam">n</span><span class="op">)</span> <span class="key">for</span> <span class="nam">n</span> <span class="key">in</span> <span class="nam">suggestions</span><span class="op">)</span><span class="op">}</span><span class="fst">?</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t94" href="#t94">94</a></span><span class="t">    <span class="nam">search</span> <span class="op">=</span> <span class="str">&quot;&quot;</span> <span class="key">if</span> <span class="nam">deleted</span> <span class="key">else</span> <span class="str">&quot;run search_nodes (include_archived=true) with keywords from the name.&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t">    <span class="key">if</span> <span class="key">not</span> <span class="nam">suggestions</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t">        <span class="key">return</span> <span class="nam">ValueError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">message</span><span class="op">}</span><span class="fst">. </span><span class="op">{</span><span class="nam">search</span><span class="op">.</span><span class="nam">capitalize</span><span class="op">(</span><span class="op">)</span><span class="op">}</span><span class="fst">&quot;</span> <span class="key">if</span> <span class="nam">search</span> <span class="key">else</span> <span class="nam">message</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t">    <span class="nam">did_you_mean</span> <span class="op">=</span> <span class="fst">f&quot;</span><span class="op">{</span><span class="nam">message</span><span class="op">}</span><span class="fst">. Did you mean: </span><span class="op">{</span><span class="str">&#x27;, &#x27;</span><span class="op">.</span><span class="nam">join</span><span class="op">(</span><span class="nam">repr</span><span class="op">(</span><span class="nam">n</span><span class="op">)</span> <span class="key">for</span> <span class="nam">n</span> <span class="key">in</span> <span class="nam">suggestions</span><span class="op">)</span><span class="op">}</span><span class="fst">?</span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t">    <span class="key">return</span> <span class="nam">ValueError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">did_you_mean</span><span class="op">}</span><span class="fst"> Else </span><span class="op">{</span><span class="nam">search</span><span class="op">}</span><span class="fst">&quot;</span> <span class="key">if</span> <span class="nam">search</span> <span class="key">else</span> <span class="nam">did_you_mean</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -185,7 +187,7 @@
             <a class="nav" href="z_cd43753177f5e039_integrity_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-07 00:40 +0000
+            created at 2026-12-07 00:53 +0000
         </p>
     </div>
 </footer>
