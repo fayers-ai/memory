@@ -13,6 +13,7 @@ from starlette.testclient import TestClient
 
 from mcp_memory import cli, config, server
 from mcp_memory.curation import github_issues
+from mcp_memory.settings.tables import FLAT_KEYS
 from mcp_memory.storage import open_writable
 from mcp_memory.usage import eval as ranking_eval
 from mcp_memory.web import api_client
@@ -61,14 +62,18 @@ def _isolate_tool_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def settings() -> Callable[..., None]:
-    """Return a function that writes its keyword arguments to the config file, merged with earlier calls."""
+    """Return a function that writes its keyword arguments to the config file, merged with earlier calls.
+
+    A setting's flat name in ``FLAT_KEYS`` writes its table key.
+    """
     values: dict[str, Any] = {}
 
     def write(**updates: Any) -> None:
         values.update(updates)
         path = config.get_config_path()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join(f"{key} = {json.dumps(value)}\n" for key, value in values.items()), encoding="utf-8")
+        lines = [f"{'.'.join(FLAT_KEYS.get(key, (key,)))} = {json.dumps(value)}\n" for key, value in values.items()]
+        path.write_text("".join(lines), encoding="utf-8")
 
     return write
 

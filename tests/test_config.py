@@ -9,10 +9,17 @@ from typing import TYPE_CHECKING
 import pytest
 
 from mcp_memory import config
+from mcp_memory.settings import legacy
 from mcp_memory.tool_paths import tool_dir
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+
+def _write_config(text: str) -> None:
+    path = config.get_config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
 
 
 class TestMemoryUrl:
@@ -164,12 +171,23 @@ class TestSettingsFile:
         monkeypatch.setenv("MCP_DREAM_ENABLED", "true")
         monkeypatch.setenv("MCP_MEMORY_GC_ENABLED", "true")
         monkeypatch.setenv("MCP_MEMORY_PORT", "7001")
-        assert config.unread_env_names() == ["MCP_DREAM_ENABLED", "MCP_MEMORY_GC_ENABLED"]
+        assert legacy.unread_env_names() == ["MCP_DREAM_ENABLED", "MCP_MEMORY_GC_ENABLED"]
 
     def test_schema_lists_every_setting(self) -> None:
-        properties = config.Settings.model_json_schema()["properties"]
-        assert {"db_path", "port", "dream_enabled", "workspace_markers"} <= properties.keys()
-        assert properties["dream_enabled"]["default"] is False
+        schema = config.Settings.model_json_schema()
+        assert {"db_path", "port", "dream", "workspace_markers"} <= schema["properties"].keys()
+        assert schema["$defs"]["DreamSettings"]["properties"]["enabled"]["default"] is False
+
+    def test_reads_an_old_flat_key_and_names_its_new_key(self) -> None:
+        _write_config("dream_enabled = true\ncall_metrics_enabled = false\n")
+        assert config.get_dream_enabled() is True
+        assert config.get_call_metrics_enabled() is False
+        moved = "call_metrics_enabled is now metrics.calls_enabled, dream_enabled is now dream.enabled"
+        assert legacy.unread_setting_warnings() == [f"Deprecated keys in {config.get_config_path()}: {moved}"]
+
+    def test_table_key_wins_over_an_old_flat_key(self) -> None:
+        _write_config("dream_enabled = true\n[dream]\nenabled = false\n")
+        assert config.get_dream_enabled() is False
 
     def test_exports_its_config_file_and_schema_to_llm_prompts_without_creating_the_file(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -184,6 +202,16 @@ class TestSettingsFile:
             "schema": config.Settings.model_json_schema(),
         }
         assert not (tmp_path / "relative-config").exists()
+
+    def test_export_shows_an_old_flat_key_as_its_table_setting(self) -> None:
+        _write_config("dream_enabled = true\ndream_timeout = 5\n[dream]\ntimeout = 9\n")
+        assert config.settings_export()["schema"]["properties"]["dream"]["default"] == {"enabled": True}
+
+    def test_ignores_and_warns_about_a_table_name_that_holds_a_value(self) -> None:
+        _write_config("dream = false\ndream_enabled = true\n")
+        assert config.get_dream_enabled() is True
+        assert config.settings_export()["schema"]["properties"]["dream"]["default"] == {"enabled": True}
+        assert f"Ignored dream in {config.get_config_path()}: it is not a table" in legacy.unread_setting_warnings()
 
 
 class TestStatePaths:
@@ -203,7 +231,7 @@ class TestStatePaths:
 
 class TestAdoptEnvSettings:
     def test_writes_removed_env_settings_to_the_file(self) -> None:
-        adopted = config.adopt_env_settings({
+        adopted = legacy.adopt_env_settings({
             "MCP_DREAM_ENABLED": "true",
             "MCP_DREAM_PI_EXTENSIONS": "a, b",
             "MCP_MEMORY_GC_ENABLED": "1",
@@ -212,16 +240,37 @@ class TestAdoptEnvSettings:
         assert adopted == ["MCP_DREAM_ENABLED", "MCP_DREAM_PI_EXTENSIONS", "MCP_MEMORY_GC_ENABLED"]
         assert config.get_dream_enabled() is True
         assert config.get_gc_enabled() is True
-        assert config.load_settings().dream_pi_extensions == ["a", "b"]
+        assert config.load_settings().dream.pi_extensions == ["a", "b"]
 
-    def test_keeps_a_setting_already_in_the_file(self, settings: Callable[..., None]) -> None:
-        settings(dream_enabled=False)
-        assert config.adopt_env_settings({"MCP_DREAM_ENABLED": "true", "MCP_DREAM_TIMEOUT": "9"}) == [
+    def test_writes_into_an_existing_table_and_keeps_its_comments(self) -> None:
+        _write_config("# mine\nport = 1\n[dream]\ntimeout = 9\n")
+        assert legacy.adopt_env_settings({"MCP_DREAM_ENABLED": "true", "MCP_MEMORY_GC_ENABLED": "1"}) == [
+            "MCP_DREAM_ENABLED",
+            "MCP_MEMORY_GC_ENABLED",
+        ]
+        text = config.get_config_path().read_text(encoding="utf-8")
+        assert text.startswith("# mine\n")
+        assert config.get_dream_enabled() is True
+        assert config.get_gc_enabled() is True
+        assert config.get_dream_timeout() == 9.0
+
+    @pytest.mark.parametrize("text", ["dream_enabled = false\n", "[dream]\nenabled = false\n"])
+    def test_keeps_a_setting_already_in_the_file(self, text: str) -> None:
+        _write_config(text)
+        assert legacy.adopt_env_settings({"MCP_DREAM_ENABLED": "true", "MCP_DREAM_TIMEOUT": "9"}) == [
             "MCP_DREAM_TIMEOUT"
         ]
         assert config.get_dream_enabled() is False
         assert config.get_dream_timeout() == 9.0
 
+    def test_skips_a_setting_whose_table_is_not_a_table(self, caplog: pytest.LogCaptureFixture) -> None:
+        _write_config("dream = false\n")
+        assert legacy.adopt_env_settings({"MCP_DREAM_TIMEOUT": "9", "MCP_MEMORY_GC_ENABLED": "1"}) == [
+            "MCP_MEMORY_GC_ENABLED"
+        ]
+        assert "MCP_DREAM_TIMEOUT" in caplog.text
+        assert config.get_config_path().read_text(encoding="utf-8").startswith("dream = false\n")
+
     def test_skips_env_settings_and_invalid_values(self) -> None:
-        assert config.adopt_env_settings({"MCP_MEMORY_PORT": "1", "MCP_DREAM_TIMEOUT": "soon"}) == []
+        assert legacy.adopt_env_settings({"MCP_MEMORY_PORT": "1", "MCP_DREAM_TIMEOUT": "soon"}) == []
         assert not config.get_config_path().exists()

@@ -90,7 +90,7 @@ Import only adds, so it is safe to re-run. An existing entity keeps its status, 
 mcp-memory restore <backup_file>
 ```
 
-Replaces the database with a backup. Stop the server first. Backups are in `backup_dir` as `<db name>-<UTC timestamp>.db`. The replaced database and its WAL files are copied there first, even when damaged.
+Replaces the database with a backup. Stop the server first. Backups are in `backup.dir` as `<db name>-<UTC timestamp>.db`. The replaced database and its WAL files are copied there first, even when damaged.
 
 ## migrate-db
 

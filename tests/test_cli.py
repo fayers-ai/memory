@@ -1876,4 +1876,4 @@ def test_settings_schema_prints_the_settings_json_schema(
     monkeypatch.setattr(cli.sys, "argv", ["mcp-memory", "dev", "schema"])
     cli.main()
     schema = json.loads(capsys.readouterr().out)
-    assert schema["properties"]["dream_enabled"]["default"] is False
+    assert schema["$defs"]["DreamSettings"]["properties"]["enabled"]["default"] is False

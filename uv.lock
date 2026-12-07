@@ -1241,6 +1241,7 @@ dependencies = [
     { name = "mcp" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "tomlkit" },
 ]
 
 [package.optional-dependencies]
@@ -1275,6 +1276,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'semantic'" },
     { name = "pydantic", specifier = ">=2.14.1" },
     { name = "pydantic-settings", specifier = ">=2.9" },
+    { name = "tomlkit" },
 ]
 provides-extras = ["semantic"]
 

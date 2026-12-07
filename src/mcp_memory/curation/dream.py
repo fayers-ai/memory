@@ -1189,7 +1189,7 @@ async def _run_pi_pass(pi_bin: str, spec: PassSpec) -> SpawnResult:
         )
     except DreamModelNotFoundError:
         logger.warning(
-            "pi could not find dream model %s, add its provider extension to dream_pi_extensions in %s",
+            "pi could not find dream model %s, add its provider extension to dream.pi_extensions in %s",
             model,
             get_config_path(),
         )

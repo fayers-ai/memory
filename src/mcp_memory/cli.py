@@ -38,7 +38,6 @@ from .config import (
     _LAUNCHD_PLIST,
     _SYSTEMD_UNIT,
     LOG_NAME,
-    adopt_env_settings,
     api_base,
     detect_service_port,
     get_backup_dir,
@@ -57,6 +56,7 @@ from .config import (
 )
 from .db.backup import backup_database, restore_backup
 from .db.relocate import parse_db_path_from_plist, parse_db_path_from_systemd, relocate_db
+from .settings.legacy import adopt_env_settings
 from .util.jsonc import read_config, write_config
 from .web import api_client
 
