@@ -598,12 +598,12 @@ def _parameter_path(tool_name: str, parameters: dict[str, object]) -> str:
     return ""
 
 
-def _record_scope_from_parameters(task_id: str, tool_name: str, parameters: dict[str, object]) -> None:
-    """Persist the task's project scope from file paths in tool parameters."""
-    path_str = _parameter_path(tool_name, parameters)
-    if path_str:
-        detected = resolve_project_for_path(path_str)
-        if detected:
+def _record_scope_from_parameters(task_id: str, tool: str, params: dict[str, object], roots: list[str]) -> None:
+    """Persist the task's project scope from a tool call's path inside the workspace roots, or any path without them."""
+    path_str = _parameter_path(tool, params)
+    path = (Path(roots[0] if roots else ".") / path_str).resolve()
+    if path_str and (not roots or any(path.is_relative_to(Path(root).resolve()) for root in roots)):
+        if detected := resolve_project_for_path(str(path)):
             set_scope(task_id, detected)
 
 
@@ -1047,7 +1047,7 @@ class MemoryPlugin(HooksPlugin):
             increment(task_id, _EDIT_TOOL_WEIGHT)
         elif has_edited(task_id):
             increment(task_id)
-        _record_scope_from_parameters(task_id, tool_name, parameters)
+        _record_scope_from_parameters(task_id, tool_name, parameters, workspace_roots)
 
         if should_warn(task_id):
             reminder = _MEMORY_REMINDER_TEMPLATE.format(
