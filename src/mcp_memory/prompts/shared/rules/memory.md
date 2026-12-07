@@ -28,7 +28,8 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 - Subagents MUST NOT write; main writes after a fresh read.
 - A memory hook block MUST get a real memory write on the NEXT tool call, never a placeholder shell command.
 - Every observation write MUST pass `provenance`: `user` for what the user said, asked, decided or corrected, `observed` for what you read or ran, `inferred` for your own unchecked conclusion.
-- MUST put facts of different provenance in separate observations. A delegate's claim keeps its observed or inferred tag, and an untagged one is `inferred`.
+  It is one field per `create_entities` entity or per `add_observations` call. Observations are plain strings.
+- MUST put facts of different provenance in separate calls or entities. A delegate's claim keeps its observed or inferred tag, and an untagged one is `inferred`.
 - `edit_observation` MUST pass `provenance` when the edit changes the claim's origin.
 - Observation text MUST NOT contain a date, a time, or a `User`/`Observed`/`Inferred` prefix. The `provenance` field and the server timestamp already carry them.
 - Recording a do-not-run gotcha (a command that must not run, or only under a condition): MUST pass `triggers: [{kind: "pattern", value: "<regex over the call input>"}]` so the hook blocks the first matching call.
