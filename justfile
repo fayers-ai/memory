@@ -2,10 +2,19 @@ low := `command -v nice > /dev/null && echo "nice -n 10"`
 sibling_llm_prompts := `d="$(dirname "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")")/llm-prompts"; [ -d "$d" ] && printf %s "$d"; true`
 uv_run := low + " " + if sibling_llm_prompts == "" { "uv run" } else { "uv run --with-editable " + quote(sibling_llm_prompts) }
 
-@_default: lint ci
+# Half the cores this process may use, at least 4 where it may use that many.
+test_cores := `python3 -c 'import os; n = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count(); print(max(n // 2, min(n, 4)))'`
+
+@_default: lint _local
 
 [parallel]
-ci: lint-check dead-code-check duplicate-check naming-check type-check (test "-vv" "--cov=.") js-test js-check js-lint ascii-code file-length
+ci: lint-check _checks (test "-vv" "--cov=.")
+
+[parallel]
+_local: _checks test
+
+[parallel]
+_checks: dead-code-check duplicate-check naming-check type-check js-test js-check js-lint ascii-code file-length
 
 lint:
     {{uv_run}} ruff check --fix src/ tests/ scripts/
@@ -76,7 +85,7 @@ naming-check-final:
     {{uv_run}} python tests/naming_check.py src/mcp_memory/storage --final
 
 test *args:
-    {{uv_run}} pytest {{args}}
+    {{uv_run}} pytest {{ if args =~ '--pdb' { "-p no:xdist" } else { "-n " + test_cores + " --dist worksteal" } }} {{args}}
 
 playwright-install:
     {{uv_run}} playwright install chromium
