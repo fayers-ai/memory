@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 import json
 import os
+from pathlib import Path
 import shutil
 from typing import TYPE_CHECKING, Any
 
@@ -15,13 +16,13 @@ from starlette.testclient import TestClient
 from mcp_memory import cli, config, server
 from mcp_memory.curation import github_issues
 from mcp_memory.settings.tables import FLAT_KEYS
-from mcp_memory.storage import open_writable
+from mcp_memory.storage import bootstrap, open_writable
+from mcp_memory.storage.connection import Connection
 from mcp_memory.usage import eval as ranking_eval
 from mcp_memory.web import api_client
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from pathlib import Path
 
     from mcp_memory.storage import Storage
 
@@ -37,10 +38,34 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
             os.set_blocking(fd, True)
 
 
+@pytest.fixture(scope="session")
+def _migrated_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Build one fully migrated empty database per worker."""
+    path = tmp_path_factory.mktemp("template") / "template.db"
+    raw = open_writable(path).connection.raw
+    raw.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    raw.close()
+    return path
+
+
+@pytest.fixture(autouse=True)
+def _copy_migrated_template(_migrated_template: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Seed each new database that open_writable creates from the migrated template, so it skips the migrations."""
+
+    class TemplateConnection(Connection):
+        @classmethod
+        def open_writable(cls, path: str | Path) -> Connection:
+            if str(path) != ":memory:" and not Path(path).exists():
+                shutil.copyfile(_migrated_template, path)
+            return Connection.open_writable(path)
+
+    monkeypatch.setattr(bootstrap, "Connection", TemplateConnection)
+
+
 @pytest.fixture
-def server_db(tmp_path: Path, new_store: Callable[[Path], Storage]) -> Iterator[Storage]:
+def server_db(tmp_path: Path) -> Iterator[Storage]:
     """Point the server's module-level db singleton at a fresh database."""
-    manager = new_store(tmp_path / "server.db")
+    manager = open_writable(tmp_path / "server.db")
     original, original_usage = server._db, server._usage
     server._db, server._usage = manager, None
     yield manager
@@ -158,26 +183,6 @@ def surface_store(live_server: None, store: Storage, monkeypatch: pytest.MonkeyP
 
 
 @pytest.fixture
-def store(tmp_path: Path, new_store: Callable[[Path], Storage]) -> Storage:
+def store(tmp_path: Path) -> Storage:
     """Create a fresh store-backed database for each test."""
-    return new_store(tmp_path / "test.db")
-
-
-@pytest.fixture(scope="session")
-def _migrated_db(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A database with every migration applied, built once per worker for fixtures to copy."""
-    path = tmp_path_factory.mktemp("migrated") / "migrated.db"
-    open_writable(path).connection.close()
-    return path
-
-
-@pytest.fixture
-def new_store(_migrated_db: Path) -> Callable[[Path], Storage]:
-    """Return a function that opens a fresh, fully migrated database at a path, copied from a prebuilt one."""
-
-    def make(path: Path) -> Storage:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(_migrated_db, path)
-        return open_writable(path)
-
-    return make
+    return open_writable(tmp_path / "test.db")
