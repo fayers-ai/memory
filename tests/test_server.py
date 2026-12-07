@@ -798,22 +798,21 @@ class TestAddObservationsTool:
 
     def test_a_missing_entity_suggests_the_closest_names(self, server_db: Storage) -> None:
         names = ["user-preferences/a-ci", "user-preferences/a-git", "user-preferences/a-tests", "pattern/other"]
-        server_db.entities.create(
-            "proj", [{"name": n, "entityType": n.split("/")[0], "observations": ["x"]} for n in names]
-        )
+        server_db.entities.create("proj", [{"name": n, "entityType": "note", "observations": ["x"]} for n in names])
         server_db.entities.create(
             "other", [{"name": "user-preferences/b-elsewhere", "entityType": "user-preferences", "observations": ["x"]}]
         )
-        error = tools.add_observations("proj", "user-preferences", ["b"])["error"]
-        assert error == (
-            "Entity 'user-preferences' not found in project 'proj'. "
-            "Did you mean: 'user-preferences/a-ci', 'user-preferences/a-git', 'user-preferences/a-tests'?"
+        assert tools.add_observations("proj", "user-preferences", ["b"])["error"] == (
+            "Entity 'user-preferences' not found in project 'proj'. Did you mean: 'user-preferences/a-ci', "
+            "'user-preferences/a-git', 'user-preferences/a-tests'? "
+            "Else run search_nodes (include_archived=true) with keywords from the name."
         )
-        assert "Did you mean: 'pattern/other'?" in tools.set_entity_status("proj", "pattern/othr", "resolved")["error"]
-        assert "Did you mean: 'pattern/other'?" in tools.get_entity_with_relations("proj", "pattern/othr")["error"]
+        assert "other'? Else run search_nodes" in tools.set_entity_status("proj", "pattern/othr", "resolved")["error"]
+        assert "other'? Else run search_nodes" in tools.get_entity_with_relations("proj", "pattern/othr")["error"]
         tools.delete_entity("proj", "pattern/other")
-        assert "Did you mean: 'pattern/other'?" in tools.restore_entity("proj", "pattern/othr")["error"]
-        assert tools.add_observations("proj", "zzz", ["b"])["error"] == "Entity 'zzz' not found in project 'proj'"
+        assert tools.restore_entity("proj", "pattern/othr")["error"].endswith("Did you mean: 'pattern/other'?")
+        assert "'proj'. Run search_nodes (include_archived" in tools.add_observations("proj", "zzz", ["b"])["error"]
+        assert "Check the project name" in tools.get_entity_with_relations("nope", "x")["error"]
 
     def test_a_duplicate_write_compares_each_row_by_id(self, server_db: Storage) -> None:
         server_db.entities.create("proj", [{"name": "e1", "entityType": "task", "observations": ["a"]}])

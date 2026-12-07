@@ -14,6 +14,7 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 
 ## Working
 
+- MUST pass `get_entity_with_relations`, `add_observations` or `set_entity_status` only an entity name from a search hit, a tool result, or a name these rules give (such as `project/<repo-name>`). MUST NOT build one from a work key, branch or PR title.
 - MUST write silently as you go, never batched: discoveries, decisions, feedback, facts; failures and insights to `global`.
 - MUST record only what code and git can't show: a decision and why, a gotcha, a preference, where something lives, an external outcome (merge, deploy, close). MUST NOT narrate implementation steps or that tests pass. Memory holds the why: for what changed or how it works, MUST read the code and `git log`/`git blame`.
 - Each piece of work and user follow-up MUST be its own related `task/` entity, created before code.
