@@ -494,16 +494,23 @@ def _redundant_label_note(tool_name: str, parameters: dict[str, object]) -> str 
     return _REDUNDANT_LABEL_WARNING.format(count=len(flagged), example=example)
 
 
-def _workspace_entity_note(workspace_roots: list[str]) -> str | None:
-    """Return the project memory entity note for the first workspace root."""
+def _workspace_project(workspace_roots: list[str]) -> str | None:
+    """Return the first root that resolves to a project, else the first root's folder name, never the home folder."""
     if not workspace_roots:
         return None
     root = workspace_roots[0]
-    basename = Path(root).name
-    resolved = _resolve_project(root)
-    name = resolved or basename
+    return next(filter(None, map(_resolve_project, workspace_roots)), None) or (
+        None if Path(root).resolve() == Path.home().resolve() else Path(root).name
+    )
+
+
+def _workspace_entity_note(workspace_roots: list[str]) -> str | None:
+    """Return the project memory entity note for the first workspace root."""
+    if (name := _workspace_project(workspace_roots)) is None:
+        return None
+    basename = Path(workspace_roots[0]).name
     note = f"The project memory entity for this workspace is `project/{name}`."
-    if resolved and resolved != basename:
+    if name != basename:
         note += f" (resolved from a registered path; folder is `{basename}`)"
     return note
 
@@ -517,9 +524,8 @@ def _resolved_project_set(workspace_roots: list[str]) -> list[str]:
     degrades to [global, repo-name] rather than breaking task start.
     """
     projects = ["global"]
-    if not workspace_roots:
+    if not (repo_name := _workspace_project(workspace_roots)):
         return projects
-    repo_name = _resolve_project(workspace_roots[0]) or Path(workspace_roots[0]).name
     projects.append(repo_name)
     with contextlib.suppress(api_client.ApiError):
         projects.extend(api_client.call("group-members", {"project": repo_name}, timeout=_LIVENESS_TIMEOUT_SECONDS))
@@ -579,12 +585,9 @@ def _task_scope(task_id: str, workspace_roots: list[str]) -> str:
     scope = get_scope(task_id)
     if scope is not None:
         return scope
-    for root in workspace_roots:
-        detected = _resolve_project(root)
-        if detected:
-            set_scope(task_id, detected)
-            return detected
-    return "unknown"
+    if detected := _workspace_project(workspace_roots):
+        set_scope(task_id, detected)
+    return detected or "unknown"
 
 
 def _parameter_path(tool_name: str, parameters: dict[str, object]) -> str:
@@ -602,9 +605,9 @@ def _record_scope_from_parameters(task_id: str, tool: str, params: dict[str, obj
     """Persist the task's project scope from a tool call's path inside the workspace roots, or any path without them."""
     path_str = _parameter_path(tool, params)
     path = (Path(roots[0] if roots else ".") / path_str).resolve()
-    if path_str and (not roots or any(path.is_relative_to(Path(root).resolve()) for root in roots)):
-        if detected := resolve_project_for_path(str(path)):
-            set_scope(task_id, detected)
+    in_roots = not roots or (_workspace_project(roots) and any(path.is_relative_to(Path(r).resolve()) for r in roots))
+    if path_str and in_roots and (detected := resolve_project_for_path(str(path))):
+        set_scope(task_id, detected)
 
 
 def _foreign_project_note(
@@ -811,8 +814,7 @@ class MemoryPlugin(HooksPlugin):
     @hookimpl(optionalhook=True)
     def startup_blocks(self, workspace_roots: list[str]) -> list[StartupBlock]:
         """Return the recent-memory block for the workspace's project, or none without a workspace."""
-        repo = (_resolve_project(workspace_roots[0]) or Path(workspace_roots[0]).name) if workspace_roots else ""
-        if not repo:
+        if not (repo := _workspace_project(workspace_roots)):
             return []
         return [
             StartupBlock(
@@ -837,8 +839,8 @@ class MemoryPlugin(HooksPlugin):
         workspace_roots = _str_list(kwargs.get("workspace_roots", []))
         clear(task_id)
         auto_note = self._maybe_auto_register(workspace_roots)
-        if workspace_roots:
-            set_scope(task_id, _resolve_project(workspace_roots[0]) or Path(workspace_roots[0]).name)
+        if project := _workspace_project(workspace_roots):
+            set_scope(task_id, project)
         notes = _build_task_start_context(workspace_roots)
         if auto_note:
             notes.append(auto_note)
