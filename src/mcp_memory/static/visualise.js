@@ -3605,8 +3605,12 @@
     pending.set(url, promise);
     return promise;
   }
+  var lastPostAt = 0;
+  var lastPostTime = () => lastPostAt;
   async function postJson(url, payload) {
+    lastPostAt = Date.now();
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    lastPostAt = Date.now();
     return { ok: res.ok, status: res.status, body: await res.json().catch(() => ({})) };
   }
   function poll(load, intervalMs) {
@@ -6612,7 +6616,7 @@
   }
   function focusOn(events) {
     if (!document.getElementById("follow").checked) return;
-    if (Date.now() - lastUserInteract < FOLLOW_COOLDOWN) return;
+    if (Date.now() - Math.max(lastUserInteract, lastPostTime()) < FOLLOW_COOLDOWN) return;
     const hits = nodes.filter((d3) => Number.isFinite(d3.x) && Number.isFinite(d3.y) && events.some((ev) => ev.entities.some((name) => eventMatchesNode(d3, ev, name))));
     if (hits.length) fitView(hits, FIT_MS);
   }

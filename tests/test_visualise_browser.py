@@ -57,6 +57,8 @@ _PRESS_DURING_FIT = """svg => new Promise(resolve => {
   };
   press();
 })"""
+_ACTIVITY_HANDLED = """([name, tool]) => [...document.querySelectorAll('#feed .ev .n')]
+  .some(n => n.querySelector('.tool')?.textContent === tool && n.firstChild.textContent.trim() === name)"""
 _MAP_CENTRE = "svg => { const b = svg.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }"
 
 
@@ -171,6 +173,8 @@ def test_a_vote_keeps_the_zoom(page: Page) -> None:
         page.click("#vote-up")
     assert vote.value.ok
     page.wait_for_function("document.getElementById('p-votes').textContent.includes('+1')")
+    page.wait_for_function(_ACTIVITY_HANDLED, arg=[FOCUS_CLUSTER[0], "vote"])
+    page.wait_for_function("!document.getElementById('map').__transition")
     assert page.get_attribute("#map", "data-layout") == "settled"
     assert _transform(page) == before
 

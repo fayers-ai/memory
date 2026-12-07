@@ -8,7 +8,7 @@ import { AgentCards } from "./panels/Card";
 import { fallbackColour, KIND_COLOURS, MUTED_COLOUR, statusColours, TYPE_COLOURS } from "./colours";
 import { initActivity } from "./activity";
 import { initDream } from "./dream";
-import { getJson, postJson } from "./http";
+import { getJson, lastPostTime, postJson } from "./http";
 import { createLayoutClient } from "./layout/client";
 import { renderEgo } from "./ego";
 import { DetailPanel } from "./panels/DetailPanel";
@@ -614,7 +614,7 @@ function pulseNode(name, ev) {
 
 function focusOn(events) {
   if (!(document.getElementById("follow") as HTMLInputElement).checked) return;
-  if (Date.now() - lastUserInteract < FOLLOW_COOLDOWN) return;
+  if (Date.now() - Math.max(lastUserInteract, lastPostTime()) < FOLLOW_COOLDOWN) return;
   const hits = nodes.filter(d => Number.isFinite(d.x) && Number.isFinite(d.y)
     && events.some(ev => ev.entities.some(name => eventMatchesNode(d, ev, name))));
   if (hits.length) fitView(hits, FIT_MS);
