@@ -6,7 +6,9 @@
 |----------------------------------------------------- | -------: | -------: | ------: | --------: |
 | conftest.py                                          |       20 |        3 |     85% |14, 16, 27 |
 | src/mcp\_memory/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
-| src/mcp\_memory/cli.py                               |      837 |       75 |     91% |204, 211-214, 233-238, 260, 265, 273-282, 315, 327, 380-382, 622, 648, 655-656, 671-673, 692-693, 700-701, 705-707, 790-792, 878-879, 903, 1015-1016, 1021-1023, 1050-1051, 1115-1122, 1131-1133, 1185-1186, 1470, 1472, 1474, 1480-1482, 1518-1520 |
+| src/mcp\_memory/cli.py                               |      784 |       75 |     90% |202, 209-212, 231-236, 258, 263, 271-280, 313, 325, 378-380, 620, 646, 653-654, 669-671, 690-691, 698-699, 703-705, 788-790, 876-877, 901, 1013-1014, 1019-1021, 1048-1049, 1113-1120, 1129-1131, 1183-1184, 1288, 1290, 1292, 1298-1300, 1354-1356 |
+| src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
+| src/mcp\_memory/commands/parser.py                   |       74 |        0 |    100% |           |
 | src/mcp\_memory/config.py                            |      263 |        3 |     99% |386-387, 521 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
@@ -77,6 +79,8 @@
 | src/mcp\_memory/web/api\_client.py                   |       21 |        3 |     86% | 28, 32-33 |
 | src/mcp\_memory/web/visualise.py                     |      236 |        7 |     97% |181, 260-261, 278-279, 370, 374 |
 | tests/\_\_init\_\_.py                                |       43 |        1 |     98% |        85 |
+| tests/cli/\_\_init\_\_.py                            |        0 |        0 |    100% |           |
+| tests/cli/test\_command\_names.py                    |       24 |        0 |    100% |           |
 | tests/conftest.py                                    |       81 |        4 |     95% |     32-35 |
 | tests/eval/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | tests/eval/badge\_endpoints.py                       |       27 |        1 |     96% |        48 |
@@ -109,10 +113,10 @@
 | tests/test\_activity.py                              |      154 |        0 |    100% |           |
 | tests/test\_api\_client.py                           |       71 |        0 |    100% |           |
 | tests/test\_atomic\_write.py                         |       14 |        1 |     93% |        21 |
-| tests/test\_audit.py                                 |      403 |        0 |    100% |           |
+| tests/test\_audit.py                                 |      404 |        0 |    100% |           |
 | tests/test\_backup.py                                |      141 |        0 |    100% |           |
 | tests/test\_capture.py                               |       33 |        0 |    100% |           |
-| tests/test\_cli.py                                   |     1206 |        1 |     99% |      1723 |
+| tests/test\_cli.py                                   |     1200 |        1 |     99% |      1715 |
 | tests/test\_config.py                                |      129 |        0 |    100% |           |
 | tests/test\_database.py                              |     2211 |        1 |     99% |       665 |
 | tests/test\_db\_access.py                            |       13 |        0 |    100% |           |
@@ -148,7 +152,7 @@
 | tests/test\_visualise\_browser.py                    |      191 |        4 |     98% |     75-78 |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **21425** |  **496** | **98%** |           |
+| **TOTAL**                                            | **21465** |  **496** | **98%** |           |
 
 
 ## Setup coverage badge
