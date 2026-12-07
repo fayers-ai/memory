@@ -62,7 +62,7 @@
 | src/mcp\_memory/storage/services/triggers.py         |        9 |        0 |    100% |           |
 | src/mcp\_memory/tool\_paths.py                       |       26 |        0 |    100% |           |
 | src/mcp\_memory/usage/\_\_init\_\_.py                |        0 |        0 |    100% |           |
-| src/mcp\_memory/usage/eval.py                        |      135 |        0 |    100% |           |
+| src/mcp\_memory/usage/eval.py                        |      135 |        1 |     99% |       292 |
 | src/mcp\_memory/usage/metrics.py                     |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                     |       12 |        0 |    100% |           |
@@ -107,6 +107,8 @@
 | tests/eval/test\_ranking\_replay.py                  |       50 |        0 |    100% |           |
 | tests/eval/test\_regen\_baseline.py                  |       56 |        0 |    100% |           |
 | tests/eval/test\_size\_baseline.py                   |       42 |        0 |    100% |           |
+| tests/hooks/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
+| tests/hooks/test\_scope\_paths.py                    |       20 |        0 |    100% |           |
 | tests/naming\_check.py                               |      105 |      105 |      0% |    12-162 |
 | tests/service/\_\_init\_\_.py                        |        0 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                |       21 |        0 |    100% |           |
@@ -152,7 +154,7 @@
 | tests/test\_visualise\_browser.py                    |      194 |        4 |     98% |     77-80 |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **21504** |  **495** | **98%** |           |
+| **TOTAL**                                            | **21524** |  **496** | **98%** |           |
 
 
 ## Setup coverage badge
