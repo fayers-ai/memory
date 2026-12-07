@@ -44,7 +44,7 @@ file-length max="400":
             fi
         fi
     fi
-    paths=('*.py' '*.ts' '*.mjs' ':!src/mcp_memory/static')
+    paths=('*.py' '*.ts' '*.mjs')
     status=0
     non_import_lines() {
         awk '/^[ \t]*(import|from)[ \t]/ { in_import = ($0 ~ /\([^)]*$/); next } in_import { if ($0 ~ /\)/) in_import = 0; next } /^[ \t]*$/ { next } { n++ } END { print n + 0 }'
@@ -53,6 +53,7 @@ file-length max="400":
         local lines before after
         lines="$(wc -l < "$1")"
         [ "$lines" -gt {{max}} ] || return 0
+        git check-attr linguist-generated -- "$1" | grep -qE ': (set|true)$' && return 0
         before="$(git show "$base:$2" 2> /dev/null | non_import_lines)"
         after="$(non_import_lines < "$1")"
         if [ "$after" -gt "$before" ]; then
