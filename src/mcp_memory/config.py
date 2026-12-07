@@ -185,13 +185,19 @@ def settings_export() -> dict[str, Any]:
     """Return the config file path, the settings JSON schema and the file's values, for ``llm-prompts settings``.
 
     In the values, an old flat key moves into its table unless the table already sets that key.
+    ``flat_keys`` maps each old flat key in the file to its dotted setting, even one the table overrides.
     """
     path = get_config_path()
     values = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    for name, (table, key) in FLAT_KEYS.items():
-        if name in values:
-            values[table] = {key: values.pop(name)} | (values[table] if isinstance(values.get(table), dict) else {})
-    return {"config_file": str(path.absolute()), "schema": Settings.model_json_schema(), "values": values}
+    moved = {name: target for name, target in FLAT_KEYS.items() if name in values}
+    for name, (table, key) in moved.items():
+        values[table] = {key: values.pop(name)} | (values[table] if isinstance(values.get(table), dict) else {})
+    return {
+        "config_file": str(path.absolute()),
+        "schema": Settings.model_json_schema(),
+        "values": values,
+        "flat_keys": {name: ".".join(target) for name, target in moved.items()},
+    }
 
 
 def load_settings() -> Settings:

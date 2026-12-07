@@ -201,6 +201,7 @@ class TestSettingsFile:
             "config_file": str(tmp_path / "relative-config" / "mcp-memory" / "config.toml"),
             "schema": config.Settings.model_json_schema(),
             "values": {},
+            "flat_keys": {},
         }
         assert not (tmp_path / "relative-config").exists()
 
@@ -209,11 +210,14 @@ class TestSettingsFile:
         exported = config.settings_export()
         assert exported["values"] == {"dream": {"enabled": True, "timeout": 9}}
         assert exported["schema"] == config.Settings.model_json_schema()
+        assert exported["flat_keys"] == {"dream_enabled": "dream.enabled", "dream_timeout": "dream.timeout"}
 
     def test_ignores_and_warns_about_a_table_name_that_holds_a_value(self) -> None:
         _write_config("dream = false\ndream_enabled = true\n")
         assert config.get_dream_enabled() is True
-        assert config.settings_export()["values"] == {"dream": {"enabled": True}}
+        exported = config.settings_export()
+        assert exported["values"] == {"dream": {"enabled": True}}
+        assert exported["flat_keys"] == {"dream_enabled": "dream.enabled"}
         assert f"Ignored dream in {config.get_config_path()}: it is not a table" in legacy.unread_setting_warnings()
 
 
