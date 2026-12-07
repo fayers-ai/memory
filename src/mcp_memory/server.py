@@ -317,7 +317,7 @@ RESTORE_ENTITY_DESC = (
 )
 RESTORE_OBSERVATIONS_DESC = (
     "Restore soft-deleted observations by content_hash (observationHashes) and/or exact content (observations). "
-    "Hashes with a live copy are skipped. Returns the restored count and hashes."
+    "Pass one or both. Hashes with a live copy are skipped. Returns the restored count and hashes."
 )
 RESTORE_RELATION_DESC = "Restore a soft-deleted relation between two live entities. Throws if it never existed."
 GET_ENTITY_WITH_RELATIONS_DESC = (
@@ -351,7 +351,7 @@ ADD_OBSERVATIONS_DESC = (
 )
 DELETE_OBSERVATIONS_DESC = (
     "Soft-delete observations by exact content (observations) and/or content_hash (observationHashes - cheaper). "
-    "Returns the count and hashes (restore_observations undoes it until a grace-window purge). "
+    "Pass one or both. Returns the count and hashes (restore_observations undoes it until a grace-window purge). "
     "Throws if the entity is missing. "
     "Downvote a stale observation instead. Delete only an outright wrong one. To correct one, use edit_observation."
 )
