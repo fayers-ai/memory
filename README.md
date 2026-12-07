@@ -9,7 +9,7 @@
 | src/mcp\_memory/cli.py                               |      785 |       75 |     90% |202, 209-212, 231-236, 258, 263, 271-280, 313, 325, 378-380, 620, 646, 653-654, 669-671, 690-691, 698-699, 703-705, 788-790, 876-877, 901, 1013-1014, 1019-1021, 1048-1049, 1113-1120, 1129-1131, 1183-1184, 1288, 1290, 1292, 1298-1300, 1354-1356 |
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/parser.py                   |       74 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      231 |        5 |     98% |154, 331-332, 466, 482 |
+| src/mcp\_memory/config.py                            |      231 |        4 |     98% |154, 331-332, 466 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      655 |       15 |     98% |315, 428-430, 440-442, 754, 759, 804, 896, 1036-1037, 1379-1380 |
@@ -22,7 +22,7 @@
 | src/mcp\_memory/db/provenance\_backfill.py           |       26 |        0 |    100% |           |
 | src/mcp\_memory/db/relocate.py                       |       73 |        3 |     96% | 37-38, 49 |
 | src/mcp\_memory/hooks/\_\_init\_\_.py                |        0 |        0 |    100% |           |
-| src/mcp\_memory/hooks/plugin.py                      |      579 |       27 |     95% |192-193, 312, 314, 342, 493, 752-753, 758-766, 788, 832, 913, 916-918, 939, 946-950, 1014 |
+| src/mcp\_memory/hooks/plugin.py                      |      576 |       27 |     95% |192-193, 312, 314, 342, 493, 755-756, 761-769, 791, 834, 915, 918-920, 941, 948-952, 1016 |
 | src/mcp\_memory/hooks/recall.py                      |      170 |        4 |     98% |105, 125, 130, 191 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
 | src/mcp\_memory/hooks/tracker.py                     |      142 |        0 |    100% |           |
@@ -111,7 +111,7 @@
 | tests/eval/test\_regen\_baseline.py                  |       56 |        0 |    100% |           |
 | tests/eval/test\_size\_baseline.py                   |       42 |        0 |    100% |           |
 | tests/hooks/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
-| tests/hooks/test\_scope\_paths.py                    |       20 |        0 |    100% |           |
+| tests/hooks/test\_scope\_paths.py                    |       39 |        0 |    100% |           |
 | tests/naming\_check.py                               |      105 |      105 |      0% |    12-162 |
 | tests/service/\_\_init\_\_.py                        |        0 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                |       21 |        0 |    100% |           |
@@ -155,9 +155,11 @@
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      742 |        2 |     99% |  195, 201 |
 | tests/test\_visualise\_browser.py                    |      194 |        4 |     98% |     77-80 |
+| tests/tools/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
+| tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **21632** |  **497** | **98%** |           |
+| **TOTAL**                                            | **21656** |  **496** | **98%** |           |
 
 
 ## Setup coverage badge
