@@ -131,7 +131,8 @@ class RelationRepository:
         if orphaned:
             raise ValueError(
                 "Cannot delete relation: it would orphan non-structural "
-                f"entit{'y' if len(orphaned) == 1 else 'ies'}: {', '.join(orphaned)}"
+                f"entit{'y' if len(orphaned) == 1 else 'ies'}: {', '.join(orphaned)}. "
+                "Delete the orphaned entity with delete_entity instead, or relate it with create_relations first."
             )
 
         with self._conn.transaction():

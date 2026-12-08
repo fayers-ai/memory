@@ -843,6 +843,15 @@ class TestAddObservationsTool:
 
 
 class TestDreamUserObservationGuards:
+    def test_a_dream_cannot_delete_a_task_with_an_implements_relation(self, server_db: Storage) -> None:
+        dream_ctx = SimpleNamespace(headers={dream.DREAM_CALLER_HEADER: "1"})
+        server_db.entities.create(
+            "proj", [{"name": n, "entityType": n.split("/")[0], "observations": ["x"]} for n in ("feature/f", "task/t")]
+        )
+        server_db.relations.create("proj", [Relation(source="task/t", target="feature/f", relation_type="implements")])
+        assert "implements -> feature/f" in tools.delete_entity("proj", "task/t", ctx=dream_ctx)["error"]
+        assert server_db.reads.get_entity("proj", "task/t").name == "task/t"
+
     def test_a_dream_cannot_remove_demote_or_forge_a_user_observation(self, server_db: Storage) -> None:
         dream_ctx = SimpleNamespace(headers={dream.DREAM_CALLER_HEADER: "1"})
         server_db.entities.create(

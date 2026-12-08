@@ -1859,19 +1859,36 @@ class TestRelations:
 
 
 class TestDeleteEntityStructuralEdges:
-    @pytest.mark.parametrize("relation_type", ["implements", "depends-on"])
-    def test_delete_blocked_by_outgoing_structural_edge(self, store: Storage, relation_type: str) -> None:
+    @pytest.fixture
+    def linked_task(self, store: Storage) -> None:
         store.entities.create(
             "proj",
             [
-                {"name": "task/t", "entityType": "task", "observations": ["y"]},
+                {"name": "project/proj", "entityType": "project", "observations": ["p"]},
                 {"name": "feature/f", "entityType": "feature", "observations": ["x"]},
+                {"name": "task/t", "entityType": "task", "observations": ["y"]},
             ],
         )
-        store.relations.create("proj", [Relation(source="task/t", target="feature/f", relation_type=relation_type)])
-        with pytest.raises(ValueError, match=rf"Cannot delete 'task/t'.*{relation_type} -> feature/f"):
-            store.entities.delete("proj", "task/t")
-        assert store.reads.get_entity("proj", "task/t") is not None
+        store.relations.create(
+            "proj",
+            [
+                Relation(source="feature/f", target="project/proj", relation_type="part-of"),
+                Relation(source="task/t", target="feature/f", relation_type="implements"),
+            ],
+        )
+
+    @pytest.mark.usefixtures("linked_task")
+    def test_task_joined_only_by_implements_deletes_with_its_relation(self, store: Storage) -> None:
+        with pytest.raises(ValueError, match=r"Cannot delete relation.*task/t.*delete_entity"):
+            store.relations.delete("proj", "task/t", "feature/f", "implements")
+        with pytest.raises(ValueError, match=r"Cannot delete 'feature/f'.*from: task/t.*delete_entity"):
+            store.entities.delete("proj", "feature/f")
+        store.entities.delete("proj", "task/t")
+        assert store.reads.get_entity_with_relations("proj", "feature/f")["relations"] == [
+            Relation(source="feature/f", target="project/proj", relation_type="part-of")
+        ]
+        store.entities.restore("proj", "task/t")
+        assert len(store.reads.get_entity_with_relations("proj", "task/t")["relations"]) == 1
 
 
 class TestDeleteEntity:

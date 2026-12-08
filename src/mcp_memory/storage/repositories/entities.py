@@ -236,11 +236,13 @@ class EntityRepository:
         assert row is not None
         return int(row["vote_score"])
 
-    def delete(self, project: str, name: str) -> None:
+    def delete(self, project: str, name: str, *, keep_structural: bool = False) -> None:
         """Soft-delete an entity, hiding its outgoing relations but blocking on live incoming ones.
 
-        Also blocks while the entity has a live outgoing implements or depends-on relation to a live entity.
+        With keep_structural, also blocks while it has a live implements or depends-on relation.
         """
+        if keep_structural:
+            self.refuse_structural_loss(project, name)
         project_id = get_or_create_project_id(self._conn, project)
         entity_id = get_entity_id(self._conn, name, project_id)
         if entity_id is None:
@@ -254,22 +256,28 @@ class EntityRepository:
         )
         if incoming:
             sources = [row["name"] for row in incoming]
-            raise ValueError(f"Cannot delete '{name}': {len(sources)} incoming relation(s) from: " + ", ".join(sources))
-
-        self._raise_on_structural_edges(entity_id, name)
+            raise ValueError(
+                f"Cannot delete '{name}': {len(sources)} incoming relation(s) from: {', '.join(sources)}. "
+                "Delete those entities with delete_entity first, or their relations with delete_relation, then retry."
+            )
 
         orphaned = orphaned_neighbors_if_entity_deleted(self._conn, entity_id)
         if orphaned:
             raise ValueError(
                 f"Cannot delete '{name}': it would orphan non-structural "
-                f"entit{'y' if len(orphaned) == 1 else 'ies'}: {', '.join(orphaned)}"
+                f"entit{'y' if len(orphaned) == 1 else 'ies'}: {', '.join(orphaned)}. "
+                "Relate them elsewhere with create_relations, or delete them with delete_entity first, then retry."
             )
 
         with self._conn.transaction():
             self._conn.write("UPDATE entities SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", (entity_id,))
 
-    def _raise_on_structural_edges(self, entity_id: int, name: str) -> None:
+    def refuse_structural_loss(self, project: str, name: str) -> None:
         """Raise when the entity has a live outgoing implements or depends-on relation to a live entity."""
+        project_id = get_or_create_project_id(self._conn, project)
+        entity_id = get_entity_id(self._conn, name, project_id)
+        if entity_id is None:
+            raise entity_not_found(self._conn, name, project, project_id)
         edges = self._conn.query_all(
             "SELECT rt.name AS relation_type, e.name AS target FROM relations r "
             "JOIN relation_types rt ON r.relation_type_id = rt.id "
@@ -280,7 +288,7 @@ class EntityRepository:
         )
         if edges:
             listed = ", ".join(f"{row['relation_type']} -> {row['target']}" for row in edges)
-            raise ValueError(f"Cannot delete '{name}': it has live structural relation(s): {listed}")
+            raise ValueError(f"Refused: a dream may not delete '{name}' while it has live relation(s): {listed}")
 
     def hard_delete_row(self, entity_id: int, project: str, name: str) -> None:
         """Hard-delete an entity and its observations, outgoing relations and telemetry.

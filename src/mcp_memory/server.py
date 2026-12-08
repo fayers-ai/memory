@@ -306,8 +306,8 @@ CREATE_RELATIONS_DESC = (
 DELETE_ENTITY_DESC = (
     "Soft-delete an entity with its observations and relations (restore_entity undoes it until a "
     "grace-window purge). Use sparingly for stale, incorrect or misleading memory - prefer marking it deprecated "
-    "or a downvote unless it would mislead. Refused while it has live incoming relations or live implements or "
-    "depends-on relations - delete or retarget those first, then retry."
+    "or a downvote unless it would mislead. Refused while it has live incoming relations or would orphan an entity. "
+    "Its own implements and depends-on relations go with it."
 )
 DELETE_RELATION_DESC = (
     "Soft-delete a wrong or misleading relation, sparingly (restore_relation undoes it until a grace-window purge)."
@@ -1251,14 +1251,14 @@ def delete_entity(
 ) -> dict[str, str]:
     """Soft-delete an entity, hiding it and its observations and relations.
 
-    Refused while the entity has live incoming relations or live implements or depends-on relations,
-    and for a dream while it holds a user observation.
+    Refused while the entity has live incoming relations or would orphan an entity, and for a dream
+    while it holds a user observation or a live implements or depends-on relation.
     """
     try:
         db = _get_db()
         if dream.is_dream_request(ctx):
             db.observations.refuse_user_loss(project, name)
-        db.entities.delete(project, name)
+        db.entities.delete(project, name, keep_structural=dream.is_dream_request(ctx))
         return {"message": f"Deleted entity '{name}' from project '{project}'."}
     except Exception as e:
         return {"error": str(e)}
