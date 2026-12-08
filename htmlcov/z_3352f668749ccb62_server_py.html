@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_3f46709837418b12_legacy_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-07 23:52 +0000
+            created at 2026-12-08 11:09 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -388,8 +388,8 @@
     <p class="run"><span class="n"><a id="t306" href="#t306">306</a></span><span class="t"><span class="nam">DELETE_ENTITY_DESC</span> <span class="op">=</span> <span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t307" href="#t307">307</a></span><span class="t">    <span class="str">&quot;Soft-delete an entity with its observations and relations (restore_entity undoes it until a &quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t308" href="#t308">308</a></span><span class="t">    <span class="str">&quot;grace-window purge). Use sparingly for stale, incorrect or misleading memory - prefer marking it deprecated &quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t309" href="#t309">309</a></span><span class="t">    <span class="str">&quot;or a downvote unless it would mislead. Refused while it has live incoming relations or live implements or &quot;</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t310" href="#t310">310</a></span><span class="t">    <span class="str">&quot;depends-on relations - delete or retarget those first, then retry.&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t309" href="#t309">309</a></span><span class="t">    <span class="str">&quot;or a downvote unless it would mislead. Refused while it has live incoming relations or would orphan an entity. &quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t310" href="#t310">310</a></span><span class="t">    <span class="str">&quot;Its own implements and depends-on relations go with it.&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t311" href="#t311">311</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t312" href="#t312">312</a></span><span class="t"><span class="nam">DELETE_RELATION_DESC</span> <span class="op">=</span> <span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t313" href="#t313">313</a></span><span class="t">    <span class="str">&quot;Soft-delete a wrong or misleading relation, sparingly (restore_relation undoes it until a grace-window purge).&quot;</span>&nbsp;</span><span class="r"></span></p>
@@ -1333,14 +1333,14 @@
     <p class="run run2"><span class="n"><a id="t1251" href="#t1251">1251</a></span><span class="t"><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">dict</span><span class="op">[</span><span class="nam">str</span><span class="op">,</span> <span class="nam">str</span><span class="op">]</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1252" href="#t1252">1252</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Soft-delete an entity, hiding it and its observations and relations.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1253" href="#t1253">1253</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t1254" href="#t1254">1254</a></span><span class="t"><span class="str">    Refused while the entity has live incoming relations or live implements or depends-on relations,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t1255" href="#t1255">1255</a></span><span class="t"><span class="str">    and for a dream while it holds a user observation.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1254" href="#t1254">1254</a></span><span class="t"><span class="str">    Refused while the entity has live incoming relations or would orphan an entity, and for a dream</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1255" href="#t1255">1255</a></span><span class="t"><span class="str">    while it holds a user observation or a live implements or depends-on relation.</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1256" href="#t1256">1256</a></span><span class="t"><span class="str">    &quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1257" href="#t1257">1257</a></span><span class="t">    <span class="key">try</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1258" href="#t1258">1258</a></span><span class="t">        <span class="nam">db</span> <span class="op">=</span> <span class="nam">_get_db</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1259" href="#t1259">1259</a></span><span class="t">        <span class="key">if</span> <span class="nam">dream</span><span class="op">.</span><span class="nam">is_dream_request</span><span class="op">(</span><span class="nam">ctx</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1260" href="#t1260">1260</a></span><span class="t">            <span class="nam">db</span><span class="op">.</span><span class="nam">observations</span><span class="op">.</span><span class="nam">refuse_user_loss</span><span class="op">(</span><span class="nam">project</span><span class="op">,</span> <span class="nam">name</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t1261" href="#t1261">1261</a></span><span class="t">        <span class="nam">db</span><span class="op">.</span><span class="nam">entities</span><span class="op">.</span><span class="nam">delete</span><span class="op">(</span><span class="nam">project</span><span class="op">,</span> <span class="nam">name</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1261" href="#t1261">1261</a></span><span class="t">        <span class="nam">db</span><span class="op">.</span><span class="nam">entities</span><span class="op">.</span><span class="nam">delete</span><span class="op">(</span><span class="nam">project</span><span class="op">,</span> <span class="nam">name</span><span class="op">,</span> <span class="nam">keep_structural</span><span class="op">=</span><span class="nam">dream</span><span class="op">.</span><span class="nam">is_dream_request</span><span class="op">(</span><span class="nam">ctx</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1262" href="#t1262">1262</a></span><span class="t">        <span class="key">return</span> <span class="op">{</span><span class="str">&quot;message&quot;</span><span class="op">:</span> <span class="fst">f&quot;</span><span class="fst">Deleted entity &#x27;</span><span class="op">{</span><span class="nam">name</span><span class="op">}</span><span class="fst">&#x27; from project &#x27;</span><span class="op">{</span><span class="nam">project</span><span class="op">}</span><span class="fst">&#x27;.</span><span class="fst">&quot;</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1263" href="#t1263">1263</a></span><span class="t">    <span class="key">except</span> <span class="nam">Exception</span> <span class="key">as</span> <span class="nam">e</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1264" href="#t1264">1264</a></span><span class="t">        <span class="key">return</span> <span class="op">{</span><span class="str">&quot;error&quot;</span><span class="op">:</span> <span class="nam">str</span><span class="op">(</span><span class="nam">e</span><span class="op">)</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
@@ -1910,7 +1910,7 @@
             <a class="nav" href="z_3f46709837418b12_legacy_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-07 23:52 +0000
+            created at 2026-12-08 11:09 +0000
         </p>
     </div>
 </footer>
