@@ -37,6 +37,7 @@ _PREFIX_ACTIONS = (
     ("trimmed", "trim"),
     ("created", "create"),
     ("restored", "restore"),
+    ("resolved", "resolve"),
 )
 _ENTITY_PREFIX_ACTIONS = (("deleted", "delete"), ("merged", "merge"))
 _OBSERVATION_ACTIONS = (("merge", "obs-merge"), ("delet", "obs-delete"))
@@ -45,8 +46,8 @@ _OBSERVATION_ACTIONS = (("merge", "obs-merge"), ("delet", "obs-delete"))
 def _classify_action(reason: str) -> str:
     """Classify an audit reason into one of the Operation actions.
 
-    Rename, relink, unlink, archive, trim, create and restore reasons begin with "renamed",
-    "linked", "unlinked", "archived", "trimmed", "created" and "restored". Observation-level ops
+    Rename, relink, unlink, archive, trim, create, restore and resolve reasons begin with "renamed",
+    "linked", "unlinked", "archived", "trimmed", "created", "restored" and "resolved". Observation-level ops
     are flagged by an "observation"/"obs" word in the reason, checked before the entity-level
     "deleted" and "merged" prefixes; a merge is flagged by a "merge" word and a delete by a "delet" word.
     """
@@ -81,8 +82,8 @@ class Operation(TypedDict):
     ``"obs-delete"`` (observation soft-deleted), ``"delete"`` (entity soft-deleted),
     ``"rename"`` (entity rename), ``"relink"`` (relation added), ``"unlink"``
     (relation soft-deleted), ``"archive"`` (task set to archived), ``"trim"``
-    (observations soft-deleted down to the outcome), ``"create"`` (entity created by a split)
-    or ``"restore"`` (soft-deleted item restored).
+    (observations soft-deleted down to the outcome), ``"create"`` (entity created by a split),
+    ``"restore"`` (soft-deleted item restored) or ``"resolve"`` (task set to resolved).
     ``hash`` is the observation's content_hash when the line addressed one, absent
     for entity-level ops.
     """
@@ -159,7 +160,7 @@ def parse_operations(audit_text: str) -> list[Operation]:
     optional ``#hash`` suffix on the slug (e.g. ``[project/entity#a1b2c3d4]``) is
     captured as the observation's content_hash. The action is classified into
     demote / merge / delete / unlink / obs-demote / obs-merge / obs-delete / rename / relink /
-    archive / trim / create / restore
+    archive / trim / create / restore / resolve
     (see ``_classify_action``).
     """
     operations: list[Operation] = []

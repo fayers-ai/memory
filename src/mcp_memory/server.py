@@ -1615,11 +1615,13 @@ def set_entity_status(
     project: str,
     name: str,
     status: str | None,
+    *,
+    ctx: Context | None = None,
 ) -> dict[str, object]:
-    """Set or clear the status of an entity."""
+    """Set or clear the status of an entity; a dream may only resolve a planned or in-progress task."""
     try:
         db = _get_db()
-        count = db.entities.set_status(project, name, status)  # type: ignore[arg-type]
+        count = db.entities.set_status(project, name, status, dream=dream.is_dream_request(ctx))  # type: ignore[arg-type]
         result: dict[str, object] = {"message": f"Status of '{name}' set to {status!r}."}
         if status == "resolved" and count > _RESOLVED_OBS_CEILING:
             result["bloatWarning"] = (

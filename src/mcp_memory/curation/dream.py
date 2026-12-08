@@ -119,7 +119,8 @@ DREAM_DISALLOWED_TOOLS: tuple[str, ...] = (
 
 # The heavy tier is allowed only lossless or reversible tools: vote, merges, rename_entity,
 # create_relations, the soft-deleting delete_* and trim tools, and restores. create_entities and
-# add_observations exist only for splits. Edit, status, project, metadata and move tools stay denied.
+# add_observations exist only for splits, and set_entity_status only resolves an open task.
+# Edit, project, metadata and move tools stay denied.
 _HEAVY_TIER_ALLOWED = {
     "vote",
     "merge_entities",
@@ -132,6 +133,7 @@ _HEAVY_TIER_ALLOWED = {
     "delete_observations",
     "delete_relation",
     "trim_observations_to_outcome",
+    "set_entity_status",
     "restore_entity",
     "restore_observations",
     "restore_relation",
@@ -258,9 +260,11 @@ _HEAVY_DREAM_PREAMBLE = (
     "and that you read live. Prefer merge_entities, merge_observations or a -1 vote to a delete. "
     "Use rename_entity only for audit rename_entity steps with needs_review false. "
     "Use merge_observations (same entity, by content_hash) to fold duplicate observations. "
-    "Do not archive or change status. Code already resolved planned and in-progress tasks that git or a "
-    "closed issue shows done, and archived stale resolved entities. Leave review_stale_task steps to an "
-    "interactive heavy dream. The checklist's "
+    "Code already resolved planned and in-progress tasks that git or a closed issue shows done, and "
+    "archived stale resolved entities. Use set_entity_status only to set a planned or in-progress task/ "
+    "you read live to resolved, when an observation records its finished outcome, a merged PR the code "
+    "missed shows it done, or a newer task you read replaces it. Never archive or set any other status. "
+    "Leave review_stale_task steps to an interactive heavy dream. The checklist's "
     "section 5 'archive or delete resolved tasks' does not apply: never delete a task for being "
     "old or resolved. Never delete an entity that has live depends-on or implements edges. "
     "Use trim_observations_to_outcome only on audit trim steps. Their must_keep_hashes are the "
@@ -295,7 +299,8 @@ _HEAVY_DREAM_AUDIT_FORMAT = (
     "then a hyphen, then the action and a few words of why, e.g. "
     "'[proj/task/old] - merged into task/new: duplicate'). Other actions: "
     "'renamed to <new>', 'linked <type> -> <target>', 'unlinked <type> -> <target>', "
-    "'deleted: <why>', 'trimmed: <why>', 'created from split of <source>', 'restored: <why>'. For an "
+    "'deleted: <why>', 'trimmed: <why>', 'created from split of <source>', 'restored: <why>', "
+    "'resolved: <evidence>'. For an "
     "observation-level operation, include the word 'observation' in the reason and the "
     "entity's content-hash in the slug, e.g. '[proj/task/a#a1b2c3d4] - observation "
     "demoted: stale' or '[proj/task/a#a1b2c3d4] - merged observation into #deadbeef: "

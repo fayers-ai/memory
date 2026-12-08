@@ -3628,7 +3628,8 @@
     "obs-delete": { label: "deleted", mark: "del" },
     "trim": { label: "trimmed", mark: "trim" },
     "create": { label: "created", mark: "new" },
-    "restore": { label: "restored", mark: "undo" }
+    "restore": { label: "restored", mark: "undo" },
+    "resolve": { label: "resolved", mark: "done" }
   };
   var dreamAction = (op) => DREAM_ACTIONS[op.action] || { label: "demoted", mark: "-1" };
   function renderDream(d2) {

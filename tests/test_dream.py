@@ -286,7 +286,8 @@ class TestBuildHeavyDreamCommand:
         assert "mcp__memory__delete_entity" not in denied
         assert "mcp__memory__trim_observations_to_outcome" not in denied
         assert "mcp__memory__restore_entity" not in denied
-        for tool in ("edit_observation", "set_entity_status", "delete_project", "move_project_entities"):
+        assert "mcp__memory__set_entity_status" not in denied
+        for tool in ("edit_observation", "delete_project", "move_project_entities"):
             assert f"mcp__memory__{tool}" in denied
 
     def test_still_denies_filesystem_and_web_read_builtins(self) -> None:
