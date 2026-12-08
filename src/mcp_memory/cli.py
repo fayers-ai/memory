@@ -32,6 +32,7 @@ import urllib.request
 
 from cline_hooks.core.user_install import resolve_user_binary, user_path
 
+from .commands.client_pass import run_client_pass
 from .commands.parser import build_parser
 from .config import (
     _LAUNCHD_LABEL,
@@ -451,7 +452,11 @@ def _cmd_restart() -> None:
 
 
 def _dream_api(
-    path: str, body: dict[str, object] | None = None, *, refused: str = "dream not started"
+    path: str,
+    body: dict[str, object] | None = None,
+    *,
+    refused: str = "dream not started",
+    timeout: float = _DREAM_API_TIMEOUT_SECONDS,
 ) -> dict[str, object]:
     """Call the running server's dream API and return its JSON, exiting non-zero on refusal or no server.
 
@@ -465,7 +470,7 @@ def _dream_api(
         method="GET" if body is None else "POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=_DREAM_API_TIMEOUT_SECONDS) as response:  # ruff: ignore[suspicious-url-open-usage]
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # ruff: ignore[suspicious-url-open-usage]
             payload: dict[str, object] = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == HTTPStatus.NOT_FOUND:
@@ -558,30 +563,31 @@ def _follow_pass(*, live: bool) -> dict[str, object]:
 def _cmd_dream(args: argparse.Namespace) -> None:
     """Run a dream pass and follow it until it ends, unless detached.
 
-    A heavy dream on a terminal runs as an interactive agent session with the user. Every other pass runs on the
-    server.
+    A heavy dream on a terminal runs as an interactive agent session with the user. A client or due pass runs its
+    agent on this machine. Every other pass runs on the server.
     """
-    if args.tier == "heavy" and not args.detach and sys.stdin.isatty() and sys.stdout.isatty():
+    if args.client or args.tier == "due":
+        state = run_client_pass(args.tier, _dream_api)
+    elif args.tier == "heavy" and not args.detach and sys.stdin.isatty() and sys.stdout.isatty():
         _run_interactive_heavy_dream()
         return
-    _dream_api("dream/trigger", {"tier": args.tier})
-    print(f"Started {args.tier} dream pass.")
-    if args.detach:
-        return
-    live = sys.stdout.isatty()
-    try:
-        state = _follow_pass(live=live)
-    except KeyboardInterrupt:
-        if live:
-            print(_CLEAR_LINE, end="", flush=True)
-        print("Stopped following. The dream pass keeps running on the server.", file=sys.stderr)
-        sys.exit(130)
+    else:
+        _dream_api("dream/trigger", {"tier": args.tier})
+        print(f"Started {args.tier} dream pass.")
+        if args.detach:
+            return
+        live = sys.stdout.isatty()
+        try:
+            state = _follow_pass(live=live)
+        except KeyboardInterrupt:
+            if live:
+                print(_CLEAR_LINE, end="", flush=True)
+            print("Stopped following. The dream pass keeps running on the server.", file=sys.stderr)
+            sys.exit(130)
     print(json.dumps(state["last_pass"], indent=2))
-    counts = _action_counts(state["last_pass"])
-    if counts:
+    if counts := _action_counts(state["last_pass"]):
         print(f"actions: {counts}")
-    summary = _pass_summary(state["last_pass"])
-    if summary:
+    if summary := _pass_summary(state["last_pass"]):
         print(summary)
     if isinstance(state["last_pass"], dict) and state["last_pass"].get("ok") is False:
         sys.exit(1)

@@ -1232,8 +1232,13 @@ def heavy_dreaming_runnable() -> bool:
 
 
 async def _run_pass(spec: PassSpec) -> SpawnResult:
-    """Run one dream pass through the selected backend, as an ``ok=False`` result if none is installed."""
-    backend = _select_backend()
+    """Run one dream pass through the selected backend, as an ``ok=False`` result if none is installed.
+
+    A pass a client claimed runs on that client instead.
+    """
+    from .dream_client import client_backend  # ruff: ignore[import-outside-top-level] - dream_client imports dream
+
+    backend = client_backend.get() or _select_backend()
     if backend is None:
         return _failed_spawn(f"dream unavailable: {_NO_BACKEND}", "no_backend")
     return await backend.run(backend.binary, spec)

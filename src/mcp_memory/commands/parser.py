@@ -144,7 +144,14 @@ def build_parser() -> argparse.ArgumentParser:
         "dream",
         help="Run a dream pass now on the running server, or a heavy dream with you on a terminal",
     )
-    dream.add_argument("tier", choices=["light", "heavy"], help="Dream tier to run")
+    dream.add_argument(
+        "tier", choices=["light", "heavy", "due"], help="Dream tier to run, or due: the tier the server says is due"
+    )
+    dream.add_argument(
+        "--client",
+        action="store_true",
+        help="Run the pass's agent on this machine against the server at url. A due pass always does",
+    )
     dream.add_argument("--detach", action="store_true", help="Start the pass and return without following it")
     dream.add_argument("--wait", action="store_true", help=argparse.SUPPRESS)
 
