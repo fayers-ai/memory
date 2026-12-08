@@ -16,9 +16,14 @@ _CLAIM_TIMEOUT_SECONDS = 600
 _LEASE_RENEWALS = 4
 
 
-def run_client_pass(tier: str, dream_api: Callable[..., dict[str, object]]) -> dict[str, object]:
-    """Claim a pass of ``tier``, run its agent here while renewing the lease, report it and return the dream state.
+def run_client_pass(
+    tier: str,
+    dream_api: Callable[..., dict[str, object]],
+    run: Callable[[dict[str, Any]], dict[str, object]] | None = None,
+) -> dict[str, object]:
+    """Claim a pass of ``tier``, run it here while renewing the lease, report it and return the dream state.
 
+    ``run`` takes the claimed pass spec and returns the result to report. It defaults to running the spec's agent.
     Exits when no pass is due.
     """
     from mcp_memory.curation.dream_client import run_client_spec
@@ -38,7 +43,7 @@ def run_client_pass(tier: str, dream_api: Callable[..., dict[str, object]]) -> d
 
     threading.Thread(target=renew, daemon=True).start()
     try:
-        result = run_client_spec(cast("dict[str, Any]", claim["spec"]))
+        result = (run or run_client_spec)(cast("dict[str, Any]", claim["spec"]))
     finally:
         done.set()
     dream_api("dream/report", {"token": token, "result": result}, refused="dream result not recorded")
