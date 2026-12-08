@@ -64,13 +64,13 @@ class DreamSettings(BaseModel):
     heavy_enabled: bool = Field(
         default=False, description="Enable the heavy dream tier and turn off the heavy-dream nudge"
     )
-    heavy_idle_seconds: float = Field(default=5400, description="Idle time before the heavy pass fires")
+    heavy_idle_seconds: float = Field(default=1800, description="Idle time before the heavy pass fires")
     heavy_poll_seconds: float = Field(default=900, description="How often to check whether the heavy pass is due")
     heavy_model: str | None = Field(
         default=None, description="Claude model id for the heavy tier. Applies to claude -p only"
     )
-    heavy_timeout: float = Field(default=600, description="Timeout per heavy pass, seconds")
-    heavy_max_ops: int = Field(default=10, description="Advisory cap on structural changes per heavy pass")
+    heavy_timeout: float = Field(default=1800, description="Timeout per heavy pass, seconds")
+    heavy_max_ops: int = Field(default=75, description="Advisory cap on structural changes per heavy pass")
     pi_model_light: str | None = Field(default=None, description="Pi model for the light tier, as provider/id")
     pi_model_heavy: str | None = Field(default=None, description="Pi model for the heavy tier, as provider/id")
     pi_extensions: list[str] = Field(

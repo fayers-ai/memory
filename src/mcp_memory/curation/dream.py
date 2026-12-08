@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from itertools import zip_longest
 import json
 import logging
+import math
 import os
 from pathlib import Path
 import re
@@ -1277,8 +1278,7 @@ def _with_prepass(text: str, prepass: list[str]) -> str:
     """Join the code pre-pass audit lines to the agent text: before it on success, after it on failure."""
     if not prepass:
         return text
-    lines = [text, *prepass] if text.startswith("dream ") else [*prepass, text]
-    return "\n".join(lines)
+    return "\n".join([text, *prepass] if text.startswith("dream ") else [*prepass, text])
 
 
 async def run_heavy_dream_pass() -> str:
@@ -1319,6 +1319,7 @@ class TierSpec:
     idle_getter: Callable[[], float]
     poll_getter: Callable[[], float]
     run_pass: Callable[[], Awaitable[str]]
+    repeat_seconds: float | None = None
 
 
 def _pass_succeeded(audit: str) -> bool:
@@ -1356,13 +1357,14 @@ class _SessionState:
     """Mutable state of the current idle session, shared across coordinator ticks.
 
     ``anchor`` is the monotonic instant the current idle session began (None when
-    no session is active). ``fired`` names the tiers already fired this session.
+    no session is active). ``fired`` maps each tier fired this session to the
+    monotonic instant it fired.
     ``last_pass_end`` is the monotonic instant our last pass finished, used to
     attribute a marker reset to the dream itself rather than to the user.
     """
 
     anchor: float | None = None
-    fired: set[str] = field(default_factory=set)
+    fired: dict[str, float] = field(default_factory=dict)
     last_pass_end: float = 0.0
 
 
@@ -1496,7 +1498,12 @@ def _due_tiers(state: _SessionState, now: float, idle: float, tiers: list[TierSp
         state.anchor = now - idle
     genuine_idle = now - state.anchor
     return sorted(
-        (spec for spec in tiers if spec.name not in state.fired and genuine_idle >= spec.idle_getter()),
+        (
+            spec
+            for spec in tiers
+            if now - state.fired.get(spec.name, -math.inf) >= (spec.repeat_seconds or math.inf)
+            and genuine_idle >= spec.idle_getter()
+        ),
         key=lambda spec: spec.idle_getter(),
     )
 
@@ -1511,7 +1518,7 @@ async def _coordinator_tick() -> None:
     now = time.monotonic()
     for spec in _due_tiers(_session, now, idle, _enabled_tiers()):
         if await _run_guarded(spec):
-            _session.fired.add(spec.name)
+            _session.fired[spec.name] = now
 
 
 # Every field is wrapped in a lambda (not passed as a direct reference) so the
@@ -1526,16 +1533,17 @@ _LIGHT_TIER = TierSpec(
     run_pass=lambda: run_dream_pass(),  # ruff: ignore[unnecessary-lambda]
 )
 
-# The heavy tier fires once per idle session at a longer genuine-idle threshold,
-# measured from the session's true start. Because the light tier now fires only
-# once per session, its own marker reset no longer caps the idle clock, so the
-# clock climbs freely to the heavy threshold.
+# The heavy tier fires once per idle session at its genuine-idle threshold,
+# measured from the session's true start, and again each day the session stays
+# idle. Because the light tier fires only once per session, its own marker reset
+# no longer caps the idle clock, so the clock climbs freely to the heavy threshold.
 _HEAVY_TIER = TierSpec(
     name="heavy",
     enabled_getter=lambda: get_dream_heavy_enabled(),  # ruff: ignore[unnecessary-lambda]
     idle_getter=lambda: get_dream_heavy_idle_seconds(),  # ruff: ignore[unnecessary-lambda]
     poll_getter=lambda: get_dream_heavy_poll_seconds(),  # ruff: ignore[unnecessary-lambda]
     run_pass=lambda: run_heavy_dream_pass(),  # ruff: ignore[unnecessary-lambda]
+    repeat_seconds=86_400.0,
 )
 
 _DISTILL_TIER = TierSpec(

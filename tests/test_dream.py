@@ -410,13 +410,21 @@ class TestDueTiers:
         assert state.anchor == 100_000.0 - 1800.0  # back-dated to the true session start
 
     def test_does_not_refire_a_tier_already_fired_this_session(self) -> None:
-        state = dream._SessionState(anchor=98_200.0, fired={"light"}, last_pass_end=100_000.0)
+        state = dream._SessionState(anchor=98_200.0, fired={"light": 100_000.0}, last_pass_end=100_000.0)
         due = dream._due_tiers(state, now=101_800.0, idle=3600.0, tiers=[self._LIGHT, self._HEAVY])
         assert due == []  # light fired; heavy not yet due (genuine idle 3600 < 5400)
 
+    def test_heavy_refires_a_day_after_it_fired_in_one_long_idle_session(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(dream, "get_dream_heavy_idle_seconds", lambda: 5400.0)
+        tiers = [self._LIGHT, dream._HEAVY_TIER]
+        state = dream._SessionState(anchor=0.0, fired={"light": 1800.0, "heavy": 5400.0}, last_pass_end=5400.0)
+        assert dream._due_tiers(state, now=91_000.0, idle=91_000.0, tiers=tiers) == []
+        due = dream._due_tiers(state, now=91_800.0, idle=91_800.0, tiers=tiers)
+        assert [spec.name for spec in due] == ["heavy"]
+
     def test_heavy_fires_later_in_the_same_session(self) -> None:
         # Light already fired; the idle clock has climbed to the heavy threshold.
-        state = dream._SessionState(anchor=98_200.0, fired={"light"}, last_pass_end=100_000.0)
+        state = dream._SessionState(anchor=98_200.0, fired={"light": 100_000.0}, last_pass_end=100_000.0)
         due = dream._due_tiers(state, now=103_600.0, idle=5400.0, tiers=[self._LIGHT, self._HEAVY])
         assert [spec.name for spec in due] == ["heavy"]
 
@@ -428,11 +436,12 @@ class TestDueTiers:
     def test_user_activity_ends_the_session_and_rearms(self) -> None:
         # Both tiers fired; then a marker touch well after our last pass = the user
         # returned. The session resets, so a fresh idle window can fire them again.
-        state = dream._SessionState(anchor=98_200.0, fired={"light", "heavy"}, last_pass_end=100_000.0)
+        fired = {"light": 99_000.0, "heavy": 100_000.0}
+        state = dream._SessionState(anchor=98_200.0, fired=fired, last_pass_end=100_000.0)
         due = dream._due_tiers(state, now=200_000.0, idle=50.0, tiers=[self._LIGHT, self._HEAVY])
         assert due == []  # just-active, nothing due yet
         assert state.anchor is None
-        assert state.fired == set()
+        assert state.fired == {}
         # The clock climbs again in the new session: light fires once more.
         due = dream._due_tiers(state, now=205_000.0, idle=1800.0, tiers=[self._LIGHT, self._HEAVY])
         assert [spec.name for spec in due] == ["light"]
@@ -440,7 +449,7 @@ class TestDueTiers:
     def test_a_self_caused_marker_reset_does_not_end_the_session(self) -> None:
         # The dream's own tool calls reset the marker, but its implied activity is at
         # or before our last pass, so it must NOT be read as the user returning.
-        state = dream._SessionState(anchor=98_200.0, fired={"light"}, last_pass_end=100_050.0)
+        state = dream._SessionState(anchor=98_200.0, fired={"light": 100_050.0}, last_pass_end=100_050.0)
         due = dream._due_tiers(state, now=103_600.0, idle=5400.0, tiers=[self._LIGHT, self._HEAVY])
         assert state.anchor == 98_200.0  # session intact
         assert [spec.name for spec in due] == ["heavy"]
