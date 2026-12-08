@@ -17,7 +17,7 @@ const DREAM_ACTIONS = {
   "unlink": { label: "unlinked", mark: "unlink" }, "archive": { label: "archived", mark: "arc" },
   "delete": { label: "deleted", mark: "del" }, "obs-delete": { label: "deleted", mark: "del" },
   "trim": { label: "trimmed", mark: "trim" }, "create": { label: "created", mark: "new" },
-  "restore": { label: "restored", mark: "undo" },
+  "restore": { label: "restored", mark: "undo" }, "resolve": { label: "resolved", mark: "done" },
 };
 const dreamAction = op => DREAM_ACTIONS[op.action] || { label: "demoted", mark: "-1" };
 

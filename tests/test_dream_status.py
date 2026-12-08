@@ -66,6 +66,7 @@ class TestParseOperations:
             ("[p/task/a] - trimmed: outcome kept", "trim"),
             ("[p/task/a-2] - created from split of task/a", "create"),
             ("[p/task/a] - restored: oops", "restore"),
+            ("[p/task/a] - resolved: PR #12 merged on origin/main (auto)", "resolve"),
             ("[p/task/a] - deleted: wrong", "delete"),
             ("[p/task/a#a1b2c3d4] - observation deleted: wrong", "obs-delete"),
         ],

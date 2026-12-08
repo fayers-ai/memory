@@ -181,8 +181,11 @@ class EntityRepository:
         )
         return row["name"] if row else None
 
-    def set_status(self, project: str, name: str, status: EntityStatus | None) -> int:
-        """Set or clear the status of an entity and return its observation count."""
+    def set_status(self, project: str, name: str, status: EntityStatus | None, *, dream: bool = False) -> int:
+        """Set or clear the status of an entity and return its observation count.
+
+        A dream may only resolve a planned or in-progress task.
+        """
         if status is not None and status not in VALID_STATUSES:
             raise ValueError(f"Invalid status '{status}'. Must be one of: {VALID_STATUSES}")
 
@@ -190,6 +193,17 @@ class EntityRepository:
         entity_id = get_entity_id(self._conn, name, project_id)
         if entity_id is None:
             raise entity_not_found(self._conn, name, project, project_id)
+        if dream and (
+            status != "resolved"
+            or self._conn.query_one(
+                "SELECT 1 FROM entities e JOIN entity_types t ON e.entity_type_id = t.id "
+                "WHERE e.id = ? AND t.name = 'task' AND e.name LIKE 'task/%' "
+                "AND e.status IN ('planned', 'in-progress')",
+                (entity_id,),
+            )
+            is None
+        ):
+            raise ValueError(f"A dream may only resolve a planned or in-progress task, not set it to {status!r}.")
 
         with self._conn.transaction():
             self._conn.write("UPDATE entities SET status = ? WHERE id = ?", (status, entity_id))

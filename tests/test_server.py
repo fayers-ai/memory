@@ -843,6 +843,33 @@ class TestAddObservationsTool:
 
 
 class TestDreamUserObservationGuards:
+    @pytest.mark.parametrize(
+        ("current", "status", "allowed"),
+        [
+            ("planned", "resolved", True),
+            ("in-progress", "resolved", True),
+            ("blocked", "resolved", False),
+            ("planned", "archived", False),
+            ("in-progress", "planned", False),
+        ],
+    )
+    def test_a_dream_may_only_resolve_an_open_task(
+        self, server_db: Storage, current: str, status: str, allowed: bool
+    ) -> None:
+        dream_ctx = SimpleNamespace(headers={dream.DREAM_CALLER_HEADER: "1"})
+        server_db.entities.create("proj", [{"name": "task/t", "entityType": "task", "observations": ["x"]}])
+        tools.set_entity_status("proj", "task/t", current)
+        result = tools.set_entity_status("proj", "task/t", status, ctx=dream_ctx)
+        assert ("error" not in result) is allowed
+        assert server_db.reads.get_entity("proj", "task/t").status == (status if allowed else current)
+
+    def test_a_dream_may_not_resolve_an_open_non_task(self, server_db: Storage) -> None:
+        dream_ctx = SimpleNamespace(headers={dream.DREAM_CALLER_HEADER: "1"})
+        server_db.entities.create("proj", [{"name": "feature/f", "entityType": "feature", "observations": ["x"]}])
+        tools.set_entity_status("proj", "feature/f", "in-progress")
+        assert "error" in tools.set_entity_status("proj", "feature/f", "resolved", ctx=dream_ctx)
+        assert server_db.reads.get_entity("proj", "feature/f").status == "in-progress"
+
     def test_a_dream_cannot_delete_a_task_with_an_implements_relation(self, server_db: Storage) -> None:
         dream_ctx = SimpleNamespace(headers={dream.DREAM_CALLER_HEADER: "1"})
         server_db.entities.create(
