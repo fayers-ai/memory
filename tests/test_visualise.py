@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from html.parser import HTMLParser
 import json
 import os
@@ -13,7 +14,7 @@ import httpx
 from mcp.server.mcpserver import MCPServer
 import pytest
 
-from mcp_memory.curation import dream, dream_status
+from mcp_memory.curation import dream, dream_client, dream_status
 from mcp_memory.models import MAX_VOTE_MAGNITUDE, VALID_STATUSES, Relation
 from mcp_memory.server import build_http_app
 from mcp_memory.storage.pure.rows import hash_observation
@@ -1130,3 +1131,56 @@ class TestApiMergeObservation:
         resp = await client.post("/api/merge-observation", content=b"not json")
         assert resp.status_code == 400
         assert resp.json() == {"error": "invalid JSON body"}
+
+
+class TestClientRunPass:
+    @pytest.fixture(autouse=True)
+    def _free_slot(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(dream, "_dream_running", False)
+        monkeypatch.setattr(dream, "_select_backend", lambda: None)
+
+    @pytest.mark.anyio
+    async def test_a_client_runs_a_light_pass_with_no_agent_on_the_server(self, client: httpx.AsyncClient) -> None:
+        claim = await client.post("/api/dream/pass", json={"tier": "light"})
+        second = await client.post("/api/dream/pass", json={"tier": "light"})
+        result = {**dream._failed_spawn("nothing demoted", "unused"), "ok": True, "error_type": None, "num_turns": 3}
+
+        report = await client.post("/api/dream/report", json={"token": claim.json()["token"], "result": result})
+
+        assert claim.status_code == 200
+        assert claim.json()["spec"]["heavy"] is False
+        assert second.status_code == 409
+        assert report.status_code == 200
+        state = (await client.get("/api/dream")).json()
+        assert state["running"] is None
+        assert state["last_pass"]["audit_text"] == "nothing demoted"
+        assert state["last_pass"]["metrics"]["num_turns"] == 3
+
+    @pytest.mark.anyio
+    async def test_the_slot_frees_when_the_client_stops_renewing(
+        self, client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(dream_client, "CLIENT_LEASE_SECONDS", 0.05)
+        first = (await client.post("/api/dream/pass", json={"tier": "light"})).json()["token"]
+        await asyncio.sleep(0.1)
+
+        second = await client.post("/api/dream/pass", json={"tier": "light"})
+        renew = await client.post("/api/dream/renew", json={"token": first})
+
+        assert second.status_code == 200
+        assert renew.status_code == 409
+
+    @pytest.mark.anyio
+    async def test_the_server_backs_up_its_database_before_a_client_heavy_pass(
+        self, client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        backups: list[None] = []
+        monkeypatch.setattr(dream, "get_backup_enabled", lambda: True)
+        monkeypatch.setattr(dream.backup, "backup_database", lambda: backups.append(None))
+        monkeypatch.setattr(dream, "_dream_prepass", lambda _issues: [])
+        monkeypatch.setattr(dream, "_heavy_dream_audit", lambda _max_ops, _issues: "audit")
+
+        claim = await client.post("/api/dream/pass", json={"tier": "heavy"})
+
+        assert backups == [None]
+        assert claim.json()["spec"]["audit"] == "audit"

@@ -1272,13 +1272,44 @@ class TestCmdDream:
         monkeypatch.setattr(cli.subprocess, "run", fake_run)
         return runs
 
+    def test_a_client_pass_runs_the_agent_here_and_reports_to_the_server(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        ran: list[dream.PassSpec] = []
+        result = {**dream._failed_spawn("nothing demoted", "unused"), "ok": True, "error_type": None}
+
+        async def fake_run(_binary: str, spec: dream.PassSpec) -> dream.SpawnResult:
+            ran.append(spec)
+            return result  # type: ignore[return-value]
+
+        monkeypatch.setattr(dream, "_select_backend", lambda: dream.DreamBackend("pi", fake_run))
+        spec = {"heavy": False, "limit": 5, "timeout": 60.0, "audit": "", "turns": ""}
+        last_pass = {"ok": True, "tier": "light", "audit_text": "nothing demoted"}
+        requests = self._fake_urlopen(
+            monkeypatch,
+            {"started": True, "token": "t0k", "lease_seconds": 120.0, "spec": spec},
+            {},
+            {"running": None, "last_pass": last_pass},
+        )
+
+        cli._cmd_dream(argparse.Namespace(tier="due", detach=False, client=False))
+
+        assert ran == [dream.PassSpec(**spec)]  # type: ignore[arg-type]
+        assert [request.full_url.rsplit("/api/", 1)[1] for request in requests] == [
+            "dream/pass",
+            "dream/report",
+            "dream",
+        ]
+        assert json.loads(requests[1].data) == {"token": "t0k", "result": result}  # type: ignore[arg-type]
+        assert '"audit_text": "nothing demoted"' in capsys.readouterr().out
+
     def test_heavy_on_a_terminal_runs_an_interactive_agent_not_the_server_pass(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         runs = self._fake_terminal(monkeypatch, ["pi", "prompt"])
         requests = self._fake_urlopen(monkeypatch, {"started": True, "token": "t0k"}, {})
 
-        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert runs == [["pi", "prompt"]]
         assert [request.full_url.rsplit("/api/", 1)[1] for request in requests] == ["dream/claim", "dream/release"]
@@ -1295,7 +1326,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, cli.urllib.error.URLError("refused"))
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert exit_info.value.code == 1
         assert (runs, backups) == ([], [])
@@ -1308,7 +1339,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, self._conflict("already running"))
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert exit_info.value.code == 1
         assert runs == []
@@ -1327,7 +1358,7 @@ class TestCmdDream:
         requests = self._fake_urlopen(monkeypatch, {"started": True, "token": "t0k"}, {})
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert exit_info.value.code == 1
         assert runs == []
@@ -1342,7 +1373,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, not_found)
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert exit_info.value.code == 1
         assert runs == []
@@ -1363,7 +1394,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, error)
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="light", detach=True))
+            cli._cmd_dream(argparse.Namespace(tier="light", detach=True, client=False))
 
         assert exit_info.value.code == 1
         assert "Error: dream not started: Internal Server Error" in capsys.readouterr().err
@@ -1381,7 +1412,7 @@ class TestCmdDream:
         )
         self._fake_urlopen(monkeypatch, {"started": True, "token": "t0k"}, refused)
 
-        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         err = capsys.readouterr().err
         assert "Error: dream slot not released: token is required" in err
@@ -1391,7 +1422,7 @@ class TestCmdDream:
         runs = self._fake_terminal(monkeypatch, ["pi", "prompt"])
         requests = self._fake_urlopen(monkeypatch, {"started": True})
 
-        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=True))
+        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=True, client=False))
 
         assert runs == []
         assert len(requests) == 1
@@ -1402,7 +1433,7 @@ class TestCmdDream:
         self._fake_terminal(monkeypatch, None)
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert exit_info.value.code == 1
         assert "pi or claude" in capsys.readouterr().err
@@ -1419,7 +1450,7 @@ class TestCmdDream:
         monkeypatch.setenv("MCP_MEMORY_PORT", "9999")
         requests = self._fake_urlopen(monkeypatch, {"started": True})
 
-        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=True))
+        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=True, client=False))
 
         assert requests[0].full_url == "http://example.test:4321/api/dream/trigger"
         assert requests[0].get_method() == "POST"
@@ -1432,7 +1463,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, self._conflict("already running"))
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="light", detach=True))
+            cli._cmd_dream(argparse.Namespace(tier="light", detach=True, client=False))
 
         assert exit_info.value.code == 1
         assert "already running" in capsys.readouterr().err
@@ -1443,7 +1474,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, cli.urllib.error.URLError("refused"))
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="light", detach=True))
+            cli._cmd_dream(argparse.Namespace(tier="light", detach=True, client=False))
 
         assert exit_info.value.code == 1
         assert "not running" in capsys.readouterr().err
@@ -1459,7 +1490,7 @@ class TestCmdDream:
             {"running": None, "last_pass": {"tier": "light", "summary": "LAST-PASS-MARK"}},
         )
 
-        cli._cmd_dream(argparse.Namespace(tier="light", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="light", detach=False, client=False))
 
         assert [r.full_url.rsplit("/api/", 1)[1] for r in requests] == [
             "dream/trigger",
@@ -1484,7 +1515,7 @@ class TestCmdDream:
             monkeypatch, {"started": True}, {"running": None, "last_pass": {"tier": "light", "metrics": metrics}}
         )
 
-        cli._cmd_dream(argparse.Namespace(tier="light", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="light", detach=False, client=False))
 
         assert "tokens: 123k in / 4k out / 98k cache read, 37 turns, $1.23, 361s" in capsys.readouterr().out
 
@@ -1497,7 +1528,7 @@ class TestCmdDream:
             monkeypatch, {"started": True}, {"running": None, "last_pass": {"tier": "heavy", "operations": operations}}
         )
 
-        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert "actions: merge 2, trim 1" in capsys.readouterr().out
 
@@ -1513,7 +1544,7 @@ class TestCmdDream:
             {"running": None, "last_pass": {"tier": "light"}, "session": ["Done.\nnothing \x1b[31mmore"]},
         )
 
-        cli._cmd_dream(argparse.Namespace(tier="light", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="light", detach=False, client=False))
 
         out = capsys.readouterr().out
         assert [r.full_url.rsplit("=", 1)[1] for r in requests[1:]] == ["0", "2", "2"]
@@ -1525,7 +1556,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, {"started": True}, {"running": None, "last_pass": {"ok": False}})
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="light", detach=False))
+            cli._cmd_dream(argparse.Namespace(tier="light", detach=False, client=False))
 
         assert exit_info.value.code == 1
 
@@ -1545,7 +1576,7 @@ class TestCmdDream:
             {"running": None, "last_pass": last_pass},
         )
 
-        cli._cmd_dream(argparse.Namespace(tier="light", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="light", detach=False, client=False))
 
         out = capsys.readouterr().out
         assert "\r\x1b[Kturn 2, 5s: search_nodes q" in out
@@ -1564,7 +1595,7 @@ class TestCmdDream:
             {"running": None, "last_pass": {"tier": "light"}},
         )
 
-        cli._cmd_dream(argparse.Namespace(tier="light", detach=False))
+        cli._cmd_dream(argparse.Namespace(tier="light", detach=False, client=False))
 
         assert "\r\x1b[Kturn 1, 0s: s_n abc\r\x1b[K{" in capsys.readouterr().out
 
@@ -1579,7 +1610,7 @@ class TestCmdDream:
         self._fake_urlopen(monkeypatch, {"started": True}, {"running": "light", "progress": {"calls": [], "turns": 1}})
 
         with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="light", detach=False))
+            cli._cmd_dream(argparse.Namespace(tier="light", detach=False, client=False))
 
         assert exit_info.value.code == 130
         captured = capsys.readouterr()
