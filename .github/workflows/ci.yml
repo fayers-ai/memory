@@ -14,49 +14,71 @@ concurrency:
 
 jobs:
   tested-tree:
-    if: github.event_name == 'merge_group'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     outputs:
       same: ${{ steps.compare.outputs.same }}
+      tree: ${{ steps.compare.outputs.tree }}
     steps:
       - id: compare
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          GROUP_REF: ${{ github.event.merge_group.head_ref }}
-          HEAD_SHA: ${{ github.event.merge_group.head_sha }}
-        run: |
-          tree() { gh api "repos/$REPO/commits/$1" --jq .commit.tree.sha; }
-          pr="$(printf '%s' "$GROUP_REF" | sed -n 's|.*/pr-\([0-9][0-9]*\)-[0-9a-f]*$|\1|p')"
-          if [ -n "$pr" ] && [ "$(tree "$HEAD_SHA")" = "$(tree "$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)")" ]; then
-            echo "same=true" >> "$GITHUB_OUTPUT"
-          fi
+        uses: fayers-ai/ci/.github/actions/tested-tree@main
 
   test:
     needs: tested-tree
-    if: always() && github.head_ref != 'release-please--branches--main' && needs.tested-tree.outputs.same != 'true'
+    if: always() && github.head_ref != 'release-please--branches--main' && !(github.event_name == 'merge_group' && needs.tested-tree.outputs.same == 'true')
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
       pull-requests: write
+    env:
+      COVERAGE_ARTIFACT: coverage-${{ needs.tested-tree.outputs.tree }}
     steps:
       - uses: actions/checkout@v7
+      - name: Find the tested tree's coverage
+        id: tested-coverage
+        if: github.event_name == 'push' && needs.tested-tree.outputs.same == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$COVERAGE_ARTIFACT" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')"
+          echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        if: steps.tested-coverage.outputs.run-id != ''
+        with:
+          name: ${{ env.COVERAGE_ARTIFACT }}
+          run-id: ${{ steps.tested-coverage.outputs.run-id }}
+          github-token: ${{ github.token }}
       - uses: fayers-ai/ci/.github/actions/setup@main
+        if: steps.tested-coverage.outputs.run-id == ''
       - name: Read the Playwright version
         id: playwright
+        if: steps.tested-coverage.outputs.run-id == ''
         run: |
           echo "version=$(uv pip show playwright | sed -n 's/^Version: //p')" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
+        if: steps.tested-coverage.outputs.run-id == ''
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: uv run playwright install --with-deps chromium
+        if: steps.tested-coverage.outputs.run-id == ''
       - run: just ci
+        if: steps.tested-coverage.outputs.run-id == ''
+      - uses: actions/upload-artifact@v7
+        if: steps.tested-coverage.outputs.run-id == '' && needs.tested-tree.outputs.tree != ''
+        with:
+          name: ${{ env.COVERAGE_ARTIFACT }}
+          path: .coverage
+          include-hidden-files: true
+          if-no-files-found: error
       - uses: fayers-ai/ci/.github/actions/repo-refs@main
+        if: steps.tested-coverage.outputs.run-id == ''
       - uses: fayers-ai/ci/.github/actions/prompt-check@main
+        if: steps.tested-coverage.outputs.run-id == ''
         with:
           prompts-root: src/mcp_memory/prompts
       - uses: py-cov-action/python-coverage-comment-action@v4.7
