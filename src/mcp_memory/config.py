@@ -391,8 +391,8 @@ def get_dream_heavy_idle_seconds() -> float:
     """Return the genuine-idle window before the heavy dream pass fires (once per session).
 
     Measured from the true start of the idle session; the heavy tier fires once
-    when the session's genuine idle reaches this threshold. Larger than the light
-    threshold so the heavy pass covers the whole quiet period.
+    when the session's genuine idle reaches this threshold, and again each day the
+    same idle session lasts.
     """
     return load_settings().dream.heavy_idle_seconds
 
