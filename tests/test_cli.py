@@ -1262,7 +1262,6 @@ class TestCmdDream:
         monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
         monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True)
         monkeypatch.setattr(dream, "interactive_heavy_dream_command", lambda: command)
-        monkeypatch.setattr(cli, "get_backup_enabled", lambda: False)
         runs: list[list[str]] = []
 
         def fake_run(argv: list[str], **_kwargs: object) -> SimpleNamespace:
@@ -1307,29 +1306,32 @@ class TestCmdDream:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         runs = self._fake_terminal(monkeypatch, ["pi", "prompt"])
-        requests = self._fake_urlopen(monkeypatch, {"started": True, "token": "t0k"}, {})
+        claim = {"started": True, "token": "t0k", "lease_seconds": 3600, "spec": {}}
+        requests = self._fake_urlopen(monkeypatch, claim, {}, {"running": False})
 
         cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert runs == [["pi", "prompt"]]
-        assert [request.full_url.rsplit("/api/", 1)[1] for request in requests] == ["dream/claim", "dream/release"]
-        assert json.loads(requests[0].data) == {"pid": os.getpid()}  # type: ignore[arg-type]
-        assert json.loads(requests[1].data) == {"token": "t0k"}  # type: ignore[arg-type]
+        assert [request.full_url.rsplit("/api/", 1)[1] for request in requests] == [
+            "dream/pass",
+            "dream/report",
+            "dream",
+        ]
+        assert json.loads(requests[0].data) == {"tier": "heavy"}  # type: ignore[arg-type]
+        assert json.loads(requests[1].data)["token"] == "t0k"  # type: ignore[arg-type]  # ruff: ignore[hardcoded-password-string]
+        assert json.loads(requests[1].data)["result"]["ok"] is True  # type: ignore[arg-type]
 
     def test_heavy_on_a_terminal_with_no_server_exits_before_backup_or_agent(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         runs = self._fake_terminal(monkeypatch, ["pi", "prompt"])
-        monkeypatch.setattr(cli, "get_backup_enabled", lambda: True)
-        backups: list[None] = []
-        monkeypatch.setattr(cli, "backup_database", lambda: backups.append(None))
         self._fake_urlopen(monkeypatch, cli.urllib.error.URLError("refused"))
 
         with pytest.raises(SystemExit) as exit_info:
             cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         assert exit_info.value.code == 1
-        assert (runs, backups) == ([], [])
+        assert runs == []
         assert "server is not running" in capsys.readouterr().err
 
     def test_heavy_on_a_terminal_while_a_pass_runs_exits_without_the_agent(
@@ -1344,26 +1346,6 @@ class TestCmdDream:
         assert exit_info.value.code == 1
         assert runs == []
         assert "already running" in capsys.readouterr().err
-
-    def test_heavy_on_a_terminal_with_a_failed_backup_exits_and_releases_the_slot(
-        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-    ) -> None:
-        runs = self._fake_terminal(monkeypatch, ["pi", "prompt"])
-        monkeypatch.setattr(cli, "get_backup_enabled", lambda: True)
-
-        def failing_backup() -> None:
-            raise OSError("disk full")
-
-        monkeypatch.setattr(cli, "backup_database", failing_backup)
-        requests = self._fake_urlopen(monkeypatch, {"started": True, "token": "t0k"}, {})
-
-        with pytest.raises(SystemExit) as exit_info:
-            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
-
-        assert exit_info.value.code == 1
-        assert runs == []
-        assert requests[-1].full_url.endswith("/api/dream/release")
-        assert "Error: database backup failed: disk full" in capsys.readouterr().err
 
     def test_heavy_on_a_terminal_with_an_old_server_says_to_restart_it(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -1399,7 +1381,7 @@ class TestCmdDream:
         assert exit_info.value.code == 1
         assert "Error: dream not started: Internal Server Error" in capsys.readouterr().err
 
-    def test_heavy_on_a_terminal_with_a_refused_release_says_the_slot_was_not_freed(
+    def test_heavy_on_a_terminal_with_a_refused_report_says_the_result_was_not_recorded(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         self._fake_terminal(monkeypatch, ["pi", "prompt"])
@@ -1410,12 +1392,13 @@ class TestCmdDream:
             None,
             io.BytesIO(json.dumps({"reason": "token is required"}).encode()),  # type: ignore[arg-type]
         )
-        self._fake_urlopen(monkeypatch, {"started": True, "token": "t0k"}, refused)
+        self._fake_urlopen(monkeypatch, {"started": True, "token": "t0k", "lease_seconds": 3600, "spec": {}}, refused)
 
-        cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
+        with pytest.raises(SystemExit):
+            cli._cmd_dream(argparse.Namespace(tier="heavy", detach=False, client=False))
 
         err = capsys.readouterr().err
-        assert "Error: dream slot not released: token is required" in err
+        assert "Error: dream result not recorded: token is required" in err
         assert "dream not started" not in err
 
     def test_heavy_detached_on_a_terminal_still_uses_the_server_pass(self, monkeypatch: pytest.MonkeyPatch) -> None:

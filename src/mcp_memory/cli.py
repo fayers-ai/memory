@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-import contextlib
 from dataclasses import dataclass, replace
 import functools
 import getpass
@@ -42,7 +41,6 @@ from .config import (
     api_base,
     detect_service_port,
     get_backup_dir,
-    get_backup_enabled,
     get_config_path,
     get_db_path,
     get_default_db_path,
@@ -55,7 +53,7 @@ from .config import (
     resolve_port,
     settings_export,
 )
-from .db.backup import backup_database, restore_backup
+from .db.backup import restore_backup
 from .db.relocate import parse_db_path_from_plist, parse_db_path_from_systemd, relocate_db
 from .settings.legacy import adopt_env_settings
 from .util.jsonc import read_config, write_config
@@ -594,36 +592,31 @@ def _cmd_dream(args: argparse.Namespace) -> None:
 
 
 def _run_interactive_heavy_dream() -> None:
-    """Hold the server's dream slot, back up the database when backups are on, then run an interactive heavy dream.
+    """Claim a heavy pass like a client pass, so the server holds the slot and backs up, then run an interactive agent.
 
     Ctrl-C goes to the agent session only: a caught signal resets to its default in the child process.
     """
-    from .curation.dream import interactive_heavy_dream_command
+    from .curation.dream import _failed_spawn, interactive_heavy_dream_command
 
     command = interactive_heavy_dream_command()
     if command is None:
         print("Error: an interactive heavy dream needs pi or claude on PATH.", file=sys.stderr)
         sys.exit(1)
-    # shortcut: the slot is tied to this CLI's PID, not the agent's, so a CLI killed with SIGKILL frees the
-    # slot while its agent may still run. Upgrade when the server can watch the agent process itself.
-    token = _dream_api("dream/claim", {"pid": os.getpid()}).get("token")
-    try:
-        if get_backup_enabled():
-            try:
-                backup_database()
-            except (OSError, sqlite3.Error) as error:
-                print(f"Error: database backup failed: {error}", file=sys.stderr)
-                sys.exit(1)
+    returncodes: list[int] = []
+
+    def run_agent(_spec: dict[str, Any]) -> dict[str, object]:
         previous = signal.signal(signal.SIGINT, lambda *_: None)
         try:
-            returncode = subprocess.run(command, check=False).returncode
+            returncodes.append(subprocess.run(command, check=False).returncode)
         finally:
             signal.signal(signal.SIGINT, previous)
-    finally:
-        with contextlib.suppress(SystemExit):
-            _dream_api("dream/release", {"token": token}, refused="dream slot not released")
-    if returncode:
-        sys.exit(returncode)
+        ok = not returncodes[0]
+        error_type = None if ok else "agent_failed"
+        return {**_failed_spawn("Interactive heavy dream ended.", "agent_failed"), "ok": ok, "error_type": error_type}
+
+    run_client_pass("heavy", _dream_api, run_agent)
+    if returncodes[0]:
+        sys.exit(returncodes[0])
 
 
 def _cmd_telemetry_flush(_args: argparse.Namespace) -> None:
