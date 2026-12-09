@@ -18,14 +18,14 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 - MUST write silently as you go, never batched: discoveries, decisions, feedback, facts; failures and insights to `global`.
 - MUST record only what code and git can't show: a decision and why, a gotcha, a preference, where something lives, an external outcome (merge, deploy, close). MUST NOT narrate implementation steps or that tests pass. Memory holds the why: for what changed or how it works, MUST read the code and `git log`/`git blame`.
 - Each piece of work and user follow-up MUST be its own related `task/` entity, created before code.
-  Its first observation MUST quote the user's goal, and the why where the user gave it, with provenance `user`.
-  Where the user accepts an option, or asks a follow-up about it, MUST record that option as the current task's goal. This counts only for recording, not as approval to act.
+  Its first observation MUST state the user's goal, and the why where the user gave it, in short own words, with provenance `user`. MUST NOT quote the user's messages verbatim in memory.
+  Where the user accepts an option, or asks a follow-up about it, MUST record that option in own words as the current task's goal. This counts only for recording, not as approval to act.
   The acceptance takes provenance `user`, and its reason `user` only where the user gave it.
 - A `task/` MUST link to the `feature/` it changes with `implements`. A `feature/` MUST link to its `project/` with `part-of`. MUST create a missing `feature/` in the same `create_entities` call, with its relations passed inline.
 - A plan of ordered steps MUST be one `task/` per step, each linking to the step it waits on with `depends-on`. The startup block's `## next` section lists the step to do next.
 - New information that replaces or contradicts an observation: MUST `search_nodes` for it first, then `edit_observation` it in place. MUST edit or delete a contradicted observation in the same step.
 - MUST record a confirmed external change (merge, deploy, close) in the same response; plans MUST include memory updates.
-- A subagent MAY append (`add_observations` without `triggers`, `vote`) after a `search_nodes` for duplicates. Its `add_observations` MUST pass provenance `observed` or `inferred` (`user` only for user words its task quotes). Its reply MUST name what it wrote. Every other write is main's, after a fresh read, unless `allow_subagent_writes` is set.
+- A subagent MAY append (`add_observations` without `triggers`, `vote`) after a `search_nodes` for duplicates. Its `add_observations` MUST pass provenance `observed` or `inferred` (`user` only for what its task says the user said or decided). Its reply MUST name what it wrote. Every other write is main's, after a fresh read, unless `allow_subagent_writes` is set.
 - A memory hook block MUST get a real memory write on the NEXT tool call, never a placeholder shell command.
 - Every observation write MUST pass `provenance`: `user` for what the user said, asked, decided or corrected, `observed` for what you read or ran, `inferred` for your own unchecked conclusion.
   It is one field per `create_entities` entity or per `add_observations` call. Observations are plain strings.
