@@ -177,7 +177,12 @@ def surface_store(live_server: None, store: Storage, monkeypatch: pytest.MonkeyP
     """Serve one strong surface match, task/visualise-rebuild, among 20 filler tasks over the real /api handlers."""
     monkeypatch.setattr(server, "_db", store)
     fillers = [{"name": f"task/filler-{index}", "entityType": "task", "observations": ["chore"]} for index in range(20)]
-    target = {"name": "task/visualise-rebuild", "entityType": "task", "observations": ["Rebuild the visualiser."]}
+    target = {
+        "name": "task/visualise-rebuild",
+        "entityType": "task",
+        "status": "in-progress",
+        "observations": ["Rebuild the visualiser."],
+    }
     store.entities.create("proj", [*fillers, target])
     return store
 

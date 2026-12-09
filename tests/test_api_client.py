@@ -93,7 +93,7 @@ class TestRoute:
         assert api_client.call("import", args)["entities_new"] == 1
         assert dest.entities.exists_in("task/t", "proj")
 
-    def test_surface_relevant_returns_each_strong_match_with_its_first_observation(
+    def test_surface_relevant_returns_each_strong_match_with_its_status_and_top_observations(
         self, surface_store: Storage
     ) -> None:
 
@@ -103,6 +103,9 @@ class TestRoute:
                 "project": "proj",
                 "entity": "task/visualise-rebuild",
                 "content": "Rebuild the visualiser.",
+                "status": "in-progress",
+                "observations": ["Rebuild the visualiser."],
+                "omitted": 0,
             }
         ]
 

@@ -40,7 +40,10 @@ _RECALL_BLOCK = (
     " then run it again if it still holds. The repeat call runs:\n{observations}"
 )
 _RECALL_NOTE = "RECALLED MEMORY: these observations match what you are working on:\n{observations}"
-_SURFACE_NOTE = "RELEVANT MEMORY: these entities match the user's message. Read them if they bear on it:\n{entities}"
+_SURFACE_NOTE = (
+    "RELEVANT MEMORY: these entities match the user's message. This note already holds each one's status"
+    " and top observations, so search or read an entity only for the observations it leaves out:\n{entities}"
+)
 
 
 @dataclass(frozen=True)
@@ -228,7 +231,25 @@ def surface(task_id: str, message: str, projects: list[str]) -> str | None:
         return None
     by_key = {f"{match['project']}:{match['entity']}": match for match in matches}
     taken = take_unseen(task_id, "surfaced", list(by_key), _MAX_RECALLED)
-    return _SURFACE_NOTE.format(entities=_lines([by_key[key] for key in taken])) if taken else None
+    return _SURFACE_NOTE.format(entities=_surfaced_lines([by_key[key] for key in taken])) if taken else None
+
+
+def _surfaced_lines(rows: list[TriggerRow]) -> str:
+    """Return each entity with its project and status, then its top observations, one per indented line.
+
+    A server older than the `observations` field gives only `content`, its first observation.
+    """
+    blocks = []
+    for row in rows:
+        status = f", status {row['status']}" if row.get("status") else ""
+        observations = row.get("observations")
+        shown = [str(text) for text in observations] if isinstance(observations, list) else [str(row["content"])]
+        omitted = row.get("omitted")
+        if isinstance(omitted, int) and omitted > 0:
+            shown.append(f"({omitted} more observation{'s' if omitted > 1 else ''})")
+        header = f"- `{row['entity']}` ({row['project']}{status}):"
+        blocks.append("\n".join([header, *(f"  - {text}" for text in shown)]))
+    return "\n".join(blocks)
 
 
 def _lines(rows: list[TriggerRow]) -> str:
