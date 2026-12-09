@@ -40,6 +40,7 @@ from .models import (
     VALID_STATUSES,
     Entity,
     Relation,
+    closest_entity_type,
     normalize_relation_type,
 )
 from .search.dedupe import dedupe_read
@@ -480,21 +481,19 @@ def _semantic_order(db: Storage, project: str, query: str, limit: int) -> list[s
 _GLOBAL_PROJECT = "global"
 
 
-def _ensure_project_root(db: Storage, project: str) -> None:
-    """Auto-create a project/<name> root entity if it doesn't exist yet."""
-    if project == _GLOBAL_PROJECT:
+def _ensure_project_root(db: Storage, project: str, *, skip: bool = False) -> None:
+    """Auto-create a project/<name> root entity if it doesn't exist yet, unless skip is set."""
+    if project == _GLOBAL_PROJECT or skip:
         return
     root_name = f"project/{project}"
     with db.transaction():
         try:
             db.reads.get_entity(project, root_name)
         except ValueError:
-            entity: dict[str, object] = {
-                "name": root_name,
-                "entityType": "project",
-                "observations": [f"Root entity for {project}"],
-            }
-            db.entities.create(project, [entity])
+            db.entities.create(
+                project,
+                [{"name": root_name, "entityType": "project", "observations": [f"Root entity for {project}"]}],
+            )
 
 
 register_visualise_routes(mcp, _get_db)
@@ -644,7 +643,10 @@ def _validate_entity_type_and_name(project: str, entity_type: object, name: str)
     if not isinstance(entity_type, str) or not entity_type:
         raise ValueError(f"Entity type must be a non-empty string, got: {entity_type!r}")
     if entity_type not in VALID_ENTITY_TYPES:
-        raise ValueError(f"Invalid entity type '{entity_type}'. Valid types: {sorted(VALID_ENTITY_TYPES)}")
+        raise ValueError(
+            f"Invalid entity type '{entity_type}'. Valid types: {sorted(VALID_ENTITY_TYPES)}. "
+            f"Did you mean '{closest_entity_type(entity_type)}'?"
+        )
     if not name.startswith(f"{entity_type}/"):
         raise ValueError(
             f"Entity name '{name}' must start with '{entity_type}/' (convention: <entityType>/<identifier>)."
@@ -725,7 +727,9 @@ def _create_entities(
             cast("list[str] | None", entity_data.get("observations")), cast("str | None", entity_data.get("provenance"))
         )
     db = _get_db()
-    _ensure_project_root(db, project)
+    _ensure_project_root(
+        db, project, skip=any(entity_data.get("name") == f"project/{project}" for entity_data in entities)
+    )
     all_relations = _validate_and_extract_relations(project, entities)
 
     for entity_data in entities:
@@ -1420,6 +1424,7 @@ def _add_observations(
     db = _get_db()
     if is_dream and provenance is not None:
         raise ValueError(_DREAM_PROVENANCE_REFUSAL)
+    _ensure_project_root(db, project, skip=entity_name != f"project/{project}")
     with db.transaction():
         hashes = db.observations.add(project, entity_name, observations, provenance, triggers=triggers)
         if is_dream:
