@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
+import time
 from types import SimpleNamespace
 
 from cline_hooks.core.state import STATE_TTL_SECONDS, set_hook_context
@@ -141,6 +143,26 @@ class TestPrune:
         tracker._state_path().write_text(json.dumps({"t1:reminder_chance": 0.0, "t1:turn": 0}))
         tracker.set_scope("t2", "repo-a")
         assert set(tracker._read()) == {"t2:scope", "t2:touched"}
+
+
+class TestContextShards:
+    def test_each_session_writes_its_own_context_file(self) -> None:
+        tracker.increment("t1")
+        tracker.increment("t1:agent-a")
+        tracker.increment("t2")
+        shards = {path.name: json.loads(path.read_text())["entries"] for path in tracker._context_dir().glob("*.json")}
+        assert sorted(sorted(entries) for entries in shards.values()) == [["t1", "t1:agent-a"], ["t2"]]
+
+    def test_new_session_deletes_the_shared_file_and_files_idle_past_the_ttl(self) -> None:
+        tracker.increment("t1")
+        (stale,) = tracker._context_dir().glob("*.json")
+        idle = time.time() - STATE_TTL_SECONDS - 1
+        os.utime(stale, (idle, idle))
+        legacy = tracker._legacy_context_path()
+        legacy.write_text("{}")
+        tracker.increment("t2")
+        assert not stale.exists()
+        assert not legacy.exists()
 
 
 class TestClear:
