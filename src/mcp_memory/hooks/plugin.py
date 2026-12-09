@@ -36,6 +36,7 @@ from mcp_memory.config import (
     is_server_reachable,
     load_settings,
 )
+from mcp_memory.hooks.capture import turn_capture_reply
 from mcp_memory.hooks.recall import MAX_SURFACED, recall, surface_matches, surface_note
 from mcp_memory.hooks.review_tracker import (
     record_write,
@@ -880,7 +881,7 @@ class MemoryPlugin(HooksPlugin):
         return _with_recalled(self._gate_stop(**kwargs), kwargs, "mention")
 
     def _capture_turn(self, **kwargs: object) -> None:
-        """Queue the finished turn's prompt and reply on the server, when capture is on."""
+        """Queue the finished turn's prompt and its watcher candidates or reply on the server, when capture is on."""
         task_id = str(kwargs.get("task_id", ""))
         prompt = take_prompt(task_id).strip()
         transcript_path = kwargs.get("transcript_path")
@@ -892,8 +893,7 @@ class MemoryPlugin(HooksPlugin):
             or is_subagent(kwargs)
         ):
             return
-        reply = get_protocol().transcript.turn_assistant_text(transcript_path).strip()
-        if reply:
+        if reply := turn_capture_reply(task_id, transcript_path):
             args = {
                 "project": _task_scope(task_id, _str_list(kwargs.get("workspace_roots", []))),
                 "prompt": prompt,

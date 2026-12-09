@@ -108,7 +108,7 @@ To run passes where the server has no agent CLI, such as a server on another hos
 
 | Setting | Description |
 |---|---|
-| `capture_enabled` | Queue each finished conversation turn. The distill tier turns the queue into observations when idle, at the `dream.idle_seconds` and `dream.poll_seconds` cadence. Off by default |
+| `capture_enabled` | Queue each finished conversation turn. On pi, a turn with memory watcher candidates queues their quotes instead of the reply. The distill tier turns the queue into observations when idle, at the `dream.idle_seconds` and `dream.poll_seconds` cadence. Off by default |
 | `dream.enabled` | Enable the light tier |
 | `dream.idle_seconds` | Idle time before the light pass fires |
 | `dream.poll_seconds` | How often to check whether it is due |
