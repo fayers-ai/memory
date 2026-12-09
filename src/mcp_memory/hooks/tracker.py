@@ -110,6 +110,8 @@ def clear(task_id: str) -> None:
 
 def tick_turn(task_id: str, amount: int = 1) -> int:
     """Add to the task's context-window turn counter and return it."""
+    if not amount:
+        return _context_store().get(task_id).turn
 
     def add(state: _ContextState) -> int:
         state.turn += amount
@@ -120,6 +122,8 @@ def tick_turn(task_id: str, amount: int = 1) -> int:
 
 def get_window(task_id: str) -> str:
     """Return the task's context window id, minting it on first use."""
+    if window := _context_store().get(task_id).window:
+        return window
 
     def mint(state: _ContextState) -> str:
         state.window = state.window or uuid.uuid4().hex
