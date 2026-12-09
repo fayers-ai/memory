@@ -34,6 +34,9 @@ if TYPE_CHECKING:
     from mcp_memory.storage import Storage
 
 _START_OBSERVATION_CHARS = 80
+_SURFACE_BUDGET_CHARS = 400
+_SURFACE_OBSERVATION_CHARS = 200
+_SURFACE_MAX_OBSERVATIONS = 3
 _START_PROJECT_RELATIONS = 15
 CAPTURE_MAX_CHARS = 20_000
 
@@ -164,9 +167,29 @@ def _recall_triggers(db: Storage, args: dict[str, Any]) -> dict[str, Any]:
     return {"etag": etag} if args["etag"] == etag else {"etag": etag, "rows": rows}
 
 
-def _surface_relevant(db: Storage, args: dict[str, Any]) -> list[dict[str, str]]:
+def _surface_relevant(db: Storage, args: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return each strong match with its status and its best-voted observations, trimmed to a fixed budget.
+
+    `content` also gives the shortened first observation.
+    """
     entities = db.reads.surface_relevant(args["projects"], args["message"], limit=args["limit"])
-    return [{"project": e.project_name or "", "entity": e.name, "content": _first_observation(e)} for e in entities]
+    return [_surfaced(db, entity) for entity in entities]
+
+
+def _surfaced(db: Storage, entity: Entity) -> dict[str, Any]:
+    project = entity.project_name or ""
+    full = db.reads.get_entity(project, entity.name, max_observation_chars=_SURFACE_BUDGET_CHARS)
+    kept = full.observations[:_SURFACE_MAX_OBSERVATIONS]
+    return {
+        "project": project,
+        "entity": entity.name,
+        "content": _first_observation(entity),
+        "status": full.status or "",
+        "observations": [
+            textwrap.shorten(observation.content, _SURFACE_OBSERVATION_CHARS, placeholder="...") for observation in kept
+        ],
+        "omitted": full.observations_omitted + len(full.observations) - len(kept),
+    }
 
 
 def _capture_turn(db: Storage, args: dict[str, Any]) -> dict[str, bool]:
