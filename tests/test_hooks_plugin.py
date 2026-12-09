@@ -27,7 +27,7 @@ from cline_hooks.frontends.claude_code.protocol import ClaudeCodeProtocol
 from cline_hooks.plugins.startup_blocks import RESERVE_CHARS, StartupBlocksPlugin
 
 from mcp_memory import server
-from mcp_memory.config import DREAM_SESSION_ENV, StateFile
+from mcp_memory.config import DREAM_SESSION_ENV
 from mcp_memory.hooks.plugin import (
     _EDIT_TOOL_WEIGHT,
     _FRUSTRATION_NUDGE_TEMPLATE,
@@ -51,7 +51,14 @@ from mcp_memory.hooks.plugin import (
     resolve_project_for_path,
 )
 from mcp_memory.hooks.recall import surface_matches
-from mcp_memory.hooks.tracker import _MEMORY_BLOCK_THRESHOLD, _MEMORY_WARN_RATIO, get_scope, set_scope, take_prompt
+from mcp_memory.hooks.tracker import (
+    _MEMORY_BLOCK_THRESHOLD,
+    _MEMORY_WARN_RATIO,
+    _context_dir,
+    get_scope,
+    set_scope,
+    take_prompt,
+)
 from mcp_memory.models import Relation
 from mcp_memory.search.tool_names import READ_ONLY_TOOLS
 from mcp_memory.storage import open_writable
@@ -2636,7 +2643,7 @@ class TestSurfaceRelevant:
             result = live_plugin.on_hook("UserPromptSubmit", task_id="t1", message="visualise rebuild")
         assert result is not None
         assert "task/visualise-rebuild" in result.notes[0]
-        assert [call.args[0]._path.name for call in update.call_args_list].count(StateFile.TRACKER_CONTEXT) == 1
+        assert [call.args[0]._path.parent for call in update.call_args_list].count(_context_dir()) == 1
         assert take_prompt("t1") == "visualise rebuild"
 
     def test_a_blank_message_makes_no_server_call(self) -> None:

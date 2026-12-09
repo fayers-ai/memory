@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass, field
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -31,7 +33,29 @@ def _lock_path() -> Path:
     return _state_path().with_suffix(".lock")
 
 
-_CONTEXT_FILE = StateFile.TRACKER_CONTEXT
+_CONTEXT_DIR = "memory-tracker-context"
+
+
+def _context_dir() -> Path:
+    """Return the folder of per-session context files, next to the memory database."""
+    return get_state_path(_CONTEXT_DIR)
+
+
+def _legacy_context_path() -> Path:
+    """Return the context file that every session once shared."""
+    return get_state_path(StateFile.TRACKER_CONTEXT)
+
+
+def _prune_context_files() -> None:
+    """Delete the shared context file and the session context files idle past the state TTL."""
+    legacy = _legacy_context_path()
+    for path in (legacy, legacy.with_suffix(legacy.suffix + ".lock")):
+        path.unlink(missing_ok=True)
+    cutoff = time.time() - STATE_TTL_SECONDS
+    for path in _context_dir().iterdir():
+        with contextlib.suppress(OSError):
+            if path.stat().st_mtime < cutoff:
+                path.unlink()
 
 
 @dataclass
@@ -47,9 +71,15 @@ class _ContextState:
     prompt: str = ""
 
 
-def _context_store() -> PluginStateStore[_ContextState]:
-    """Return the store of state that follows the task's context, next to the memory database."""
-    return PluginStateStore(_CONTEXT_FILE, _ContextState, get_state_path(_CONTEXT_FILE))
+def _context_store(task_id: str) -> PluginStateStore[_ContextState]:
+    """Return the store of state that follows the task's context, in its session's own file."""
+    session = task_id.split(":", 1)[0]
+    name = f"{hashlib.sha256(session.encode()).hexdigest()[:16]}.json"
+    path = _context_dir() / name
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _prune_context_files()
+    return PluginStateStore(name, _ContextState, path)
 
 
 _StateData = dict[str, str | bool | float]
@@ -91,7 +121,7 @@ def increment(task_id: str, amount: float = 1.0) -> float:
         state.count += amount
         return state.count
 
-    return _context_store().update(task_id, add)
+    return _context_store(task_id).update(task_id, add)
 
 
 def reset(task_id: str) -> None:
@@ -100,12 +130,12 @@ def reset(task_id: str) -> None:
     def zero(state: _ContextState) -> None:
         state.count = 0.0
 
-    _context_store().update(task_id, zero)
+    _context_store(task_id).update(task_id, zero)
 
 
 def should_block(task_id: str, threshold: float = _MEMORY_BLOCK_THRESHOLD) -> bool:
     """Return True if the counter has reached the blocking threshold."""
-    return _context_store().get(task_id).count >= threshold
+    return _context_store(task_id).get(task_id).count >= threshold
 
 
 def should_warn(task_id: str, threshold: float = _MEMORY_WARN_THRESHOLD) -> bool:
@@ -115,7 +145,7 @@ def should_warn(task_id: str, threshold: float = _MEMORY_WARN_THRESHOLD) -> bool
 
 def clear(task_id: str) -> None:
     """Remove the counter and any scoped entries for a completed task."""
-    _context_store().reset(task_id)
+    _context_store(task_id).reset(task_id)
     with locked(_lock_path()):
         data = _read()
         prefix = f"{task_id}:"
@@ -129,30 +159,30 @@ def clear(task_id: str) -> None:
 def tick_turn(task_id: str, amount: int = 1) -> int:
     """Add to the task's context-window turn counter and return it."""
     if not amount:
-        return _context_store().get(task_id).turn
+        return _context_store(task_id).get(task_id).turn
 
     def add(state: _ContextState) -> int:
         state.turn += amount
         return state.turn
 
-    return _context_store().update(task_id, add)
+    return _context_store(task_id).update(task_id, add)
 
 
 def get_window(task_id: str) -> str:
     """Return the task's context window id, minting it on first use."""
-    if window := _context_store().get(task_id).window:
+    if window := _context_store(task_id).get(task_id).window:
         return window
 
     def mint(state: _ContextState) -> str:
         state.window = state.window or uuid.uuid4().hex
         return state.window
 
-    return _context_store().update(task_id, mint)
+    return _context_store(task_id).update(task_id, mint)
 
 
 def has_scope_blocked(task_id: str, project: str) -> bool:
     """Return True if a scope mismatch block has already fired for this project."""
-    return project in _context_store().get(task_id).scope_blocked
+    return project in _context_store(task_id).get(task_id).scope_blocked
 
 
 def mark_scope_blocked(task_id: str, project: str) -> None:
@@ -162,7 +192,7 @@ def mark_scope_blocked(task_id: str, project: str) -> None:
         if project not in state.scope_blocked:
             state.scope_blocked.append(project)
 
-    _context_store().update(task_id, mark)
+    _context_store(task_id).update(task_id, mark)
 
 
 def get_scope(task_id: str) -> str | None:
@@ -192,7 +222,7 @@ def mark_edited(task_id: str) -> None:
 
 def has_flag(task_id: str, name: str) -> bool:
     """Return True if the task's flag with this name is set."""
-    if name in _context_store().get(task_id).flags:
+    if name in _context_store(task_id).get(task_id).flags:
         return True
     with locked(_lock_path()):
         return _read().get(f"{task_id}:{name}") is True
@@ -211,7 +241,7 @@ def mark_flag(task_id: str, name: str, *, per_session: bool = False) -> None:
         if name not in state.flags:
             state.flags.append(name)
 
-    _context_store().update(task_id, mark)
+    _context_store(task_id).update(task_id, mark)
 
 
 def claim_edit_path(task_id: str, path: str) -> bool:
@@ -231,7 +261,7 @@ def reset_work(task_id: str, names: tuple[str, ...]) -> None:
     def forget(state: _ContextState) -> None:
         state.flags = [flag for flag in state.flags if flag not in names]
 
-    _context_store().update(task_id, forget)
+    _context_store(task_id).update(task_id, forget)
     _forget_session_work(task_id, names)
 
 
@@ -249,7 +279,7 @@ def _forget_session_work(task_id: str, names: tuple[str, ...]) -> None:
 def take_unseen(task_id: str, name: str, items: list[str], limit: int) -> list[str]:
     """Return up to limit items the task has not yet taken under this name, and record them as taken."""
 
-    return _context_store().update(task_id, lambda state: _take_unseen(state, name, items, limit))
+    return _context_store(task_id).update(task_id, lambda state: _take_unseen(state, name, items, limit))
 
 
 def _take_unseen(state: _ContextState, name: str, items: list[str], limit: int) -> list[str]:
@@ -276,7 +306,7 @@ def begin_prompt(
         return _take_unseen(state, "surfaced", surfaced, limit)
 
     _forget_session_work(task_id, names)
-    return _context_store().update(task_id, start)
+    return _context_store(task_id).update(task_id, start)
 
 
 def take_prompt(task_id: str) -> str:
@@ -286,4 +316,4 @@ def take_prompt(task_id: str) -> str:
         prompt, state.prompt = state.prompt, ""
         return prompt
 
-    return _context_store().update(task_id, take)
+    return _context_store(task_id).update(task_id, take)
