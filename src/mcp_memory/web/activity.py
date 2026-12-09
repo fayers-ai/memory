@@ -187,7 +187,7 @@ def names_from_write_kwargs(tool_name: str, kwargs: dict[str, Any]) -> list[str]
     } and kwargs.get("entityName"):
         names.append(str(kwargs["entityName"]))
     elif tool_name in {"delete_entity", "set_entity_status", "set_entity_links", "vote"} and kwargs.get("name"):
-        names.append(str(kwargs["name"]))
+        names.extend(str(each) for each in [kwargs["name"], *(kwargs.get("also") or [])])
     elif tool_name == "create_relations":
         for relation in kwargs.get("relations", []) or []:
             if isinstance(relation, dict):

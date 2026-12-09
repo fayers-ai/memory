@@ -24,13 +24,15 @@ from mcp_memory.storage.services.ids import (
     get_or_create_entity_type_id,
     get_or_create_project_id,
 )
-from mcp_memory.storage.services.integrity import orphaned_neighbors_if_entity_deleted
+from mcp_memory.storage.services.integrity import refuse_unsafe_delete
 from mcp_memory.storage.services.links import entity_links
 from mcp_memory.storage.services.provenance import raise_provenance
 from mcp_memory.storage.services.triggers import copy_triggers
 from mcp_memory.util.path_resolver import normalize_path
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from mcp_memory.models import EntityStatus
     from mcp_memory.storage.connection import Connection
 
@@ -250,41 +252,30 @@ class EntityRepository:
         assert row is not None
         return int(row["vote_score"])
 
-    def delete(self, project: str, name: str, *, keep_structural: bool = False) -> None:
+    def delete(self, project: str, name: str, *, keep_structural: bool = False, also: Sequence[str] = ()) -> None:
         """Soft-delete an entity, hiding its outgoing relations but blocking on live incoming ones.
 
-        With keep_structural, also blocks while it has a live implements or depends-on relation.
+        Entities named in also go in the same step, and relations among the set do not block it.
+        With keep_structural, also blocks while any of them has a live implements or depends-on relation.
         """
+        names = list(dict.fromkeys([name, *also]))
         if keep_structural:
-            self.refuse_structural_loss(project, name)
+            for each in names:
+                self.refuse_structural_loss(project, each)
         project_id = get_or_create_project_id(self._conn, project)
-        entity_id = get_entity_id(self._conn, name, project_id)
-        if entity_id is None:
-            raise entity_not_found(self._conn, name, project, project_id)
+        entity_ids: list[int] = []
+        for each in names:
+            entity_id = get_entity_id(self._conn, each, project_id)
+            if entity_id is None:
+                raise entity_not_found(self._conn, each, project, project_id)
+            entity_ids.append(entity_id)
 
-        incoming = self._conn.query_all(
-            "SELECT e.name FROM relations r "
-            "JOIN entities e ON r.source_id = e.id "
-            "WHERE r.target_id = ? AND r.source_id != ? AND r.deleted_at IS NULL AND e.deleted_at IS NULL",
-            (entity_id, entity_id),
-        )
-        if incoming:
-            sources = [row["name"] for row in incoming]
-            raise ValueError(
-                f"Cannot delete '{name}': {len(sources)} incoming relation(s) from: {', '.join(sources)}. "
-                "Delete those entities with delete_entity first, or their relations with delete_relation, then retry."
-            )
-
-        orphaned = orphaned_neighbors_if_entity_deleted(self._conn, entity_id)
-        if orphaned:
-            raise ValueError(
-                f"Cannot delete '{name}': it would orphan non-structural "
-                f"entit{'y' if len(orphaned) == 1 else 'ies'}: {', '.join(orphaned)}. "
-                "Relate them elsewhere with create_relations, or delete them with delete_entity first, then retry."
-            )
-
+        refuse_unsafe_delete(self._conn, name, entity_ids)
         with self._conn.transaction():
-            self._conn.write("UPDATE entities SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", (entity_id,))
+            self._conn.write(
+                f"UPDATE entities SET deleted_at = CURRENT_TIMESTAMP WHERE id IN ({placeholders(len(entity_ids))})",
+                tuple(entity_ids),
+            )
 
     def refuse_structural_loss(self, project: str, name: str) -> None:
         """Raise when the entity has a live outgoing implements or depends-on relation to a live entity."""

@@ -36,7 +36,7 @@ Reads sort observations by vote and trim them to the character budget. Each obse
 | `vote` | Vote on an entity or one observation. Votes change ranking but never hide anything |
 | `rename_entity` | Rename in place. A new type prefix changes the type |
 | `merge_entities` | Fold a duplicate entity into another in the same project. Observations are copied, relations repointed and the higher vote kept. The source is soft-deleted |
-| `delete_entity` / `restore_entity` | Soft-delete or restore an entity. Delete refuses while live entities relate to it, or if it would orphan one, and names the call to make first. A task's own `implements` and `depends-on` relations go with it. Restore leaves items deleted before the entity still deleted |
+| `delete_entity` / `restore_entity` | Soft-delete or restore an entity. Delete refuses while live entities relate to it, or if it would orphan one, and names the call to make first. A task's own `implements` and `depends-on` relations go with it. `also` deletes more entities in the same step, such as a lone task and its feature, and relations among them do not block it. Restore takes one entity per call and leaves items deleted before the entity still deleted |
 
 ### Provenance
 
