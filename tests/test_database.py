@@ -1950,6 +1950,101 @@ class TestDeleteEntity:
         store.entities.delete("proj", "a")
         store.entities.delete("proj", "b")
 
+    def test_isolated_task_and_feature_pair_deletes_together(self, store: Storage) -> None:
+        store.entities.create(
+            "proj",
+            [
+                {"name": "task/t", "entityType": "task", "observations": ["x"]},
+                {"name": "feature/f", "entityType": "feature", "observations": ["y"]},
+            ],
+        )
+        store.relations.create("proj", [Relation(source="task/t", target="feature/f", relation_type="implements")])
+        with pytest.raises(ValueError, match="would orphan"):
+            store.entities.delete("proj", "task/t")
+
+        store.entities.delete("proj", "task/t", also=["feature/f"])
+
+        for name in ("task/t", "feature/f"):
+            with pytest.raises(ValueError, match="is deleted"):
+                store.reads.get_entity("proj", name)
+
+    def test_deleting_together_still_refuses_outside_incoming_relations(self, store: Storage) -> None:
+        store.entities.create(
+            "proj",
+            [
+                {"name": "task/t", "entityType": "task", "observations": ["x"]},
+                {"name": "task/u", "entityType": "task", "observations": ["z"]},
+                {"name": "feature/f", "entityType": "feature", "observations": ["y"]},
+            ],
+        )
+        store.relations.create(
+            "proj",
+            [
+                Relation(source="task/t", target="feature/f", relation_type="implements"),
+                Relation(source="task/u", target="feature/f", relation_type="implements"),
+            ],
+        )
+        with pytest.raises(ValueError, match="incoming relation"):
+            store.entities.delete("proj", "task/t", also=["feature/f"])
+        assert store.reads.get_entity("proj", "task/t").name == "task/t"
+
+    def test_deleting_together_refuses_orphaning_a_neighbor_linked_to_both(self, store: Storage) -> None:
+        store.entities.create(
+            "proj",
+            [
+                {"name": "task/t", "entityType": "task", "observations": ["x"]},
+                {"name": "feature/f", "entityType": "feature", "observations": ["y"]},
+                {"name": "knowledge/k", "entityType": "knowledge", "observations": ["z"]},
+            ],
+        )
+        store.relations.create(
+            "proj",
+            [
+                Relation(source="task/t", target="feature/f", relation_type="implements"),
+                Relation(source="task/t", target="knowledge/k", relation_type="relates-to"),
+                Relation(source="feature/f", target="knowledge/k", relation_type="relates-to"),
+            ],
+        )
+        with pytest.raises(ValueError, match="would orphan non-structural entity: knowledge/k"):
+            store.entities.delete("proj", "task/t", also=["feature/f"])
+        assert store.reads.get_entity("proj", "feature/f").name == "feature/f"
+
+    def test_incoming_relation_count_matches_the_relations(self, store: Storage) -> None:
+        store.entities.create(
+            "proj",
+            [
+                {"name": "task/u", "entityType": "task", "observations": ["z"]},
+                {"name": "task/t", "entityType": "task", "observations": ["x"]},
+                {"name": "feature/f", "entityType": "feature", "observations": ["y"]},
+            ],
+        )
+        store.relations.create(
+            "proj",
+            [
+                Relation(source="task/t", target="feature/f", relation_type="implements"),
+                Relation(source="task/u", target="task/t", relation_type="depends-on"),
+                Relation(source="task/u", target="feature/f", relation_type="implements"),
+            ],
+        )
+        with pytest.raises(ValueError, match=r"2 incoming relation\(s\) from: task/u\."):
+            store.entities.delete("proj", "task/t", also=["feature/f"])
+
+    def test_restoring_both_endpoints_brings_back_their_shared_relation(self, store: Storage) -> None:
+        store.entities.create(
+            "proj",
+            [
+                {"name": "task/t", "entityType": "task", "observations": ["x"]},
+                {"name": "feature/f", "entityType": "feature", "observations": ["y"]},
+            ],
+        )
+        store.relations.create("proj", [Relation(source="task/t", target="feature/f", relation_type="implements")])
+        store.entities.delete("proj", "task/t", also=["feature/f"])
+
+        store.entities.restore("proj", "feature/f")
+        store.entities.restore("proj", "task/t")
+
+        assert [r.target for r in store.reads.get_entity_with_relations("proj", "task/t")["relations"]] == ["feature/f"]
+
     def test_rename_and_move_into_a_soft_deleted_name_work(self, store: Storage) -> None:
         store.entities.create(
             "proj",

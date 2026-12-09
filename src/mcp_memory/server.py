@@ -304,10 +304,9 @@ CREATE_RELATIONS_DESC = (
     "task's create_entities call), task depends-on task, feature part-of project, pattern used-in project."
 )
 DELETE_ENTITY_DESC = (
-    "Soft-delete an entity with its observations and relations (restore_entity undoes it until a "
-    "grace-window purge). Use sparingly for stale, incorrect or misleading memory - prefer marking it deprecated "
-    "or a downvote unless it would mislead. Refused while it has live incoming relations or would orphan an entity. "
-    "Its own implements and depends-on relations go with it."
+    "Soft-delete an entity, its observations and relations (restore_entity undoes it until purge). Prefer "
+    "deprecating or downvoting unless it misleads. Refused if live entities relate to it or it would orphan one. "
+    "Its implements and depends-on relations go too. also deletes more with it, such as a task's lone feature."
 )
 DELETE_RELATION_DESC = (
     "Soft-delete a wrong or misleading relation, sparingly (restore_relation undoes it until a grace-window purge)."
@@ -1247,6 +1246,7 @@ def create_relations(
 def delete_entity(
     project: str,
     name: str,
+    also: list[str] | None = None,
     ctx: Context | None = None,
 ) -> dict[str, str]:
     """Soft-delete an entity, hiding it and its observations and relations.
@@ -1256,10 +1256,10 @@ def delete_entity(
     """
     try:
         db = _get_db()
-        if dream.is_dream_request(ctx):
-            db.observations.refuse_user_loss(project, name)
-        db.entities.delete(project, name, keep_structural=dream.is_dream_request(ctx))
-        return {"message": f"Deleted entity '{name}' from project '{project}'."}
+        for each in [name, *(also or ())] if dream.is_dream_request(ctx) else ():
+            db.observations.refuse_user_loss(project, each)
+        db.entities.delete(project, name, keep_structural=dream.is_dream_request(ctx), also=also or ())
+        return {"message": f"Deleted entity '{"', '".join([name, *(also or ())])}' from project '{project}'."}
     except Exception as e:
         return {"error": str(e)}
 

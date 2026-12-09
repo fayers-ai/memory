@@ -158,6 +158,14 @@ class TestWriteExtraction:
         )
         assert activity.recent(0)[0]["entities"] == ["a", "b"]
 
+    def test_delete_entity_extracts_name_and_also(self) -> None:
+        activity.record_tool(
+            "delete_entity",
+            {"project": "p", "name": "task/t", "also": ["feature/f"]},
+            {"message": "ok"},
+        )
+        assert activity.recent(0)[0]["entities"] == ["task/t", "feature/f"]
+
     def test_set_entity_status_extracts_name(self) -> None:
         activity.record_tool(
             "set_entity_status",
