@@ -503,6 +503,21 @@ class TestCreateEntitiesAtomicity:
         assert "not found" in result["error"]
         assert not server_db.entities.exists_in("task/t", "proj")
 
+    def test_a_relation_target_found_only_in_another_project_names_target_project(self, server_db: Storage) -> None:
+        server_db.entities.create("other", [{"name": "project/q", "entityType": "project", "observations": ["a"]}])
+        entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
+        entity["relations"] = [{"target": "project/q", "type": "relates-to"}]
+        error = tools.create_entities("proj", [entity])["error"]
+        assert "exists in project 'other'" in error
+        assert "target_project" in error
+        assert "in the same create_entities call" not in error
+
+    def test_a_non_target_not_found_names_the_other_project_without_target_project(self, server_db: Storage) -> None:
+        server_db.entities.create("other", [{"name": "project/q", "entityType": "project", "observations": ["a"]}])
+        error = tools.add_observations("proj", "project/q", ["b"])["error"]
+        assert "It exists in project 'other'" in error
+        assert "target_project" not in error
+
     def test_missing_relation_target_rolls_back_earlier_entities_in_batch(self, server_db: Storage) -> None:
         server_db.entities.create("proj", [{"name": "feature/f", "entityType": "feature", "observations": ["a"]}])
         result = tools.create_entities(

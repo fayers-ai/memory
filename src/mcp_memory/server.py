@@ -275,7 +275,7 @@ CREATE_ENTITIES_DESC = (
     "Name forms: feature/<project>/<area>, task/<TICKET-ID>-<slug> (name an investigation for its ticket, "
     "not its symptom), user-preferences/<alias>-<topic>, pattern/<short-noun>. "
     "Unless entityType is project, pass non-empty relations inline (types: see create_relations) - without "
-    "them nothing is created. "
+    "them nothing is created. A relation to an entity in another project sets target_project. "
     "Observation wording, provenance and what not to store: see add_observations. "
     "Set `status` via the argument, never a `STATUS:` observation. "
     "Pass `location`, the path the entity is about: a path in another project adds a `scopeWarning`, and the "
@@ -786,7 +786,12 @@ def create_entities(
             return _create_entities(project, entities)
         return _create_dream_entities(project, entities)
     except Exception as e:
-        hint = " (you can create it in the same create_entities call, in any order, under a name with its type prefix)"
+        hint = (
+            ""
+            if "target_project" in str(e)
+            else " (you can create it in the same create_entities call, in any order,"
+            " under a name with its type prefix)"
+        )
         return {"error": f"{e}{hint}" if f"not found in project '{project}'" in str(e) else str(e)}
 
 
