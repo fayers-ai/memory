@@ -59,6 +59,7 @@ from mcp_memory.hooks.tracker import (
     get_scope,
     set_scope,
     take_prompt,
+    take_unseen,
 )
 from mcp_memory.models import Relation
 from mcp_memory.search.tool_names import READ_ONLY_TOOLS
@@ -437,6 +438,14 @@ class TestMemoryPluginScopeTracking:
 
         plugin.on_hook("TaskStart", task_id="t1", workspace_roots=[str(home / "sub")])
         assert get_scope("t1") == "sub"
+
+
+class TestTaskStartKeepsSeen:
+    @pytest.mark.parametrize(("source", "kept"), [("resume", True), ("compact", True), ("startup", False)])
+    def test_seen_survives_only_a_resume_or_compact(self, live_plugin: MemoryPlugin, source: str, kept: bool) -> None:
+        assert take_unseen("t1", "recall", ["a"], 5) == ["a"]
+        live_plugin.on_hook("TaskStart", task_id="t1", workspace_roots=[], source=source)
+        assert take_unseen("t1", "recall", ["a"], 5) == ([] if kept else ["a"])
 
 
 class TestSessionScopeIsolation:
