@@ -26,7 +26,7 @@
 | src/mcp\_memory/hooks/\_\_init\_\_.py                |        0 |        0 |    100% |           |
 | src/mcp\_memory/hooks/capture.py                     |       17 |        1 |     94% |        31 |
 | src/mcp\_memory/hooks/plugin.py                      |      576 |       27 |     95% |200-201, 320, 322, 350, 501, 763-764, 769-777, 799, 842, 922, 925-927, 948, 955-959, 1025 |
-| src/mcp\_memory/hooks/recall.py                      |      183 |        4 |     98% |109, 129, 134, 195 |
+| src/mcp\_memory/hooks/recall.py                      |      204 |        5 |     98% |98, 138, 158, 163, 225 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
 | src/mcp\_memory/hooks/tracker.py                     |      181 |        0 |    100% |           |
 | src/mcp\_memory/migrations/\_\_init\_\_.py           |        0 |        0 |    100% |           |
@@ -37,7 +37,7 @@
 | src/mcp\_memory/search/dedupe.py                     |       35 |        1 |     97% |        45 |
 | src/mcp\_memory/search/semantic.py                   |       57 |        6 |     89% |     34-39 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      748 |       39 |     95% |104-105, 147, 178, 462-464, 475-476, 580, 590, 632, 645, 734-736, 740, 845-846, 876-877, 885, 893, 909-910, 998-999, 1013-1014, 1214-1215, 1363, 1776-1777, 1820-1824, 1828 |
+| src/mcp\_memory/server.py                            |      748 |       38 |     95% |104-105, 147, 178, 462-464, 475-476, 580, 590, 632, 645, 734-736, 740, 845-846, 876-877, 885, 893, 909-910, 998-999, 1013-1014, 1214-1215, 1363, 1777, 1820-1824, 1828 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -144,7 +144,7 @@
 | tests/test\_payload.py                               |       69 |        0 |    100% |           |
 | tests/test\_plan\_apply.py                           |      361 |        0 |    100% |           |
 | tests/test\_provenance\_backfill.py                  |       39 |        0 |    100% |           |
-| tests/test\_recall.py                                |       52 |        0 |    100% |           |
+| tests/test\_recall.py                                |       56 |        0 |    100% |           |
 | tests/test\_relocate.py                              |      279 |        0 |    100% |           |
 | tests/test\_review\_tracker.py                       |       44 |        0 |    100% |           |
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
@@ -165,7 +165,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22181** |  **522** | **98%** |           |
+| **TOTAL**                                            | **22206** |  **522** | **98%** |           |
 
 
 ## Setup coverage badge
