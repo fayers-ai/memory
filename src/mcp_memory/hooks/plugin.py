@@ -21,7 +21,6 @@ from cline_hooks.core.vocabulary import (
     FILE_EDIT_TOOLS,
     FILE_READ_TOOLS,
     MESSAGE_TOOLS,
-    NO_RESET_TASK_START_SOURCES,
     PLAN_EXIT_TOOLS,
     SHELL_TOOLS,
     SKILL_TOOLS,
@@ -846,7 +845,7 @@ class MemoryPlugin(HooksPlugin):
     def _on_task_start(self, **kwargs: object) -> HookResult:
         task_id = str(kwargs.get("task_id", ""))
         workspace_roots = _str_list(kwargs.get("workspace_roots", []))
-        clear(task_id, keep_seen=kwargs.get("source") in NO_RESET_TASK_START_SOURCES)
+        clear(task_id, keep_seen=kwargs.get("source") == "resume")
         auto_note = self._maybe_auto_register(workspace_roots)
         if project := _workspace_project(workspace_roots):
             set_scope(task_id, project)
