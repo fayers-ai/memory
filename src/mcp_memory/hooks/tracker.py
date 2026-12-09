@@ -232,6 +232,11 @@ def reset_work(task_id: str, names: tuple[str, ...]) -> None:
         state.flags = [flag for flag in state.flags if flag not in names]
 
     _context_store().update(task_id, forget)
+    _forget_session_work(task_id, names)
+
+
+def _forget_session_work(task_id: str, names: tuple[str, ...]) -> None:
+    """Forget the task's edited path and these session-wide flags."""
     with locked(_lock_path()):
         data = _read()
         keys = [key for name in (*names, "edit_path") if (key := f"{task_id}:{name}") in data]
@@ -244,23 +249,34 @@ def reset_work(task_id: str, names: tuple[str, ...]) -> None:
 def take_unseen(task_id: str, name: str, items: list[str], limit: int) -> list[str]:
     """Return up to limit items the task has not yet taken under this name, and record them as taken."""
 
-    def take(state: _ContextState) -> list[str]:
-        seen = state.seen.get(name, [])
-        taken = [item for item in items if item not in seen][:limit]
-        if taken:
-            state.seen[name] = [*seen, *taken]
-        return taken
-
-    return _context_store().update(task_id, take)
+    return _context_store().update(task_id, lambda state: _take_unseen(state, name, items, limit))
 
 
-def stash_prompt(task_id: str, prompt: str) -> None:
-    """Keep the user's latest prompt until the turn ends."""
+def _take_unseen(state: _ContextState, name: str, items: list[str], limit: int) -> list[str]:
+    seen = state.seen.get(name, [])
+    taken = [item for item in items if item not in seen][:limit]
+    if taken:
+        state.seen[name] = [*seen, *taken]
+    return taken
 
-    def keep(state: _ContextState) -> None:
-        state.prompt = prompt
 
-    _context_store().update(task_id, keep)
+def begin_prompt(
+    task_id: str, names: tuple[str, ...], prompt: str | None, surfaced: list[str], limit: int
+) -> list[str]:
+    """Start the task's work on a new user prompt in one context update.
+
+    Forgets the work these flags and the edited path record, keeps the prompt unless it is None,
+    and returns up to limit surfaced items the task has not yet taken, recording them as taken.
+    """
+
+    def start(state: _ContextState) -> list[str]:
+        state.flags = [flag for flag in state.flags if flag not in names]
+        if prompt is not None:
+            state.prompt = prompt
+        return _take_unseen(state, "surfaced", surfaced, limit)
+
+    _forget_session_work(task_id, names)
+    return _context_store().update(task_id, start)
 
 
 def take_prompt(task_id: str) -> str:

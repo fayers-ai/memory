@@ -27,7 +27,7 @@ from cline_hooks.frontends.claude_code.protocol import ClaudeCodeProtocol
 from cline_hooks.plugins.startup_blocks import RESERVE_CHARS, StartupBlocksPlugin
 
 from mcp_memory import server
-from mcp_memory.config import DREAM_SESSION_ENV
+from mcp_memory.config import DREAM_SESSION_ENV, StateFile
 from mcp_memory.hooks.plugin import (
     _EDIT_TOOL_WEIGHT,
     _FRUSTRATION_NUDGE_TEMPLATE,
@@ -50,8 +50,8 @@ from mcp_memory.hooks.plugin import (
     _workspace_entity_note,
     resolve_project_for_path,
 )
-from mcp_memory.hooks.recall import surface
-from mcp_memory.hooks.tracker import _MEMORY_BLOCK_THRESHOLD, _MEMORY_WARN_RATIO, get_scope, set_scope
+from mcp_memory.hooks.recall import surface_matches
+from mcp_memory.hooks.tracker import _MEMORY_BLOCK_THRESHOLD, _MEMORY_WARN_RATIO, get_scope, set_scope, take_prompt
 from mcp_memory.models import Relation
 from mcp_memory.search.tool_names import READ_ONLY_TOOLS
 from mcp_memory.storage import open_writable
@@ -2624,14 +2624,29 @@ class TestSurfaceRelevant:
         assert "  - Rebuild the visualiser.\n  - Second fact.\n  - (1 more observation)" in note
         assert "x" * 300 not in note
 
+    def test_a_prompt_updates_the_tracker_context_once(
+        self, live_plugin: MemoryPlugin, settings: Callable[..., None]
+    ) -> None:
+        settings(capture_enabled=True)
+        set_scope("t1", "proj")
+        with (
+            patch("mcp_memory.hooks.plugin.should_nudge", return_value=False),
+            patch.object(PluginStateStore, "update", autospec=True, side_effect=PluginStateStore.update) as update,
+        ):
+            result = live_plugin.on_hook("UserPromptSubmit", task_id="t1", message="visualise rebuild")
+        assert result is not None
+        assert "task/visualise-rebuild" in result.notes[0]
+        assert [call.args[0]._path.name for call in update.call_args_list].count(StateFile.TRACKER_CONTEXT) == 1
+        assert take_prompt("t1") == "visualise rebuild"
+
     def test_a_blank_message_makes_no_server_call(self) -> None:
         with patch("mcp_memory.hooks.recall.api_client.call") as call:
-            assert surface("t1", "  ", ["proj"]) is None
+            assert surface_matches("  ", ["proj"]) == {}
         call.assert_not_called()
 
     def test_an_unreachable_server_surfaces_nothing(self) -> None:
         with patch("mcp_memory.hooks.recall.api_client.call", side_effect=api_client.ApiError):
-            assert surface("t1", "visualise rebuild", ["proj"]) is None
+            assert surface_matches("visualise rebuild", ["proj"]) == {}
 
 
 class TestCaptureTurn:
