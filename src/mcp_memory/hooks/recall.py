@@ -36,6 +36,8 @@ _GIT_TIMEOUT_SECONDS = 2.0
 _BLAMED_COMMIT = re.compile(r"^([0-9a-f]{40,64}) \d+ \d+", re.MULTILINE)
 _SEARCH_BLOCK = re.compile(r"------- SEARCH\n(.*?)\n=======", re.DOTALL)
 _SURFACE_CANDIDATES = 10
+_CODEMODE_CALL = re.compile(r"\btools\s*\.\s*[A-Za-z_$][\w$]*\s*\(")
+_QUOTES = "'\"`"
 _RECALL_BLOCK = (
     "RECALLED MEMORY: this call matches a recall trigger. Check the call against these observations,"
     " then run it again if it still holds. The repeat call runs:\n{observations}"
@@ -52,11 +54,13 @@ class Facts:
     """What a hook event exposes to triggers.
 
     That is the tool, its input JSON, the files it touches, the turn text and the patch-ids of the changes
-    an edit replaces.
+    an edit replaces. A codemode script's calls hold only its `tools.<name>(...)` call sites, which a trigger
+    naming the tool matches instead of the whole input.
     """
 
     tool: str = ""
     input_json: str = ""
+    calls: str | None = None
     paths: tuple[str, ...] = ()
     text: str = ""
     changes: frozenset[str] = frozenset()
@@ -74,12 +78,37 @@ def facts(event: Mapping[str, object]) -> Facts:
         paths = (ReadParameters.build(parameters).path,)
     elif tool == CanonicalTool.MCP:
         tool = McpToolUse.build(parameters).tool_name
+    code = parameters.get("code")
     return Facts(
         tool=tool,
         input_json=json.dumps(parameters, ensure_ascii=False, default=str),
+        calls=_codemode_calls(code) if tool == CanonicalTool.CODEMODE and isinstance(code, str) else None,
         paths=tuple(path for path in paths if path),
         text=_turn_text(event),
     )
+
+
+def _call_end(code: str, start: int) -> int:
+    """Return the index past the parenthesis that closes the call opened just before start, skipping strings."""
+    depth, index, quote = 1, start, ""
+    while index < len(code) and depth:
+        char = code[index]
+        if quote:
+            if char == "\\":
+                index += 1
+            elif char == quote:
+                quote = ""
+        elif char in _QUOTES:
+            quote = char
+        else:
+            depth += {"(": 1, ")": -1}.get(char, 0)
+        index += 1
+    return index
+
+
+def _codemode_calls(code: str) -> str:
+    """Return a codemode script's `tools.<name>(...)` call sites, one per line, without the rest of its code."""
+    return "\n".join(code[call.start() : _call_end(code, call.end())] for call in _CODEMODE_CALL.finditer(code))
 
 
 def _turn_text(event: Mapping[str, object]) -> str:
@@ -160,7 +189,8 @@ def _row_matches(row: TriggerRow, found: Facts) -> bool:
     try:
         if row["kind"] == "mention":
             return re.search(value, found.text[:_MAX_MATCHED_CHARS]) is not None
-        return row["tool"] in {"", found.tool} and re.search(value, found.input_json[:_MAX_MATCHED_CHARS]) is not None
+        matched = found.input_json if not row["tool"] or found.calls is None else found.calls
+        return row["tool"] in {"", found.tool} and re.search(value, matched[:_MAX_MATCHED_CHARS]) is not None
     except re.error:
         return False
 

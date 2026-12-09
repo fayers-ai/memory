@@ -34,6 +34,20 @@ class TestFacts:
     def test_a_shell_call_names_no_path(self) -> None:
         assert facts({"tool_name": "execute_command", "parameters": {"command": "ls"}}).paths == ()
 
+    @pytest.mark.parametrize(
+        ("code", "matched"),
+        [
+            ('await tools.mcp__memory__create_entities({project: "global"})', True),
+            ('await tools.bash({command: "echo )"}); tools.mcp__memory__create_entities({})', True),
+            ('await describeTool("mcp__memory__create_entities")', False),
+            ('await searchTools("create_entities"); const s = "create_entities"', False),
+            ('await tools.bash({command: "echo create_entities"})', True),
+        ],
+    )
+    def test_a_codemode_pattern_matches_only_its_tool_call_sites(self, code: str, *, matched: bool) -> None:
+        found = facts({"tool_name": "codemode", "parameters": {"code": code}})
+        assert bool(matches([_row("pattern", "create_entities", tool="codemode")], found, "pattern")) is matched
+
 
 class TestMatches:
     def test_a_pattern_matches_the_input_json_for_its_tool_only(self) -> None:
