@@ -36,13 +36,14 @@ from mcp_memory.config import (
     is_server_reachable,
     load_settings,
 )
-from mcp_memory.hooks.recall import recall, surface
+from mcp_memory.hooks.recall import MAX_SURFACED, recall, surface_matches, surface_note
 from mcp_memory.hooks.review_tracker import (
     record_write,
     reset as reset_review,
     should_nudge,
 )
 from mcp_memory.hooks.tracker import (
+    begin_prompt,
     claim_edit_path,
     clear,
     get_scope,
@@ -59,7 +60,6 @@ from mcp_memory.hooks.tracker import (
     set_scope,
     should_block,
     should_warn,
-    stash_prompt,
     take_prompt,
     tick_turn,
 )
@@ -930,15 +930,15 @@ class MemoryPlugin(HooksPlugin):
         """Start new work on a real message, name memories matching it, and nudge on a review backlog or frustration."""
         task_id = str(kwargs.get("task_id", ""))
         message = str(kwargs.get("message", ""))
-        if message.strip():
-            reset_work(task_id, (_WIDE_WORK, _WROTE_TASK, _STOP_BLOCKED))
-            if load_settings().capture_enabled:
-                stash_prompt(task_id, message)
         notes: list[str] = []
         scope = _task_scope(task_id, _str_list(kwargs.get("workspace_roots", [])))
-        surfaced = surface(task_id, message, [scope, "global"])
-        if surfaced:
-            notes.append(surfaced)
+        if message.strip():
+            matches = surface_matches(message, [scope, "global"])
+            prompt = message if load_settings().capture_enabled else None
+            work = (_WIDE_WORK, _WROTE_TASK, _STOP_BLOCKED)
+            taken = begin_prompt(task_id, work, prompt, list(matches), MAX_SURFACED)
+            if surfaced := surface_note(matches, taken):
+                notes.append(surfaced)
         if should_nudge() and not _server_runs_heavy_dreams():
             reset_review()
             nudge_count.record(NudgeKind.REVIEW)
