@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      230 |        4 |     98% |156, 338-339, 473 |
+| src/mcp\_memory/config.py                            |      230 |        5 |     98% |156, 338-339, 473, 489 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      657 |       15 |     98% |321, 434-436, 446-448, 760, 765, 810, 902, 1042-1043, 1391-1392 |
@@ -37,7 +37,7 @@
 | src/mcp\_memory/search/dedupe.py                     |       35 |        1 |     97% |        45 |
 | src/mcp\_memory/search/semantic.py                   |       57 |        6 |     89% |     34-39 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      748 |       38 |     95% |104-105, 147, 178, 462-464, 475-476, 580, 590, 632, 645, 734-736, 740, 845-846, 876-877, 885, 893, 909-910, 998-999, 1013-1014, 1214-1215, 1363, 1777, 1820-1824, 1828 |
+| src/mcp\_memory/server.py                            |      748 |       39 |     95% |104-105, 147, 178, 462-464, 475-476, 580, 590, 632, 645, 734-736, 740, 845-846, 876-877, 885, 893, 909-910, 998-999, 1013-1014, 1214-1215, 1363, 1776-1777, 1820-1824, 1828 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -165,7 +165,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22206** |  **522** | **98%** |           |
+| **TOTAL**                                            | **22206** |  **524** | **98%** |           |
 
 
 ## Setup coverage badge
