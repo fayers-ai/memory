@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+import json
+from types import SimpleNamespace
 
-from cline_hooks.core.state import set_hook_context
+from cline_hooks.core.state import STATE_TTL_SECONDS, set_hook_context
 import pytest
 
 from mcp_memory.hooks import tracker
@@ -122,6 +124,23 @@ class TestScope:
         tracker.set_scope("t1", "repo-a")
         assert tracker.get_scope("t1") == "repo-a"
         assert tracker.get_scope("t2") is None
+
+
+class TestPrune:
+    def test_write_drops_sessions_older_than_the_ttl(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(tracker, "time", SimpleNamespace(time=lambda: 1000.0))
+        tracker.set_scope("t1:agent-a", "repo-a")
+        tracker.mark_edited("t2")
+        monkeypatch.setattr(tracker, "time", SimpleNamespace(time=lambda: 1000.0 + STATE_TTL_SECONDS))
+        tracker.mark_edited("t2")
+        assert tracker.get_scope("t1:agent-a") is None
+        assert tracker.has_edited("t2") is True
+
+    def test_write_drops_keys_no_session_owns(self) -> None:
+        tracker._state_path().parent.mkdir(parents=True, exist_ok=True)
+        tracker._state_path().write_text(json.dumps({"t1:reminder_chance": 0.0, "t1:turn": 0}))
+        tracker.set_scope("t2", "repo-a")
+        assert set(tracker._read()) == {"t2:scope", "t2:touched"}
 
 
 class TestClear:
