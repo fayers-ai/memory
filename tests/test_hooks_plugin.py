@@ -968,7 +968,7 @@ class TestMemoryPluginScopeValidation:
         assert result.block is not None
         assert "again" in result.block.lower()
 
-    def test_warns_on_subsequent_wrong_project_scope(
+    def test_allows_repeated_wrong_project_write_without_note(
         self,
         plugin: MemoryPlugin,
         tmp_path: Path,
@@ -976,29 +976,29 @@ class TestMemoryPluginScopeValidation:
         repo = tmp_path / "my-repo"
         (repo / ".git").mkdir(parents=True)
         plugin.on_hook("TaskStart", task_id="t1", workspace_roots=[str(repo)])
+        arguments = '{"project": "wrong-project"}'
 
-        plugin.on_hook(
-            "PreToolUse",
-            task_id="t1",
-            tool_name="use_mcp_tool",
-            parameters={
-                "tool_name": "add_observations",
-                "arguments": '{"project": "wrong-project"}',
-            },
-        )
-        result = plugin.on_hook(
-            "PreToolUse",
-            task_id="t1",
-            tool_name="use_mcp_tool",
-            parameters={
-                "tool_name": "add_observations",
-                "arguments": '{"project": "wrong-project"}',
-            },
-        )
-        assert result is not None
-        assert result.block is None
-        assert len(result.notes) == 1
-        assert "`wrong-project`" in result.notes[0]
+        def call() -> list[object]:
+            return [
+                plugin.on_hook(
+                    "PreToolUse",
+                    task_id="t1",
+                    tool_name="use_mcp_tool",
+                    parameters={"tool_name": "add_observations", "arguments": arguments},
+                ),
+                plugin.on_hook(
+                    "PreMcpToolUse",
+                    task_id="t1",
+                    mcp_tool_name="add_observations",
+                    mcp_arguments=arguments,
+                ),
+            ]
+
+        first = call()
+        assert first[0] is not None
+        assert first[0].block is not None
+        assert first[1] is None
+        assert call() == [None, None]
 
     def test_blocks_each_new_wrong_project_once(
         self,
@@ -1278,7 +1278,7 @@ class TestMemoryPluginDatePrefixNudge:
         assert "2 observation(s)" in note
         assert f"{today}: first fact" in note
 
-    def test_combines_repeated_scope_warning_with_redundant_label_note(
+    def test_keeps_redundant_label_note_on_repeated_wrong_scope_write(
         self,
         plugin: MemoryPlugin,
         tmp_path: Path,
@@ -1312,9 +1312,8 @@ class TestMemoryPluginDatePrefixNudge:
         )
         assert result is not None
         assert result.block is None
-        assert len(result.notes) == 2
-        assert any("`wrong-project`" in note for note in result.notes)
-        assert any("REDUNDANT LABEL" in note for note in result.notes)
+        assert len(result.notes) == 1
+        assert "REDUNDANT LABEL" in result.notes[0]
 
     def test_block_precedence_preserved_with_date_prefix_present(
         self,

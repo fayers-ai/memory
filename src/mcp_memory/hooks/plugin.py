@@ -638,18 +638,12 @@ def _check_memory_scope(
     tool_name: str,
     parameters: dict[str, object],
 ) -> HookResult | None:
-    """Block or warn if a memory write targets the wrong project scope."""
+    """Block the first memory write to each wrong project scope, and let its repeat through."""
     target = _extract_memory_project(tool_name, parameters)
-    if target and target != "global" and project_scope not in {"unknown", target}:
-        message = _SCOPE_MISMATCH_WARNING.format(
-            target=target,
-            detected=project_scope,
-        )
-        if has_scope_blocked(task_id, target):
-            return HookResult(notes=[message])
-        mark_scope_blocked(task_id, target)
-        return HookResult(block=message)
-    return None
+    if not target or target == "global" or project_scope in {"unknown", target} or has_scope_blocked(task_id, target):
+        return None
+    mark_scope_blocked(task_id, target)
+    return HookResult(block=_SCOPE_MISMATCH_WARNING.format(target=target, detected=project_scope))
 
 
 def _check_memory_write(
