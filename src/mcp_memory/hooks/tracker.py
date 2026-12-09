@@ -6,9 +6,10 @@ from dataclasses import dataclass, field
 import json
 import logging
 from pathlib import Path
+import time
 import uuid
 
-from cline_hooks.core.state import PluginStateStore
+from cline_hooks.core.state import STATE_TTL_SECONDS, PluginStateStore
 
 from mcp_memory.config import StateFile, get_state_path
 from mcp_memory.util.atomic_write import locked
@@ -51,7 +52,9 @@ def _context_store() -> PluginStateStore[_ContextState]:
     return PluginStateStore(_CONTEXT_FILE, _ContextState, get_state_path(_CONTEXT_FILE))
 
 
-_StateData = dict[str, str | bool]
+_StateData = dict[str, str | bool | float]
+
+_TOUCHED = "touched"
 
 
 def _read() -> _StateData:
@@ -61,9 +64,24 @@ def _read() -> _StateData:
         return {}
 
 
-def _write(data: _StateData) -> None:
+def _write(data: _StateData, task_id: str | None = None) -> None:
+    """Write the state, stamping task_id as touched and keeping only the keys of tasks touched within the TTL."""
+    now = time.time()
+    if task_id is not None:
+        data[f"{task_id}:{_TOUCHED}"] = now
+    suffix = f":{_TOUCHED}"
+    live = {
+        key.removesuffix(suffix)
+        for key, stamp in data.items()
+        if key.endswith(suffix) and isinstance(stamp, float) and now - stamp < STATE_TTL_SECONDS
+    }
+    kept = {
+        key: value
+        for key, value in data.items()
+        if any(key[:index] in live for index, char in enumerate(key) if char == ":")
+    }
     _state_path().parent.mkdir(parents=True, exist_ok=True)
-    _state_path().write_text(json.dumps(data))
+    _state_path().write_text(json.dumps(kept))
 
 
 def increment(task_id: str, amount: float = 1.0) -> float:
@@ -159,7 +177,7 @@ def set_scope(task_id: str, project: str) -> None:
     with locked(_lock_path()):
         data = _read()
         data[f"{task_id}:scope"] = project
-        _write(data)
+        _write(data, task_id)
 
 
 def has_edited(task_id: str) -> bool:
@@ -186,7 +204,7 @@ def mark_flag(task_id: str, name: str, *, per_session: bool = False) -> None:
         with locked(_lock_path()):
             data = _read()
             data[f"{task_id}:{name}"] = True
-            _write(data)
+            _write(data, task_id)
         return
 
     def mark(state: _ContextState) -> None:
@@ -203,7 +221,7 @@ def claim_edit_path(task_id: str, path: str) -> bool:
     with locked(_lock_path()):
         data = _read()
         claimed = data.setdefault(key, path)
-        _write(data)
+        _write(data, task_id)
     return claimed == path
 
 
@@ -220,7 +238,7 @@ def reset_work(task_id: str, names: tuple[str, ...]) -> None:
         for key in keys:
             del data[key]
         if keys:
-            _write(data)
+            _write(data, task_id)
 
 
 def take_unseen(task_id: str, name: str, items: list[str], limit: int) -> list[str]:
