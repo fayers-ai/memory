@@ -20,7 +20,7 @@ import pytest
 pytest.importorskip("cline_hooks")
 
 from cline_hooks.core.plugin import HooksPlugin, collect_hook_results, hookimpl, load_plugins, plugins_override
-from cline_hooks.core.state import set_hook_context
+from cline_hooks.core.state import PluginStateStore, set_hook_context
 from cline_hooks.core.vocabulary import BOOKKEEPING_TOOLS, FILE_EDIT_TOOLS, MESSAGE_TOOLS, SKILL_TOOLS
 from cline_hooks.frontends.antigravity.protocol import AntigravityProtocol
 from cline_hooks.frontends.claude_code.protocol import ClaudeCodeProtocol
@@ -1528,6 +1528,13 @@ class TestContextWindowInjection:
         assert first["context_window_id"] == second["context_window_id"]
         assert second["context_turn"] == first["context_turn"] + 2
         assert self._call(plugin, tool="list_metadata") is None
+
+    def test_deduped_read_in_a_minted_window_takes_no_write_lock(self, plugin: MemoryPlugin) -> None:
+        first = self._call(plugin).updated_input
+        with patch.object(PluginStateStore, "update", side_effect=AssertionError("write lock taken")):
+            second = plugin.on_hook("PreMcpToolUse", mcp_tool_name="search_nodes", mcp_arguments={}, task_id="t1")
+        assert second.updated_input["context_window_id"] == first["context_window_id"]
+        assert second.updated_input["context_turn"] == first["context_turn"]
 
     def test_subagent_and_new_task_start_get_new_windows(self) -> None:
         plugin = _real_plugin()
