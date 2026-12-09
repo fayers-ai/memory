@@ -40,6 +40,7 @@ from .models import (
     VALID_STATUSES,
     Entity,
     Relation,
+    closest_entity_type,
     normalize_relation_type,
 )
 from .search.dedupe import dedupe_read
@@ -642,7 +643,10 @@ def _validate_entity_type_and_name(project: str, entity_type: object, name: str)
     if not isinstance(entity_type, str) or not entity_type:
         raise ValueError(f"Entity type must be a non-empty string, got: {entity_type!r}")
     if entity_type not in VALID_ENTITY_TYPES:
-        raise ValueError(f"Invalid entity type '{entity_type}'. Valid types: {sorted(VALID_ENTITY_TYPES)}")
+        raise ValueError(
+            f"Invalid entity type '{entity_type}'. Valid types: {sorted(VALID_ENTITY_TYPES)}. "
+            f"Did you mean '{closest_entity_type(entity_type)}'?"
+        )
     if not name.startswith(f"{entity_type}/"):
         raise ValueError(
             f"Entity name '{name}' must start with '{entity_type}/' (convention: <entityType>/<identifier>)."

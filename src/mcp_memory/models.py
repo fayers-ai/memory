@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import difflib
 import re
 from typing import Literal, get_args
 
@@ -11,6 +12,23 @@ EntityStatus = Literal["planned", "in-progress", "blocked", "resolved", "archive
 VALID_STATUSES = get_args(EntityStatus)
 
 VALID_ENTITY_TYPES = frozenset({"project", "feature", "task", "user-preferences", "pattern", "knowledge"})
+
+_ENTITY_TYPE_ALIASES = {
+    **dict.fromkeys(("fact", "note", "decision", "gotcha", "learning"), "knowledge"),
+    "preference": "user-preferences",
+    **dict.fromkeys(("bug", "todo"), "task"),
+}
+
+
+def closest_entity_type(entity_type: str) -> str:
+    """Return the valid entity type an invalid one most likely meant."""
+    lowered = entity_type.lower()
+    if lowered in VALID_ENTITY_TYPES:
+        return lowered
+    if lowered in _ENTITY_TYPE_ALIASES:
+        return _ENTITY_TYPE_ALIASES[lowered]
+    return difflib.get_close_matches(lowered, sorted(VALID_ENTITY_TYPES), n=1, cutoff=0)[0]
+
 
 Provenance = Literal["user", "observed", "inferred"]
 

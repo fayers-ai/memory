@@ -94,6 +94,11 @@ class TestValidateEntityTypes:
         with pytest.raises(ValueError, match="Invalid entity type"):
             _validate_and_extract_relations("proj", [{"name": "x", "entityType": "changelog", "observations": []}])
 
+    @pytest.mark.parametrize(("entity_type", "closest"), [("fact", "knowledge"), ("bug", "task"), ("Task", "task")])
+    def test_invalid_type_names_the_closest_valid_type(self, entity_type: str, closest: str) -> None:
+        with pytest.raises(ValueError, match=f"Did you mean '{closest}'\\?"):
+            _validate_and_extract_relations("proj", [{"name": "x", "entityType": entity_type, "observations": []}])
+
     def test_user_preferences_requires_relation(self) -> None:
         with pytest.raises(ValueError, match=r"requires at least one relation.*inside each entity"):
             _validate_and_extract_relations(
