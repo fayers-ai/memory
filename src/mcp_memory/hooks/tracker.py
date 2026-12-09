@@ -143,9 +143,13 @@ def should_warn(task_id: str, threshold: float = _MEMORY_WARN_THRESHOLD) -> bool
     return should_block(task_id, threshold)
 
 
-def clear(task_id: str) -> None:
-    """Remove the counter and any scoped entries for a completed task."""
-    _context_store(task_id).reset(task_id)
+def clear(task_id: str, *, keep_seen: bool = False) -> None:
+    """Remove the counter and any scoped entries for a task, keeping what it has seen when keep_seen is set."""
+    store = _context_store(task_id)
+    seen = store.get(task_id).seen if keep_seen else {}
+    store.reset(task_id)
+    if seen:
+        store.update(task_id, lambda state: setattr(state, "seen", seen))
     with locked(_lock_path()):
         data = _read()
         prefix = f"{task_id}:"
