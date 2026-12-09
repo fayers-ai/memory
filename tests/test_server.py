@@ -77,6 +77,12 @@ class TestEnsureProjectRoot:
         for future in futures:
             future.result()
 
+    def test_a_new_scope_root_takes_the_callers_observations(self, server_db: Storage) -> None:
+        assert tools.add_observations("a", "project/a", ["x"])["count"] == 1
+        root = {"name": "project/b", "entityType": "project", "observations": ["y"]}
+        assert "error" not in tools.create_entities("b", [root])
+        assert obs_contents(server_db.reads.get_entity("b", "project/b")) == ["y"]
+
     def test_skips_global(self, store: Storage) -> None:
         _ensure_project_root(store, "global")
         with pytest.raises(ValueError, match="not found"):
