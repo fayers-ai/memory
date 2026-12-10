@@ -175,6 +175,19 @@ class EntityRepository:
         )
         return row is not None
 
+    def projects_linked(self, first: str, second: str) -> bool:
+        """Check if a live relation joins the two projects' ``project/`` entities, in either direction."""
+        row = self._conn.query_one(
+            "SELECT 1 FROM relations r "
+            "JOIN entities s ON r.source_id = s.id JOIN projects ps ON s.project_id = ps.id "
+            "JOIN entities t ON r.target_id = t.id JOIN projects pt ON t.project_id = pt.id "
+            "WHERE r.deleted_at IS NULL AND s.deleted_at IS NULL AND t.deleted_at IS NULL "
+            "AND s.name = 'project/' || ps.name AND t.name = 'project/' || pt.name "
+            "AND ((ps.name = ? AND pt.name = ?) OR (ps.name = ? AND pt.name = ?))",
+            (first, second, second, first),
+        )
+        return row is not None
+
     def exists_outside(self, name: str, project: str) -> str | None:
         """Return the first project where this entity exists, excluding the given project."""
         row = self._conn.query_one(

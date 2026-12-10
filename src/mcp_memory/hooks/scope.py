@@ -38,3 +38,11 @@ def entity_exists(project: str, name: str, timeout: float) -> bool:
         return bool(api_client.call("entity-exists", {"project": project, "name": name}, timeout=timeout))
     except api_client.ApiError:
         return False
+
+
+def projects_linked(first: str, second: str, timeout: float) -> bool:
+    """Check through the server whether a relation links two projects, False when it cannot answer."""
+    try:
+        return bool(api_client.call("projects-linked", {"first": first, "second": second}, timeout=timeout))
+    except api_client.ApiError:
+        return False

@@ -47,7 +47,7 @@ from mcp_memory.hooks.review_tracker import (
     reset as reset_review,
     should_nudge,
 )
-from mcp_memory.hooks.scope import entity_exists, find_git_root, main_checkout
+from mcp_memory.hooks.scope import entity_exists, find_git_root, main_checkout, projects_linked
 from mcp_memory.hooks.tracker import (
     begin_prompt,
     claim_edit_path,
@@ -635,9 +635,12 @@ def _check_memory_scope(
     target = _extract_memory_project(tool_name, parameters)
     if not target or target == "global" or project_scope in {"unknown", target} or has_scope_blocked(task_id, target):
         return None
-    if _resolve_memory_tool(tool_name, parameters) == "add_observations" and entity_exists(
-        target, str(_parse_mcp_arguments(tool_name, parameters).get("entityName", "")), _LIVENESS_TIMEOUT_SECONDS
-    ):
+    if (
+        _resolve_memory_tool(tool_name, parameters) == "add_observations"
+        and entity_exists(
+            target, str(_parse_mcp_arguments(tool_name, parameters).get("entityName", "")), _LIVENESS_TIMEOUT_SECONDS
+        )
+    ) or projects_linked(project_scope, target, _LIVENESS_TIMEOUT_SECONDS):
         return None
     mark_scope_blocked(task_id, target)
     return HookResult(block=_SCOPE_MISMATCH_WARNING.format(target=target, detected=project_scope))
