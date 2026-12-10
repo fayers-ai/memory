@@ -2109,3 +2109,57 @@ def test_warns_about_unread_variables(monkeypatch: pytest.MonkeyPatch, caplog: p
     with caplog.at_level("WARNING", logger="mcp-memory"):
         server._warn_unread_settings()
     assert "MCP_DREAM_ENABLED" in caplog.text
+
+
+class TestNearDuplicateObservations:
+    SEED = "The watcher pairs each candidate with the prompt of its own turn"
+    DISTINCT: ClassVar[list[tuple[str, str]]] = [
+        ("TTL is 30 seconds", "TTL is 300 seconds"),
+        ("Run the tests", "Do not run the tests"),
+        ("The service must restart", "The service must not restart"),
+        ("Server listens on Port 8000", "Server listens on Port 8765"),
+        ("bm25 weights 10,1,1,1", "bm25 weights 5,1,1,1"),
+        ("The deploy failed", "The deploy succeeded"),
+        ("Alice owns the billing job", "Bob owns the billing job"),
+        ("The cache is cleared", "The cache is cleared on every restart because the process keeps no state"),
+    ]
+
+    @pytest.fixture
+    def entity(self, server_db: Storage) -> Storage:
+        server_db.entities.create("proj", [{"name": "task/e1", "entityType": "task", "observations": [self.SEED]}])
+        return server_db
+
+    @pytest.mark.parametrize("provenance", [None, "user"])
+    def test_near_identical_text_is_stored_and_reported(self, entity: Storage, provenance: str | None) -> None:
+        text = "The watcher pairs each candidate with the prompt of its own turn now"
+        result = tools.add_observations("proj", "task/e1", [text, "Unrelated fact about hashing"], provenance)
+        (likely,) = result["likely_duplicates"]
+        assert likely["observation"] == text
+        assert likely["repeats"] == self.SEED
+        assert likely["hash"] in result["hashes"]
+        assert likely["repeats_hash"] not in result["hashes"]
+        assert result["count"] == 2
+        stored = obs_contents(entity.reads.get_entity("proj", "task/e1"))
+        assert stored == [self.SEED, text, "Unrelated fact about hashing"]
+
+    def test_a_labelled_repeat_reports_the_stored_hash(self, entity: Storage) -> None:
+        result = tools.add_observations("proj", "task/e1", [f"User decision: {self.SEED} now"], "user")
+        (likely,) = result["likely_duplicates"]
+        assert likely["observation"] == f"{self.SEED} now"
+        assert likely["hash"] in result["hashes"]
+        assert result["count"] == len(result["hashes"]) == 1
+
+    def test_a_repeat_inside_one_call_is_reported(self, entity: Storage) -> None:
+        result = tools.add_observations("proj", "task/e1", ["Redis holds the cache", "Redis holds the cache."])
+        assert result["count"] == 2
+        assert len(result["likely_duplicates"]) == 1
+
+    @pytest.mark.parametrize(("old", "new"), DISTINCT)
+    def test_a_distinct_fact_is_stored_and_not_reported(self, server_db: Storage, old: str, new: str) -> None:
+        server_db.entities.create("proj", [{"name": "task/e1", "entityType": "task", "observations": [old]}])
+        result = tools.add_observations("proj", "task/e1", [new])
+        assert "likely_duplicates" not in result
+        assert obs_contents(server_db.reads.get_entity("proj", "task/e1")) == [old, new]
+
+    def test_an_exact_duplicate_is_not_reported(self, entity: Storage) -> None:
+        assert "likely_duplicates" not in tools.add_observations("proj", "task/e1", [self.SEED])

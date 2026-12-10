@@ -44,6 +44,7 @@ from .models import (
     normalize_relation_type,
 )
 from .search.dedupe import dedupe_read
+from .search.near_duplicates import added_result, likely_duplicates
 from .settings.legacy import unread_setting_warnings
 from .storage import GraphResult, NodeList, open_writable
 from .storage.pure.ranking import ARCHIVE_STALE_DAYS
@@ -333,7 +334,10 @@ SET_ENTITY_LINKS_DESC = (
 )
 ADD_OBSERVATIONS_DESC = (
     "Append observations to an existing entity (throws if missing), skipping duplicates; returns the added "
-    "content hashes. To reorder by usefulness, vote. To replace or contradict an observation, search_nodes "
+    "content hashes. An observation whose words nearly match an existing one (near-identical text, not a "
+    "reworded fact) is still stored and listed in `likely_duplicates` as {hash, observation, repeats_hash, "
+    "repeats}: to resolve it, use edit_observation or delete_observations. "
+    "To reorder by usefulness, vote. To replace or contradict an observation, search_nodes "
     "then edit_observation. "
     "One atomic fact per observation, on the entity it concerns - create one rather than "
     "dump onto an unrelated entity. MUST store only what code and git can't show: a decision "
@@ -1416,17 +1420,18 @@ def _add_observations(
     is_dream: bool,
     *,
     triggers: list[dict[str, str]] | None,
-) -> list[str]:
-    """Add observations, refusing a dream's provenance and giving its copies their source's provenance."""
+) -> tuple[list[str], list[dict[str, str]]]:
+    """Add observations and list near-duplicates, refusing a dream's provenance and giving its copies the source's."""
     db = _get_db()
     if is_dream and provenance is not None:
         raise ValueError(_DREAM_PROVENANCE_REFUSAL)
     _ensure_project_root(db, project, skip=entity_name != f"project/{project}")
     with db.transaction():
+        likely = likely_duplicates(db, project, entity_name, observations, provenance)
         hashes = db.observations.add(project, entity_name, observations, provenance, triggers=triggers)
         if is_dream:
             db.observations.inherit_provenance(project, entity_name, observations)
-    return hashes
+    return hashes, likely
 
 
 @mcp.tool(
@@ -1447,17 +1452,18 @@ def add_observations(
     triggers: _TRIGGER_INPUTS | None = None,
     ctx: Context | None = None,
 ) -> dict[str, object]:
-    """Append deduplicated observations to an existing entity; a dream's copies take provenance from their source."""
+    """Append observations and list near-identical text in `likely_duplicates`.
+
+    Each entry is {hash, observation, repeats_hash, repeats}. A dream copy keeps its source provenance.
+    """
     try:
         _reject_status_observations(observations, provenance)
-        hashes = _add_observations(
-            project, entityName, observations, provenance, dream.is_dream_request(ctx), triggers=triggers
+        return added_result(
+            entityName,
+            *_add_observations(
+                project, entityName, observations, provenance, dream.is_dream_request(ctx), triggers=triggers
+            ),
         )
-        return {
-            "message": f"Added {len(hashes)} observations to '{entityName}'.",
-            "count": len(hashes),
-            "hashes": hashes,
-        }
     except Exception as e:
         return {"error": str(e)}
 
