@@ -2995,7 +2995,12 @@ class TestReadGraph:
 
 
 class TestUpdatedAt:
-    def test_updated_at_set_on_creation(self, store: Storage) -> None:
+    def test_updated_at_matches_created_at_across_a_second_boundary(self, store: Storage) -> None:
+        with store.connection.transaction():
+            store.connection.write(
+                "CREATE TEMP TRIGGER backdate_created_at AFTER INSERT ON observations BEGIN "
+                "UPDATE entities SET created_at = datetime(created_at, '-1 second') WHERE id = new.entity_id; END"
+            )
         store.entities.create("proj", [{"name": "e1", "entityType": "task", "observations": ["x"]}])
         entity = store.reads.get_entity("proj", "e1")
         assert entity.updated_at is not None

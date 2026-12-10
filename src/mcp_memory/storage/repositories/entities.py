@@ -118,6 +118,7 @@ class EntityRepository:
                         for obs in observations
                     ],
                 )
+                self._conn.write("UPDATE entities SET updated_at = created_at WHERE id = ?", (entity_id,))
 
     def rename(self, project: str, old_name: str, new_name: str, *, entity_type: str | None = None) -> None:
         """Rename an entity in place, preserving its relations and observations, optionally changing its type."""
