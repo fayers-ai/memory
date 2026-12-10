@@ -54,8 +54,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">1262 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">1261<span class="text"> run</span></button>
+            <span class="text">1263 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">1262<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">1<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">4<span class="text"> excluded</span></button>
         </h2>
@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_a44f0ac069e85531_test_server_http_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-10 00:28 +0000
+            created at 2026-12-10 00:41 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -2172,13 +2172,14 @@
     <p class="run"><span class="n"><a id="t2090" href="#t2090">2090</a></span><span class="t">        <span class="nam">monkeypatch</span><span class="op">.</span><span class="nam">setattr</span><span class="op">(</span><span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">,</span> <span class="str">&quot;serve&quot;</span><span class="op">,</span> <span class="nam">fake_serve_http</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2091" href="#t2091">2091</a></span><span class="t">        <span class="nam">asyncio</span><span class="op">.</span><span class="nam">run</span><span class="op">(</span><span class="nam">server</span><span class="op">.</span><span class="nam">_serve</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2092" href="#t2092">2092</a></span><span class="t">        <span class="key">assert</span> <span class="op">[</span><span class="nam">config</span><span class="op">.</span><span class="nam">port</span> <span class="key">for</span> <span class="nam">config</span> <span class="key">in</span> <span class="nam">served</span><span class="op">]</span> <span class="op">==</span> <span class="op">[</span><span class="num">8123</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t2093" href="#t2093">2093</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2093" href="#t2093">2093</a></span><span class="t">        <span class="key">assert</span> <span class="op">[</span><span class="nam">config</span><span class="op">.</span><span class="nam">timeout_graceful_shutdown</span> <span class="key">for</span> <span class="nam">config</span> <span class="key">in</span> <span class="nam">served</span><span class="op">]</span> <span class="op">==</span> <span class="op">[</span><span class="num">5</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2094" href="#t2094">2094</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2095" href="#t2095">2095</a></span><span class="t"><span class="key">def</span> <span class="nam">test_warns_about_unread_variables</span><span class="op">(</span><span class="nam">monkeypatch</span><span class="op">:</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">MonkeyPatch</span><span class="op">,</span> <span class="nam">caplog</span><span class="op">:</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">LogCaptureFixture</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2096" href="#t2096">2096</a></span><span class="t">    <span class="nam">monkeypatch</span><span class="op">.</span><span class="nam">setenv</span><span class="op">(</span><span class="str">&quot;MCP_DREAM_ENABLED&quot;</span><span class="op">,</span> <span class="str">&quot;true&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2097" href="#t2097">2097</a></span><span class="t">    <span class="key">with</span> <span class="nam">caplog</span><span class="op">.</span><span class="nam">at_level</span><span class="op">(</span><span class="str">&quot;WARNING&quot;</span><span class="op">,</span> <span class="nam">logger</span><span class="op">=</span><span class="str">&quot;mcp-memory&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2098" href="#t2098">2098</a></span><span class="t">        <span class="nam">server</span><span class="op">.</span><span class="nam">_warn_unread_settings</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2099" href="#t2099">2099</a></span><span class="t">    <span class="key">assert</span> <span class="str">&quot;MCP_DREAM_ENABLED&quot;</span> <span class="key">in</span> <span class="nam">caplog</span><span class="op">.</span><span class="nam">text</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t2095" href="#t2095">2095</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2096" href="#t2096">2096</a></span><span class="t"><span class="key">def</span> <span class="nam">test_warns_about_unread_variables</span><span class="op">(</span><span class="nam">monkeypatch</span><span class="op">:</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">MonkeyPatch</span><span class="op">,</span> <span class="nam">caplog</span><span class="op">:</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">LogCaptureFixture</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2097" href="#t2097">2097</a></span><span class="t">    <span class="nam">monkeypatch</span><span class="op">.</span><span class="nam">setenv</span><span class="op">(</span><span class="str">&quot;MCP_DREAM_ENABLED&quot;</span><span class="op">,</span> <span class="str">&quot;true&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2098" href="#t2098">2098</a></span><span class="t">    <span class="key">with</span> <span class="nam">caplog</span><span class="op">.</span><span class="nam">at_level</span><span class="op">(</span><span class="str">&quot;WARNING&quot;</span><span class="op">,</span> <span class="nam">logger</span><span class="op">=</span><span class="str">&quot;mcp-memory&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2099" href="#t2099">2099</a></span><span class="t">        <span class="nam">server</span><span class="op">.</span><span class="nam">_warn_unread_settings</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2100" href="#t2100">2100</a></span><span class="t">    <span class="key">assert</span> <span class="str">&quot;MCP_DREAM_ENABLED&quot;</span> <span class="key">in</span> <span class="nam">caplog</span><span class="op">.</span><span class="nam">text</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -2188,7 +2189,7 @@
             <a class="nav" href="z_a44f0ac069e85531_test_server_http_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-10 00:28 +0000
+            created at 2026-12-10 00:41 +0000
         </p>
     </div>
 </footer>
