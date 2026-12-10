@@ -110,6 +110,17 @@ class TestRoute:
             }
         ]
 
+    def test_surface_relevant_shows_the_observations_that_share_the_most_terms_with_the_message(
+        self, surface_store: Storage
+    ) -> None:
+        surface_store.observations.add(
+            "proj", "task/visualise-rebuild", ["Chore one.", "Chore two.", "Chore three.", "Visualise rebuild steps."]
+        )
+        args = {"projects": ["proj"], "message": "visualise rebuild", "limit": 5}
+        [hit] = api_client.call("surface-relevant", args)
+        assert hit["observations"][0] == "Visualise rebuild steps."
+        assert hit["omitted"] == 2
+
     @pytest.mark.parametrize(("message", "surfaced"), [("message streaming", ["task/broker"]), ("tomato", [])])
     def test_surface_relevant_adds_close_dense_matches_when_semantic_search_is_on(
         self,

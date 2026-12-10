@@ -18,6 +18,7 @@ from mcp_memory.curation.github_issues import IssueStates
 from mcp_memory.curation.plan_apply import apply_safe_steps, archive_stale, resolve_done_tasks
 from mcp_memory.db.export_import import export_database, import_projects, validate_export
 from mcp_memory.search.embedder import enabled_embedder
+from mcp_memory.storage.pure.ranking import surface_terms
 from mcp_memory.usage.eval import evaluate_cached_async
 from mcp_memory.usage.metrics import usage_report
 from mcp_memory.util.path_resolver import normalize_path
@@ -34,7 +35,6 @@ if TYPE_CHECKING:
     from mcp_memory.storage import Storage
 
 _START_OBSERVATION_CHARS = 80
-_SURFACE_BUDGET_CHARS = 400
 _SURFACE_OBSERVATION_CHARS = 200
 _SURFACE_MAX_OBSERVATIONS = 3
 _START_PROJECT_RELATIONS = 15
@@ -177,7 +177,8 @@ def _surface_relevant(db: Storage, args: dict[str, Any]) -> list[dict[str, Any]]
     for project, name in _dense_surface(db, args):
         if (project, name) not in seen and len(found) < args["limit"]:
             found.append((project, db.reads.get_entity(project, name, max_observation_chars=0)))
-    return [_surfaced(db, project, entity) for project, entity in found]
+    terms = surface_terms(args["message"])
+    return [_surfaced(db, project, entity, terms) for project, entity in found]
 
 
 def _dense_surface(db: Storage, args: dict[str, Any]) -> list[tuple[str, str]]:
@@ -191,9 +192,11 @@ def _dense_surface(db: Storage, args: dict[str, Any]) -> list[tuple[str, str]]:
     return semantic.surface_names(db, embedder, semantic.DEFAULT_MODEL, projects, message, limit=limit)
 
 
-def _surfaced(db: Storage, project: str, entity: Entity) -> dict[str, Any]:
-    full = db.reads.get_entity(project, entity.name, max_observation_chars=_SURFACE_BUDGET_CHARS)
-    kept = full.observations[:_SURFACE_MAX_OBSERVATIONS]
+def _surfaced(db: Storage, project: str, entity: Entity, terms: set[str]) -> dict[str, Any]:
+    """Return an entity's surface payload, its observations sharing the most message terms first, then best-voted."""
+    full = db.reads.get_entity(project, entity.name, max_observation_chars=-1)
+    ranked = sorted(full.observations, key=lambda observation: -len(terms & surface_terms(observation.content)))
+    kept = ranked[:_SURFACE_MAX_OBSERVATIONS]
     return {
         "project": project,
         "entity": entity.name,
@@ -202,7 +205,7 @@ def _surfaced(db: Storage, project: str, entity: Entity) -> dict[str, Any]:
         "observations": [
             textwrap.shorten(observation.content, _SURFACE_OBSERVATION_CHARS, placeholder="...") for observation in kept
         ],
-        "omitted": full.observations_omitted + len(full.observations) - len(kept),
+        "omitted": len(full.observations) - len(kept),
     }
 
 

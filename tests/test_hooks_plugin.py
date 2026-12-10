@@ -2682,14 +2682,14 @@ class TestSurfaceRelevant:
     def test_a_note_carries_the_top_observations_so_no_search_is_needed(
         self, live_plugin: MemoryPlugin, surface_store: Storage
     ) -> None:
-        surface_store.observations.add("proj", "task/visualise-rebuild", ["Second fact.", "x" * 900])
+        surface_store.observations.add("proj", "task/visualise-rebuild", ["Second fact.", "Third fact.", "x" * 900])
         set_scope("t1", "proj")
         with patch("mcp_memory.hooks.plugin.should_nudge", return_value=False):
             result = live_plugin.on_hook("UserPromptSubmit", task_id="t1", message="visualise rebuild")
         assert result is not None
         note = result.notes[0]
         assert "already holds" in note
-        assert "  - Rebuild the visualiser.\n  - Second fact.\n  - (1 more observation)" in note
+        assert "  - Rebuild the visualiser.\n  - Second fact.\n  - Third fact.\n  - (1 more observation)" in note
         assert "x" * 300 not in note
 
     def test_a_prompt_updates_the_tracker_context_once(self, live_plugin: MemoryPlugin) -> None:
