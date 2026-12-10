@@ -37,7 +37,7 @@ from mcp_memory.config import (
     load_settings,
 )
 from mcp_memory.hooks.capture import turn_capture_reply
-from mcp_memory.hooks.recall import MAX_SURFACED, recall, surface_matches, surface_note
+from mcp_memory.hooks.recall import MAX_SURFACED, _codemode_calls, recall, surface_matches, surface_note
 from mcp_memory.hooks.review_tracker import (
     record_write,
     reset as reset_review,
@@ -262,8 +262,10 @@ def _is_bookkeeping_tool(tool_name: str) -> bool:
 
 def _is_uncounted_call(tool_name: str, parameters: dict[str, object], kwargs: dict[str, object]) -> bool:
     """Return True if a call is made inside a wrapper tool, or is a wrapper call running a memory write."""
-    runs_memory_write = _is_wrapper_tool(tool_name) and _MEMORY_WRITE_CALL.search(str(parameters)) is not None
-    return bool(kwargs.get("parent_tool_call_id")) or runs_memory_write
+    calls = _codemode_calls(code) if isinstance(code := parameters.get("code"), str) else str(parameters)
+    return bool(kwargs.get("parent_tool_call_id")) or (
+        _is_wrapper_tool(tool_name) and _MEMORY_WRITE_CALL.search(calls) is not None
+    )
 
 
 def _file_edit_tool_names() -> frozenset[str]:
