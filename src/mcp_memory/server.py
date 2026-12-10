@@ -1810,7 +1810,12 @@ async def _serve() -> None:
     reporter = asyncio.create_task(_telemetry_loop())
     dreamer = dream.start_coordinator()
     try:
-        config = uvicorn.Config(build_http_app(mcp), port=int(resolve_port()), log_level=mcp.settings.log_level.lower())
+        config = uvicorn.Config(
+            build_http_app(mcp),
+            port=int(resolve_port()),
+            log_level=mcp.settings.log_level.lower(),
+            timeout_graceful_shutdown=5,
+        )
         await uvicorn.Server(config).serve()
     finally:
         for task in (sweeper, backer, reporter, dreamer):

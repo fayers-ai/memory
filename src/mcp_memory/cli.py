@@ -187,6 +187,7 @@ def _render_systemd(spec: _ServiceSpec, *, binary: str, user: str) -> str:
         f"User={user}\n"
         "Restart=always\n"
         "RestartSec=3\n"
+        "TimeoutStopSec=15\n"
         f"StandardOutput=append:{spec.log_path}\n"
         f"StandardError=append:{spec.log_path}\n\n"
         "[Install]\n"
