@@ -11,6 +11,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 import pytest
 
 from mcp_memory import server
+from mcp_memory.models import VALID_ENTITY_TYPES
 
 
 def _schema_nodes(node: object) -> Iterator[dict[str, Any]]:
@@ -138,3 +139,10 @@ class TestValidationUnchanged:
         properties = tools["read_graph"].input_schema["properties"]
         assert "include_seen" in properties
         assert not {"context_window_id", "context_turn"} & properties.keys()
+
+
+class TestCreateEntitiesEntityTypeEnum:
+    def test_entity_type_lists_the_valid_types(self) -> None:
+        tools = {tool.name: tool.input_schema for tool in asyncio.run(server.mcp.list_tools())}
+        entity_type = tools["create_entities"]["properties"]["entities"]["items"]["properties"]["entityType"]
+        assert set(entity_type["enum"]) == VALID_ENTITY_TYPES
