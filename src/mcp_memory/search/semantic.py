@@ -34,6 +34,9 @@ _Vectors = tuple[list[str], np.ndarray]
 _vector_cache: weakref.WeakKeyDictionary[Connection, dict[tuple[str, str], tuple[tuple[int, int], _Vectors]]] = (
     weakref.WeakKeyDictionary()
 )
+_fresh_tokens: weakref.WeakKeyDictionary[Connection, dict[tuple[str, str], tuple[int, int]]] = (
+    weakref.WeakKeyDictionary()
+)
 
 
 def fastembed_embedder(model: str = DEFAULT_MODEL, threads: int | None = None) -> Embedder:
@@ -55,14 +58,15 @@ def _text_hash(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def embed_entities(db: Storage, embedder: Embedder, model: str) -> int:
-    """Embed every live entity whose text has no current vector for ``model`` and return how many were embedded."""
+def embed_entities(db: Storage, embedder: Embedder, model: str, project: str | None = None) -> int:
+    """Embed every live entity, of ``project`` if given, with no current vector for ``model`` and return how many."""
+    scope = "" if project is None else " AND e.project_id = (SELECT id FROM projects WHERE name = ?)"
     rows = db.connection.query_all(
         "SELECT e.id, e.name || ' ' || COALESCE((SELECT GROUP_CONCAT(content, ' ') FROM ("
         "SELECT content FROM observations o WHERE o.entity_id = e.id AND o.deleted_at IS NULL ORDER BY o.id"
         ")), '') AS text, v.content_hash FROM entities e "
-        "LEFT JOIN entity_embeddings v ON v.entity_id = e.id AND v.model = ? WHERE e.deleted_at IS NULL",
-        (model,),
+        "LEFT JOIN entity_embeddings v ON v.entity_id = e.id AND v.model = ? WHERE e.deleted_at IS NULL" + scope,
+        (model,) if project is None else (model, project),
     )
     hashed = [(row["id"], row["text"], _text_hash(row["text"]), row["content_hash"]) for row in rows]
     stale = [(entity_id, text, digest) for entity_id, text, digest, stored in hashed if digest != stored]
@@ -77,11 +81,24 @@ def embed_entities(db: Storage, embedder: Embedder, model: str) -> int:
     return len(stale)
 
 
+def _change_token(connection: Connection) -> tuple[int, int]:
+    version = connection.query_one("PRAGMA data_version")
+    return (version[0] if version else 0, connection.total_changes)
+
+
+def _refresh_project(db: Storage, embedder: Embedder, model: str, project: str) -> None:
+    """Embed the new and changed entities of ``project``, scanning only after the database changes."""
+    fresh = _fresh_tokens.setdefault(db.connection, {})
+    if fresh.get((model, project)) == _change_token(db.connection):
+        return
+    embed_entities(db, embedder, model, project)
+    fresh[model, project] = _change_token(db.connection)
+
+
 def _project_vectors(db: Storage, model: str, project: str) -> _Vectors:
     """Return the names and stacked vectors of ``project``, reloaded only after the database changes."""
     connection = db.connection
-    version = connection.query_one("PRAGMA data_version")
-    token = (version[0] if version else 0, connection.total_changes)
+    token = _change_token(connection)
     cached = _vector_cache.setdefault(connection, {}).get((model, project))
     if cached and cached[0] == token:
         return cached[1]
@@ -126,7 +143,11 @@ def fused_names(
     limit: int,
     now: datetime | None = None,
 ) -> list[str]:
-    """Return up to ``limit`` entity names of ``project`` ranked by fusing lexical search with dense search."""
+    """Return up to ``limit`` entity names of ``project`` ranked by fusing lexical search with dense search.
+
+    New and changed entities of ``project`` are embedded first, so dense search sees current text.
+    """
+    _refresh_project(db, embedder, model, project)
     pool = max(limit, _POOL)
     lexical = db.reads.search(project, query, limit=pool, now=now, compact=True, include_relations=False)["entities"]
     dense = dense_search(db, embedder, model, project, query, limit=pool)
