@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import asdict
 import hashlib
+import inspect
 import json
 from pathlib import Path
 import textwrap
@@ -242,7 +243,7 @@ def register_api_routes(mcp: MCPServer, get_db: Callable[[], Storage]) -> None:
             return JSONResponse({"error": "unknown operation"}, status_code=404)
         try:
             args = await request.json()
-            if asyncio.iscoroutinefunction(operation):
+            if inspect.iscoroutinefunction(operation):
                 return JSONResponse(await operation(get_db(), args))
             return JSONResponse(await asyncio.to_thread(operation, get_db(), args))
         except KeyError as exc:
