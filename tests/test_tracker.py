@@ -164,6 +164,26 @@ class TestContextShards:
         assert not stale.exists()
         assert not legacy.exists()
 
+    def test_a_context_file_keeps_only_its_newest_entries(self) -> None:
+        keys = [f"t1:agent-{index}" for index in range(tracker._MAX_CONTEXT_ENTRIES + 1)]
+        for key in keys:
+            tracker.increment(key)
+        (shard,) = tracker._context_dir().glob("*.json")
+        entries = json.loads(shard.read_text())["entries"]
+        assert len(entries) == tracker._MAX_CONTEXT_ENTRIES
+        assert keys[0] not in entries
+        assert keys[1] in entries
+
+    def test_an_entry_keeps_only_its_newest_layers(self) -> None:
+        anchors: list[str] = []
+        for index in range(tracker._MAX_CONTEXT_LAYERS + 1):
+            anchors.append(f"a{index}")
+            set_hook_context("t1", anchors[-1], anchors)
+            tracker.increment("t1")
+        (shard,) = tracker._context_dir().glob("*.json")
+        layers = json.loads(shard.read_text())["entries"]["t1"]["_layers"]
+        assert [layer["anchor"] for layer in layers] == anchors[1:]
+
 
 class TestClear:
     def test_clear_removes_scope_blocked_entry(self) -> None:

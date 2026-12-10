@@ -9,12 +9,16 @@ import json
 import logging
 from pathlib import Path
 import time
+from typing import TYPE_CHECKING, Any
 import uuid
 
 from cline_hooks.core.state import STATE_TTL_SECONDS, PluginStateStore
 
 from mcp_memory.config import StateFile, get_state_path
 from mcp_memory.util.atomic_write import locked
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 logger = logging.getLogger("hooks")
 
@@ -70,6 +74,28 @@ class _ContextState:
     prompt: str = ""
 
 
+_MAX_CONTEXT_ENTRIES = 100
+_MAX_CONTEXT_LAYERS = 50
+
+
+class _BoundedStore(PluginStateStore[_ContextState]):
+    """A context store that keeps only its newest entries and each entry's newest layers."""
+
+    @contextlib.contextmanager
+    def _locked(self) -> Generator[dict[str, dict[str, Any]], None, None]:
+        with super()._locked() as entries:
+            before = {key: json.dumps(entry, sort_keys=True) for key, entry in entries.items()}
+            yield entries  # ruff: ignore[fallible-context-manager]
+            for key in [key for key, entry in entries.items() if before.get(key) != json.dumps(entry, sort_keys=True)]:
+                entries[key] = entries.pop(key)
+            for key in list(entries)[:-_MAX_CONTEXT_ENTRIES]:
+                del entries[key]
+            for entry in entries.values():
+                layers = entry.get("_layers")
+                if isinstance(layers, list) and len(layers) > _MAX_CONTEXT_LAYERS:
+                    del layers[:-_MAX_CONTEXT_LAYERS]
+
+
 def _context_store(task_id: str) -> PluginStateStore[_ContextState]:
     """Return the store of state that follows the task's context, in its session's own file."""
     session = task_id.split(":", 1)[0]
@@ -78,7 +104,7 @@ def _context_store(task_id: str) -> PluginStateStore[_ContextState]:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         _prune_context_files()
-    return PluginStateStore(name, _ContextState, path)
+    return _BoundedStore(name, _ContextState, path)
 
 
 _StateData = dict[str, str | bool | float]
