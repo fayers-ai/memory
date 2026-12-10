@@ -18,7 +18,7 @@ from cline_hooks.core.protocol import get_protocol
 from cline_hooks.core.vocabulary import FILE_EDIT_TOOLS, FILE_READ_TOOLS, CanonicalTool
 
 from mcp_memory.config import StateFile, get_state_path
-from mcp_memory.hooks.tracker import take_unseen
+from mcp_memory.hooks.tracker import take_surfaced, take_unseen
 from mcp_memory.util.atomic_write import write_json_atomic
 from mcp_memory.util.git_read import GitReader
 from mcp_memory.web import api_client
@@ -37,6 +37,7 @@ _GIT_TIMEOUT_SECONDS = 2.0
 _BLAMED_COMMIT = re.compile(r"^([0-9a-f]{40,64}) \d+ \d+", re.MULTILINE)
 _SEARCH_BLOCK = re.compile(r"------- SEARCH\n(.*?)\n=======", re.DOTALL)
 _SURFACE_CANDIDATES = 10
+_HASH_CHARS = 8
 _CODEMODE_CALL = re.compile(r"\btools\s*\.\s*[A-Za-z_$][\w$]*\s*\(")
 _TOOL_NAME = re.compile(r"\btools\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$]+)['\"`]\s*\])")
 _TOOLS_DESTRUCTURE = re.compile(r"\{([^{}]*)\}\s*=\s*tools\b")
@@ -278,9 +279,29 @@ def surface_matches(message: str, projects: list[str]) -> dict[str, TriggerRow]:
     return {f"{match['project']}:{match['entity']}": match for match in matches}
 
 
-def surface_note(matches: dict[str, TriggerRow], taken: list[str], subject: str = "the user's message") -> str | None:
-    """Return a note naming the taken entities of these matches, or None when none was taken."""
-    entities = _surfaced_lines([matches[key] for key in taken])
+def observation_hashes(matches: dict[str, TriggerRow]) -> dict[str, list[str]]:
+    """Return each match's key with the content hashes of its shown observations, none for an older server."""
+    return {key: _hashes(row) for key, row in matches.items()}
+
+
+def _hashes(row: TriggerRow) -> list[str]:
+    hashes = row.get("hashes")
+    return [str(digest) for digest in hashes] if isinstance(hashes, list) else []
+
+
+def surface_note(
+    matches: dict[str, TriggerRow],
+    taken: list[str],
+    subject: str = "the user's message",
+    *,
+    fresh: list[str] | None = None,
+) -> str | None:
+    """Return a note naming the taken entities of these matches, or None when none was taken.
+
+    An observation whose hash is not in fresh was shown earlier, so the note names its hash instead of its text.
+    None for fresh shows every observation.
+    """
+    entities = _surfaced_lines([matches[key] for key in taken], None if fresh is None else set(fresh))
     return _SURFACE_NOTE.format(subject=subject, entities=entities) if taken else None
 
 
@@ -305,28 +326,48 @@ def _with_surfaced(result: HookResult | None, event: Mapping[str, object], scope
     text = " ".join(str(value) for value in parameters.values()) if isinstance(parameters, dict) else ""
     words = re.split(r"[^A-Za-z0-9]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text[:_MAX_MATCHED_CHARS]))
     matches = surface_matches(" ".join(word for word in words if len(word) > 1).lower(), [scope, "global"])
-    taken = take_unseen(task_id, "surfaced", list(matches), MAX_SURFACED) if matches else []
-    if note := surface_note(matches, taken, "this tool call's input"):
+    own = text + " " + str(event.get("tool_result", ""))
+    known = tuple(key for key, row in matches.items() if str(row["entity"]) in own)
+    taken, fresh = take_surfaced(task_id, observation_hashes(matches), MAX_SURFACED, known) if matches else ([], [])
+    if note := surface_note(matches, taken, "this tool call's input", fresh=fresh):
         result = result or HookResult()
         result.notes.append(note)
     return result
 
 
-def _surfaced_lines(rows: list[TriggerRow]) -> str:
+def _surfaced_lines(rows: list[TriggerRow], fresh: set[str] | None) -> str:
     """Return each entity with its project and status, then its top observations, one per indented line.
 
-    A server older than the `observations` field gives only `content`, its first observation.
+    A server older than the `observations` field gives only `content`, its first observation. A server older than
+    the `hashes` field gives no hashes, so every observation shows its text. An observation shown earlier, or
+    twice in one note, shows as its hash, and an entity with nothing new is one line.
     """
-    blocks = []
+    blocks: list[str] = []
+    shown_now: set[str] = set()
     for row in rows:
         status = f", status {row['status']}" if row.get("status") else ""
         observations = row.get("observations")
-        shown = [str(text) for text in observations] if isinstance(observations, list) else [str(row["content"])]
-        omitted = row.get("omitted")
-        if isinstance(omitted, int) and omitted > 0:
-            shown.append(f"({omitted} more observation{'s' if omitted > 1 else ''})")
+        texts = [str(text) for text in observations] if isinstance(observations, list) else [str(row["content"])]
+        hashes = _hashes(row)
         header = f"- `{row['entity']}` ({row['project']}{status}):"
-        blocks.append("\n".join([header, *(f"  - {text}" for text in shown)]))
+        if fresh is None or len(hashes) != len(texts):
+            lines = texts
+        else:
+            lines = [
+                f"#{digest[:_HASH_CHARS]} (shown earlier)" if digest not in fresh or digest in shown_now else text
+                for digest, text in zip(hashes, texts, strict=True)
+            ]
+            shown_now.update(digest for digest, line in zip(hashes, lines, strict=True) if not line.startswith("#"))
+        omitted = row.get("omitted")
+        more = (
+            [f"({omitted} more observation{'s' if omitted > 1 else ''})"]
+            if isinstance(omitted, int) and omitted > 0
+            else []
+        )
+        if lines and all(line.startswith("#") for line in lines) and hashes:
+            blocks.append(f"{header} {', '.join(lines)}".replace(" (shown earlier),", ","))
+        else:
+            blocks.append("\n".join([header, *(f"  - {text}" for text in [*lines, *more])]))
     return "\n".join(blocks)
 
 

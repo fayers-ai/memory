@@ -49,7 +49,7 @@ from mcp_memory.hooks.plugin import (
     _workspace_entity_note,
     resolve_project_for_path,
 )
-from mcp_memory.hooks.recall import surface_matches
+from mcp_memory.hooks.recall import surface_matches, surface_note
 from mcp_memory.hooks.tracker import (
     _MEMORY_BLOCK_THRESHOLD,
     _MEMORY_WARN_RATIO,
@@ -2656,6 +2656,20 @@ class TestSurfaceRelevant:
         assert any("match this tool call's input" in note for note in first.notes)
         assert repeat is None or not any("task/visualise-rebuild" in note for note in repeat.notes)
 
+    def test_an_entity_named_in_the_tool_result_is_not_noted_again(self, live_plugin: MemoryPlugin) -> None:
+        set_scope("t1", "proj")
+        params = {"command": "visualise rebuild"}
+        result = live_plugin.on_hook(
+            "PostToolUse",
+            task_id="t1",
+            tool_name="execute_command",
+            parameters=params,
+            tool_result="found task/visualise-rebuild",
+        )
+        later = live_plugin.on_hook("PostToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        assert result is None or not any("task/visualise-rebuild" in note for note in result.notes)
+        assert later is None or not any("task/visualise-rebuild" in note for note in later.notes)
+
     @pytest.mark.parametrize(
         "extra",
         [
@@ -2673,7 +2687,7 @@ class TestSurfaceRelevant:
 
     def test_a_failing_surface_lookup_leaves_the_tool_result_alone(self, live_plugin: MemoryPlugin) -> None:
         set_scope("t1", "proj")
-        with patch("mcp_memory.hooks.recall.take_unseen", side_effect=TimeoutError):
+        with patch("mcp_memory.hooks.recall.take_surfaced", side_effect=TimeoutError):
             result = live_plugin.on_hook(
                 "PostToolUse", task_id="t1", tool_name="execute_command", parameters={"command": "visualise rebuild"}
             )
@@ -2682,15 +2696,41 @@ class TestSurfaceRelevant:
     def test_a_note_carries_the_top_observations_so_no_search_is_needed(
         self, live_plugin: MemoryPlugin, surface_store: Storage
     ) -> None:
-        surface_store.observations.add("proj", "task/visualise-rebuild", ["Second fact.", "x" * 900])
+        surface_store.observations.add("proj", "task/visualise-rebuild", ["Second fact.", "Third fact.", "x" * 900])
         set_scope("t1", "proj")
         with patch("mcp_memory.hooks.plugin.should_nudge", return_value=False):
             result = live_plugin.on_hook("UserPromptSubmit", task_id="t1", message="visualise rebuild")
         assert result is not None
         note = result.notes[0]
         assert "already holds" in note
-        assert "  - Rebuild the visualiser.\n  - Second fact.\n  - (1 more observation)" in note
+        assert "  - Rebuild the visualiser.\n  - Second fact.\n  - Third fact.\n  - (1 more observation)" in note
         assert "x" * 300 not in note
+
+    def test_an_observation_shown_under_an_earlier_entity_is_named_by_its_hash(
+        self, live_plugin: MemoryPlugin, surface_store: Storage
+    ) -> None:
+        fillers = [
+            {"name": f"task/more-{index}", "entityType": "task", "observations": ["chore"]} for index in range(40)
+        ]
+        copy = {
+            "name": "task/visualise-rebuild-copy",
+            "entityType": "task",
+            "observations": ["Rebuild the visualiser."],
+        }
+        surface_store.entities.create("proj", [*fillers, copy])
+        digest = surface_store.reads.get_entity("proj", "task/visualise-rebuild").observations[0].content_hash
+        set_scope("t1", "proj")
+        with patch("mcp_memory.hooks.plugin.should_nudge", return_value=False):
+            result = live_plugin.on_hook("UserPromptSubmit", task_id="t1", message="visualise rebuild")
+        assert result is not None
+        note = result.notes[0]
+        assert note.count("Rebuild the visualiser.") == 1
+        assert f"#{digest[:8]} (shown earlier)" in note
+        assert any(line.startswith("- `task/") and line.endswith("(shown earlier)") for line in note.splitlines())
+
+    def test_a_server_that_sends_no_hashes_gets_its_text_shown(self) -> None:
+        row = {"project": "proj", "entity": "task/a", "status": "", "content": "Fact.", "observations": ["Fact."]}
+        assert "  - Fact." in str(surface_note({"proj:task/a": row}, ["proj:task/a"]))
 
     def test_a_prompt_updates_the_tracker_context_once(self, live_plugin: MemoryPlugin) -> None:
         set_scope("t1", "proj")

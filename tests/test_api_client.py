@@ -106,9 +106,29 @@ class TestRoute:
                 "content": "Rebuild the visualiser.",
                 "status": "in-progress",
                 "observations": ["Rebuild the visualiser."],
+                "hashes": [
+                    surface_store.reads.get_entity("proj", "task/visualise-rebuild").observations[0].content_hash
+                ],
                 "omitted": 0,
             }
         ]
+
+    def test_surface_relevant_shows_the_observations_that_share_the_most_terms_with_the_message(
+        self, surface_store: Storage
+    ) -> None:
+        surface_store.observations.add(
+            "proj", "task/visualise-rebuild", ["Chore one.", "Chore two.", "Chore three.", "Visualise rebuild steps."]
+        )
+        args = {"projects": ["proj"], "message": "visualise rebuild", "limit": 5}
+        [hit] = api_client.call("surface-relevant", args)
+        assert hit["observations"][0] == "Visualise rebuild steps."
+        assert hit["omitted"] == 2
+
+    def test_surface_relevant_gives_each_shown_observation_its_content_hash(self, surface_store: Storage) -> None:
+        args = {"projects": ["proj"], "message": "visualise rebuild", "limit": 5}
+        [hit] = api_client.call("surface-relevant", args)
+        stored = surface_store.reads.get_entity("proj", "task/visualise-rebuild").observations
+        assert hit["hashes"] == [observation.content_hash for observation in stored]
 
     @pytest.mark.parametrize(("message", "surfaced"), [("message streaming", ["task/broker"]), ("tomato", [])])
     def test_surface_relevant_adds_close_dense_matches_when_semantic_search_is_on(
