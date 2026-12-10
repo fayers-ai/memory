@@ -34,6 +34,11 @@ def reject_status_observation(content: str) -> None:
         )
 
 
+def project_root_entity(project: str) -> dict[str, object]:
+    """Build the entity data for a project's ``project/<name>`` root."""
+    return {"name": f"project/{project}", "entityType": "project", "observations": [f"Root entity for {project}"]}
+
+
 def hash_observation(content: str) -> str:
     """Return the 8-char content-derived hash used to address an observation."""
     return hashlib.sha256(content.encode("utf-8")).hexdigest()[:8]
