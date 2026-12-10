@@ -13,6 +13,7 @@ import time
 from typing import TYPE_CHECKING
 
 from cline_hooks.core.parameters import FileEditParameters, McpToolUse, ReadParameters
+from cline_hooks.core.plugin import HookResult
 from cline_hooks.core.protocol import get_protocol
 from cline_hooks.core.vocabulary import FILE_EDIT_TOOLS, FILE_READ_TOOLS, CanonicalTool
 
@@ -23,7 +24,7 @@ from mcp_memory.util.git_read import GitReader
 from mcp_memory.web import api_client
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
 TriggerRow = dict[str, object]
 
@@ -46,7 +47,7 @@ _RECALL_BLOCK = (
 )
 _RECALL_NOTE = "RECALLED MEMORY: these observations match what you are working on:\n{observations}"
 _SURFACE_NOTE = (
-    "RELEVANT MEMORY: these entities match the user's message. This note already holds each one's status"
+    "RELEVANT MEMORY: these entities match {subject}. This note already holds each one's status"
     " and top observations, so search or read an entity only for the observations it leaves out:\n{entities}"
 )
 
@@ -277,9 +278,38 @@ def surface_matches(message: str, projects: list[str]) -> dict[str, TriggerRow]:
     return {f"{match['project']}:{match['entity']}": match for match in matches}
 
 
-def surface_note(matches: dict[str, TriggerRow], taken: list[str]) -> str | None:
+def surface_note(matches: dict[str, TriggerRow], taken: list[str], subject: str = "the user's message") -> str | None:
     """Return a note naming the taken entities of these matches, or None when none was taken."""
-    return _SURFACE_NOTE.format(entities=_surfaced_lines([matches[key] for key in taken])) if taken else None
+    entities = _surfaced_lines([matches[key] for key in taken])
+    return _SURFACE_NOTE.format(subject=subject, entities=entities) if taken else None
+
+
+def with_surfaced(
+    result: HookResult | None, event: Mapping[str, object], scope: Callable[[], str], *, skip: bool
+) -> HookResult | None:
+    """Add a note naming the strong matches for a tool call's input, not yet surfaced in the task, to a hook result.
+
+    Code names and paths in the input are split into words, so `semantic_enabled` matches prose about semantic search.
+    A skipped event, such as a subagent's or a memory tool's, or a failure leaves the result as it was.
+    """
+    if skip:
+        return result
+    try:
+        return _with_surfaced(result, event, scope())
+    except (KeyError, TypeError, ValueError, OSError, TimeoutError, subprocess.SubprocessError):
+        return result
+
+
+def _with_surfaced(result: HookResult | None, event: Mapping[str, object], scope: str) -> HookResult | None:
+    task_id, parameters = str(event.get("task_id", "")), event.get("parameters")
+    text = " ".join(str(value) for value in parameters.values()) if isinstance(parameters, dict) else ""
+    words = re.split(r"[^A-Za-z0-9]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text[:_MAX_MATCHED_CHARS]))
+    matches = surface_matches(" ".join(word for word in words if len(word) > 1).lower(), [scope, "global"])
+    taken = take_unseen(task_id, "surfaced", list(matches), MAX_SURFACED) if matches else []
+    if note := surface_note(matches, taken, "this tool call's input"):
+        result = result or HookResult()
+        result.notes.append(note)
+    return result
 
 
 def _surfaced_lines(rows: list[TriggerRow]) -> str:
