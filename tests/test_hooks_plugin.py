@@ -2264,8 +2264,15 @@ class TestFileEditsReducedWeight:
             )
         mock_increment.assert_called_once_with("t1", _EDIT_TOOL_WEIGHT)
 
-    def test_wrapper_tool_is_gated_and_counted_as_one_call(self, plugin: MemoryPlugin) -> None:
-        parameters = {"code": "await tools.mcp__semble__search({})"}
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "await tools.mcp__semble__search({})",
+            'await describeTool("mcp__memory__add_observations"); await tools.mcp__semble__search({})',
+        ],
+    )
+    def test_wrapper_tool_is_gated_and_counted_as_one_call(self, plugin: MemoryPlugin, code: str) -> None:
+        parameters = {"code": code}
         with (
             patch("mcp_memory.hooks.plugin.should_block", return_value=True),
             patch("mcp_memory.hooks.plugin._is_memory_server_reachable", return_value=True),
