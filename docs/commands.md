@@ -29,7 +29,7 @@ The old names `utils audit`, `utils restore`, `utils eval`, `utils metrics`, `se
 
 ## Service
 
-`setup-service` installs a launchd job on macOS or a systemd unit on Linux (needs sudo). Re-running it without `--port` keeps the installed service's port. With `no_service` true in the config file it does nothing.
+`setup-service` installs a launchd job on macOS or a systemd unit on Linux (needs sudo). Re-running it without `--port` keeps the installed service's port. With `no_service` true in the config file it does nothing. On Linux, re-run it after an upgrade so the installed unit gets the latest settings.
 
 It will not replace a `com.mcp-memory` job loaded from another plist, or on Linux an existing unit while `HOME` is not your real home.
 

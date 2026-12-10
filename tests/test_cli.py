@@ -1191,6 +1191,10 @@ class TestRenderSystemd:
         assert "Environment=MCP_MEMORY_PORT=3000" in unit
         assert "User=alice" in unit
 
+    def test_bounds_the_stop_timeout(self) -> None:
+        spec = cli._memory_spec("3000", cli.Path("/data/memory.db"))
+        assert "TimeoutStopSec=15\n" in cli._render_systemd(spec, binary="/usr/bin/mcp-memory", user="alice")
+
 
 class TestSetupLaunchd:
     def test_refuses_when_label_is_loaded_from_another_plist(

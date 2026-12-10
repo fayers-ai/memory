@@ -2090,6 +2090,7 @@ class TestServe:
         monkeypatch.setattr(uvicorn.Server, "serve", fake_serve_http)
         asyncio.run(server._serve())
         assert [config.port for config in served] == [8123]
+        assert [config.timeout_graceful_shutdown for config in served] == [5]
 
 
 def test_warns_about_unread_variables(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
