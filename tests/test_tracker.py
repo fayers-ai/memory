@@ -174,6 +174,18 @@ class TestContextShards:
         assert keys[0] not in entries
         assert keys[1] in entries
 
+    def test_state_holding_a_field_the_tracker_dropped_still_remembers_what_it_took(self) -> None:
+        set_hook_context("t1", "a1", ["a1"])
+        tracker.tick_turn("t1")
+        (shard,) = tracker._context_dir().glob("*.json")
+        data = json.loads(shard.read_text())
+        data["entries"]["t1"]["_layers"][0]["set"]["prompt"] = "an old prompt"
+        shard.write_text(json.dumps(data))
+        set_hook_context("t1", "a2", ["a1", "a2"])
+        assert tracker.take_unseen("t1", "recalled", ["h1"], 1) == ["h1"]
+        set_hook_context("t1", "a3", ["a1", "a2", "a3"])
+        assert tracker.take_unseen("t1", "recalled", ["h1"], 1) == []
+
     def test_an_entry_keeps_only_its_newest_layers(self) -> None:
         anchors: list[str] = []
         for index in range(tracker._MAX_CONTEXT_LAYERS + 1):
