@@ -75,6 +75,7 @@ State files and the server log are in `$XDG_STATE_HOME/mcp-memory` (default `~/.
 | `tools.edit` | Extra file-edit tool names, counted at reduced weight toward the gate |
 | `tools.wrapper` | Extra tools that run other tool calls. Counted as one call, unless their input names a memory write tool |
 | `allow_subagent_writes` | When true, subagents and teammates run every memory write. Otherwise they may only append with `add_observations` without `triggers`, and `vote`. Their reads still run |
+| `surface_tool_input` | When true, after each tool call the plugin names entities that strongly match the call's input. Off by default |
 | `tools.uncounted` | Extra bookkeeping tools that are not counted toward the gate |
 
 What the plugin does:
@@ -83,6 +84,7 @@ What the plugin does:
 - After enough calls since the first file edit, it shows `MEMORY CHECK`, then blocks. The limits are `_MEMORY_*` in [tracker.py](https://github.com/fayers-ai/memory/blob/main/src/mcp_memory/hooks/tracker.py).
 - It runs observation [triggers](tools.md#triggers) for every agent, including subagents and calls nested in a wrapper tool. A `mention` trigger needs a frontend with a transcript reader.
 - On each user message, it names entities from the task's project and `global` that strongly match the message, each once per agent.
+- When `surface_tool_input` is true, after each tool call it also names entities that strongly match the call's input.
 
 Another cline-hooks plugin can add workspace markers with the `memory_workspace_markers` hook:
 

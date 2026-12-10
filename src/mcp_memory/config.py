@@ -143,6 +143,9 @@ class Settings(BaseSettings):
     allow_subagent_writes: bool = Field(
         default=False, description="Let subagents and teammates run every memory write, not only appends"
     )
+    surface_tool_input: bool = Field(
+        default=False, description="After each tool call, name entities that strongly match the call's input"
+    )
     dream: DreamSettings = Field(default_factory=DreamSettings, description="The light and heavy dream tiers")
 
     @model_validator(mode="before")
