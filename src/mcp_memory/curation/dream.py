@@ -28,7 +28,6 @@ from typing import TYPE_CHECKING, cast
 from mcp_memory.config import (
     DREAM_SESSION_ENV,
     get_backup_enabled,
-    get_capture_enabled,
     get_config_path,
     get_db_path,
     get_dream_agent_dir,
@@ -71,8 +70,6 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
     from mcp.server.mcpserver import Context
-
-    from mcp_memory.storage.repositories.capture import CapturedTurn
 
 
 class SpawnResult(dream_status.RunMetrics):
@@ -142,14 +139,6 @@ HEAVY_DREAM_DISALLOWED_TOOLS: tuple[str, ...] = (
     *(f"mcp__memory__{tool}" for tool in MUTATING_TOOLS if tool not in _HEAVY_TIER_ALLOWED),
     *_DISALLOWED_BUILTINS,
 )
-
-# The distill tier may only add observations, so a queued conversation never changes the graph otherwise.
-_DISTILL_TIER_ALLOWED = {"add_observations"}
-DISTILL_DISALLOWED_TOOLS: tuple[str, ...] = (
-    *(f"mcp__memory__{tool}" for tool in MUTATING_TOOLS if tool not in _DISTILL_TIER_ALLOWED),
-    *_DISALLOWED_BUILTINS,
-)
-_DISTILL_MAX_TURNS = 20
 
 # Request header marking calls from a spawned dream agent, so the server can apply dream-only guards.
 DREAM_CALLER_HEADER = "x-mcp-memory-dream"
@@ -228,18 +217,6 @@ DREAM_RITUAL = (
     "'observation' in the reason and the entity's content-hash in the slug, e.g. "
     "'[project/entity-name#a1b2c3d4] - observation demoted: stale'. Emit the single "
     "line 'nothing demoted' if you found no clear candidates."
-)
-
-DISTILL_RITUAL = (
-    "You are a memory distilling agent. Below are finished conversation turns, each a user prompt and the "
-    "assistant's reply. Find the durable facts in them: decisions with their why, gotchas, preferences and "
-    "where things live. Skip chatter, task progress and anything the code or git history already shows. "
-    "Never record secrets, credentials, tokens or personal data. Use the mcp__memory__ search tools to find "
-    "the entity in the turn's project that each fact belongs to, and skip a fact memory already holds. "
-    "Add each fact with add_observations, in the turn's project, and pass provenance 'inferred'. "
-    "Finish with a terse audit summary: exactly one line per fact added, '[project/entity-name] - added: "
-    "<the fact in a few words>'. Emit the single line 'nothing added' if no turn holds a durable fact.\n\n"
-    "Turns:\n{turns}"
 )
 
 _HEAVY_DREAM_PREAMBLE = (
@@ -1091,20 +1068,15 @@ class PassSpec:
     limit: int
     timeout: float
     audit: str = ""
-    turns: str = ""
 
     @property
     def tier(self) -> str:
         """The tier's name."""
-        if self.turns:
-            return "distill"
         return "heavy" if self.heavy else "light"
 
     @property
     def prompt(self) -> str:
         """The tier's ritual prompt with its cap filled in."""
-        if self.turns:
-            return DISTILL_RITUAL.format(turns=self.turns)
         if self.heavy:
             return _heavy_dream_prompt(self.limit, self.audit)
         return DREAM_RITUAL.format(max_votes=self.limit, gc_floor=GC_DOWNVOTE_FLOOR)
@@ -1112,8 +1084,6 @@ class PassSpec:
     @property
     def disallowed(self) -> tuple[str, ...]:
         """The tier's denied tools."""
-        if self.turns:
-            return DISTILL_DISALLOWED_TOOLS
         return HEAVY_DREAM_DISALLOWED_TOOLS if self.heavy else DREAM_DISALLOWED_TOOLS
 
 
@@ -1123,16 +1093,6 @@ async def _run_claude_pass(claude_bin: str, spec: PassSpec) -> SpawnResult:
     rules = load_dream_rules()
 
     def build_command(claude_bin: str, config_path: str, bare: bool) -> list[str]:
-        if spec.turns:
-            return _build_curation_command(
-                claude_bin=claude_bin,
-                model=model,
-                mcp_config_path=config_path,
-                prompt=spec.prompt,
-                disallowed=spec.disallowed,
-                rules=rules,
-                bare=bare,
-            )
         if spec.heavy:
             return build_heavy_dream_command(
                 claude_bin=claude_bin,
@@ -1247,40 +1207,6 @@ async def _run_pass(spec: PassSpec) -> SpawnResult:
 async def run_dream_pass() -> str:
     """Run one downvote-only curation pass in a throwaway agent, returning its audit."""
     result = await _run_pass(PassSpec(heavy=False, limit=get_dream_max_votes(), timeout=get_dream_timeout()))
-    return _remember_metrics(result)
-
-
-def _distill_turns_text(turns: list[CapturedTurn]) -> str:
-    """Render queued turns for the distill prompt."""
-    return "\n\n".join(f"[{turn.project}]\nuser: {turn.prompt}\nassistant: {turn.reply}" for turn in turns)
-
-
-def _read_queued_turns() -> list[CapturedTurn]:
-    db = open_readonly(get_db_path())
-    try:
-        return db.capture.pending(_DISTILL_MAX_TURNS)
-    finally:
-        db.connection.close()
-
-
-def _purge_queued_turns(turns: list[CapturedTurn]) -> None:
-    db = open_writable(get_db_path())
-    try:
-        db.capture.purge([turn.id for turn in turns])
-    finally:
-        db.connection.close()
-
-
-async def run_distill_pass() -> str:
-    """Run one pass that turns queued conversation turns into observations, then clears them, returning its audit."""
-    turns = await asyncio.to_thread(_read_queued_turns)
-    if not turns:
-        return "nothing queued"
-    result = await _run_pass(
-        PassSpec(heavy=False, limit=len(turns), timeout=get_dream_timeout(), turns=_distill_turns_text(turns))
-    )
-    if result["ok"]:
-        await asyncio.to_thread(_purge_queued_turns, turns)
     return _remember_metrics(result)
 
 
@@ -1556,15 +1482,7 @@ _HEAVY_TIER = TierSpec(
     repeat_seconds=86_400.0,
 )
 
-_DISTILL_TIER = TierSpec(
-    name="distill",
-    enabled_getter=lambda: get_capture_enabled(),  # ruff: ignore[unnecessary-lambda]
-    idle_getter=lambda: get_dream_idle_seconds(),  # ruff: ignore[unnecessary-lambda]
-    poll_getter=lambda: get_dream_poll_seconds(),  # ruff: ignore[unnecessary-lambda]
-    run_pass=lambda: run_distill_pass(),  # ruff: ignore[unnecessary-lambda]
-)
-
-_ALL_TIERS = (_LIGHT_TIER, _HEAVY_TIER, _DISTILL_TIER)
+_ALL_TIERS = (_LIGHT_TIER, _HEAVY_TIER)
 
 
 def _enabled_tiers() -> list[TierSpec]:

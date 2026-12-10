@@ -143,9 +143,6 @@ class Settings(BaseSettings):
     allow_subagent_writes: bool = Field(
         default=False, description="Let subagents and teammates run every memory write, not only appends"
     )
-    capture_enabled: bool = Field(
-        default=False, description="Queue each finished conversation turn for the dream agent to distill"
-    )
     dream: DreamSettings = Field(default_factory=DreamSettings, description="The light and heavy dream tiers")
 
     @model_validator(mode="before")
@@ -309,11 +306,6 @@ def get_auto_vote_window_seconds() -> float:
 def get_auto_vote_max_per_day() -> int:
     """Return the per-entity daily cap on deterministic auto-votes, bounding score growth."""
     return load_settings().auto_vote_max_per_day
-
-
-def get_capture_enabled() -> bool:
-    """Return whether finished conversation turns are queued for distillation (opt-in, off by default)."""
-    return load_settings().capture_enabled
 
 
 def get_dream_enabled() -> bool:

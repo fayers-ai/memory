@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING, Any
 
 from starlette.responses import JSONResponse
 
-from mcp_memory.config import get_capture_enabled
 from mcp_memory.curation.audit import audit_graph, propose_plan
 from mcp_memory.curation.dream import heavy_dreaming_runnable
 from mcp_memory.curation.github_issues import IssueStates
@@ -38,7 +37,6 @@ _SURFACE_BUDGET_CHARS = 400
 _SURFACE_OBSERVATION_CHARS = 200
 _SURFACE_MAX_OBSERVATIONS = 3
 _START_PROJECT_RELATIONS = 15
-CAPTURE_MAX_CHARS = 20_000
 
 
 def _safe_project(anchor: Path, basename: str, db: Storage) -> str | None:
@@ -192,13 +190,6 @@ def _surfaced(db: Storage, entity: Entity) -> dict[str, Any]:
     }
 
 
-def _capture_turn(db: Storage, args: dict[str, Any]) -> dict[str, bool]:
-    if not get_capture_enabled():
-        return {"stored": False}
-    stored = db.capture.enqueue(args["project"], args["prompt"][:CAPTURE_MAX_CHARS], args["reply"][:CAPTURE_MAX_CHARS])
-    return {"stored": stored}
-
-
 async def _eval(db: Storage, args: dict[str, Any]) -> dict[str, Any]:
     return asdict(await evaluate_cached_async(db, args["k"], args["since"], args["min_content_tokens"]))
 
@@ -216,7 +207,6 @@ _OPERATIONS: dict[str, Callable[[Storage, dict[str, Any]], Any]] = {
     "dream-heavy": lambda _db, _args: heavy_dreaming_runnable(),
     "recall-triggers": _recall_triggers,
     "surface-relevant": _surface_relevant,
-    "capture-turn": _capture_turn,
 }
 
 

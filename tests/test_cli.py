@@ -1286,7 +1286,7 @@ class TestCmdDream:
             return result  # type: ignore[return-value]
 
         monkeypatch.setattr(dream, "_select_backend", lambda: dream.DreamBackend("pi", fake_run))
-        spec = {"heavy": False, "limit": 5, "timeout": 60.0, "audit": "", "turns": ""}
+        spec = {"heavy": False, "limit": 5, "timeout": 60.0, "audit": ""}
         last_pass = {"ok": True, "tier": "light", "audit_text": "nothing demoted"}
         requests = self._fake_urlopen(
             monkeypatch,
