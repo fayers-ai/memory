@@ -326,7 +326,9 @@ def _with_surfaced(result: HookResult | None, event: Mapping[str, object], scope
     text = " ".join(str(value) for value in parameters.values()) if isinstance(parameters, dict) else ""
     words = re.split(r"[^A-Za-z0-9]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text[:_MAX_MATCHED_CHARS]))
     matches = surface_matches(" ".join(word for word in words if len(word) > 1).lower(), [scope, "global"])
-    taken, fresh = take_surfaced(task_id, observation_hashes(matches), MAX_SURFACED) if matches else ([], [])
+    own = text + " " + str(event.get("tool_result", ""))
+    known = tuple(key for key, row in matches.items() if str(row["entity"]) in own)
+    taken, fresh = take_surfaced(task_id, observation_hashes(matches), MAX_SURFACED, known) if matches else ([], [])
     if note := surface_note(matches, taken, "this tool call's input", fresh=fresh):
         result = result or HookResult()
         result.notes.append(note)

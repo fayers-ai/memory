@@ -2656,6 +2656,20 @@ class TestSurfaceRelevant:
         assert any("match this tool call's input" in note for note in first.notes)
         assert repeat is None or not any("task/visualise-rebuild" in note for note in repeat.notes)
 
+    def test_an_entity_named_in_the_tool_result_is_not_noted_again(self, live_plugin: MemoryPlugin) -> None:
+        set_scope("t1", "proj")
+        params = {"command": "visualise rebuild"}
+        result = live_plugin.on_hook(
+            "PostToolUse",
+            task_id="t1",
+            tool_name="execute_command",
+            parameters=params,
+            tool_result="found task/visualise-rebuild",
+        )
+        later = live_plugin.on_hook("PostToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        assert result is None or not any("task/visualise-rebuild" in note for note in result.notes)
+        assert later is None or not any("task/visualise-rebuild" in note for note in later.notes)
+
     @pytest.mark.parametrize(
         "extra",
         [
