@@ -30,15 +30,11 @@ class TestContextAnchors:
             (lambda: tracker.tick_turn("t1"), lambda: tracker.tick_turn("t1", 0) > 0),
             (lambda: tracker.mark_flag("t1", "wide"), lambda: tracker.has_flag("t1", "wide")),
             (
-                lambda: tracker.mark_scope_blocked("t1", "repo-a"),
-                lambda: tracker.has_scope_blocked("t1", "repo-a"),
-            ),
-            (
                 lambda: tracker.take_unseen("t1", "recalled", ["h1"], 1),
                 lambda: not tracker.take_unseen("t1", "recalled", ["h1"], 1),
             ),
         ],
-        ids=["count", "turn", "flag", "scope_blocked", "seen"],
+        ids=["count", "turn", "flag", "seen"],
     )
     def test_context_state_is_forgotten_once_its_anchor_leaves_the_context(
         self, record: Callable[[], object], recorded: Callable[[], bool]
@@ -60,8 +56,12 @@ class TestContextAnchors:
             (lambda: tracker.mark_flag("t1", "wrote", per_session=True), lambda: tracker.has_flag("t1", "wrote")),
             (lambda: tracker.mark_edited("t1"), lambda: tracker.has_edited("t1")),
             (lambda: tracker.claim_edit_path("t1", "a.py"), lambda: not tracker.claim_edit_path("t1", "b.py")),
+            (
+                lambda: tracker.mark_scope_blocked("t1", "repo-a"),
+                lambda: tracker.has_scope_blocked("t1", "repo-a"),
+            ),
         ],
-        ids=["scope", "session_flag", "edited", "edit_path"],
+        ids=["scope", "session_flag", "edited", "edit_path", "scope_blocked"],
     )
     def test_session_state_survives_a_rewind_past_it(
         self, record: Callable[[], object], recorded: Callable[[], bool]
