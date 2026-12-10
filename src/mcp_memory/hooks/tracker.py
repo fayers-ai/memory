@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import contextlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 import hashlib
 import json
 import logging
@@ -79,6 +79,11 @@ _MAX_CONTEXT_LAYERS = 50
 
 class _BoundedStore(PluginStateStore[_ContextState]):
     """A context store that keeps only its newest entries and each entry's newest layers."""
+
+    def _parse(self, entry: dict[str, Any]) -> _ContextState:
+        """Build the state from a raw entry, ignoring fields an older tracker stored."""
+        known = {item.name for item in fields(_ContextState)}
+        return super()._parse({name: value for name, value in entry.items() if name in known})
 
     @contextlib.contextmanager
     def _locked(self) -> Generator[dict[str, dict[str, Any]], None, None]:
