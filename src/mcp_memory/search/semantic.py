@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
 DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
 _BATCH = 64
+_ONNX_BATCH = 8
 _POOL = 100
 _RRF_OFFSET = 60
 EMBED_THREADS = 4
@@ -53,8 +54,8 @@ def fastembed_embedder(model: str = DEFAULT_MODEL, threads: int | None = None) -
         from fastembed import TextEmbedding  # ruff: ignore[import-outside-top-level] - optional extra
     except ImportError as error:
         raise SystemExit("semantic search needs the extra: uv tool install 'mcp-memory[semantic]'") from error
-    engine = TextEmbedding(model_name=model, threads=threads)
-    return lambda texts: [vector.tolist() for vector in engine.embed(texts)]
+    engine = TextEmbedding(model_name=model, threads=threads, enable_cpu_mem_arena=False)
+    return lambda texts: [vector.tolist() for vector in engine.embed(texts, batch_size=_ONNX_BATCH)]
 
 
 @functools.cache

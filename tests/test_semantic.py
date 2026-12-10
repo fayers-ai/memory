@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import sys
 import threading
 import time
+import types
 from typing import TYPE_CHECKING
+
+import numpy as np
+import pytest
 
 from mcp_memory.search import semantic
 
@@ -164,3 +169,20 @@ def test_search_skips_embedding_while_another_embedder_holds_the_lock(store: Sto
     assert calls == []
     semantic.fused_names(store, counting, "m", "p", "kafka", limit=2)
     assert semantic.embed_entities(store, _embedder, "m") == 0
+
+
+def test_fastembed_embedder_runs_small_batches_without_the_onnx_memory_arena(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: dict[str, dict[str, object]] = {}
+
+    class FakeTextEmbedding:
+        def __init__(self, **options: object) -> None:
+            calls["init"] = options
+
+        def embed(self, texts: list[str], **options: object) -> list[np.ndarray]:
+            calls["embed"] = options
+            return [np.zeros(1) for _ in texts]
+
+    monkeypatch.setitem(sys.modules, "fastembed", types.SimpleNamespace(TextEmbedding=FakeTextEmbedding))
+    semantic.fastembed_embedder("m", threads=2)(["a"])
+    assert calls["init"]["enable_cpu_mem_arena"] is False
+    assert calls["embed"]["batch_size"] <= 8
