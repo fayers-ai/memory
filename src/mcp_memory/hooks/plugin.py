@@ -47,6 +47,7 @@ from mcp_memory.hooks.review_tracker import (
     reset as reset_review,
     should_nudge,
 )
+from mcp_memory.hooks.scope import entity_exists, find_git_root, main_checkout
 from mcp_memory.hooks.tracker import (
     begin_prompt,
     claim_edit_path,
@@ -345,26 +346,13 @@ def _is_memory_read(tool_name: str, parameters: dict[str, object]) -> bool:
     return _resolve_memory_tool(tool_name, parameters) in _MEMORY_READ_TOOL_NAMES
 
 
-def _find_git_root(file_path: str) -> Path | None:
-    """Return the nearest ancestor directory containing a .git entry, or None.
-
-    The home directory is never a repository root (it may hold a dotfiles repo).
-    """
-    current = Path(file_path).resolve()
-    if current.is_file():
-        current = current.parent
-    home = Path.home().resolve()
-    while current not in {current.parent, home}:
-        if (current / ".git").exists():
-            return current
-        current = current.parent
-    return None
-
-
 def _find_project_from_path(file_path: str) -> str | None:
-    """Derive a project name by walking up from a file path to find a .git directory."""
-    root = _find_git_root(file_path)
-    return root.name if root else None
+    """Derive a project name from a path's git root, or its main checkout's for a linked worktree."""
+    if (root := find_git_root(file_path)) is None:
+        return None
+    if main := main_checkout(root):
+        return resolve_project_for_path(str(main)) or main.name
+    return root.name
 
 
 def _resolve_anchor(path: str) -> tuple[Path, str] | None:
@@ -377,9 +365,10 @@ def _resolve_anchor(path: str) -> tuple[Path, str] | None:
     sibling package under it resolves to one project scope. Markers come from the
     environment and from plugins implementing MemorySpec.memory_workspace_markers.
     """
-    git_root = _find_git_root(path)
+    git_root = find_git_root(path)
     if git_root is None:
         return None
+    git_root = main_checkout(git_root) or git_root
     anchor = git_root
     markers = set(get_workspace_markers()).union(*collect_contributions(MemorySpec.memory_workspace_markers, frozenset))
     if markers:
@@ -404,7 +393,7 @@ def _registration_target(workspace_roots: list[str]) -> tuple[Path, str] | None:
     if resolve_project_for_path(cwd) is not None:
         return None
     resolved = _resolve_anchor(cwd)
-    if resolved is None or resolved[0] == Path.home().resolve():
+    if resolved is None or resolved[0] == Path.home().resolve() or resolve_project_for_path(str(resolved[0])):
         return None
     return resolved
 
@@ -645,6 +634,10 @@ def _check_memory_scope(
     """Block the first memory write to each wrong project scope, and let its repeat through."""
     target = _extract_memory_project(tool_name, parameters)
     if not target or target == "global" or project_scope in {"unknown", target} or has_scope_blocked(task_id, target):
+        return None
+    if _resolve_memory_tool(tool_name, parameters) == "add_observations" and entity_exists(
+        target, str(_parse_mcp_arguments(tool_name, parameters).get("entityName", "")), _LIVENESS_TIMEOUT_SECONDS
+    ):
         return None
     mark_scope_blocked(task_id, target)
     return HookResult(block=_SCOPE_MISMATCH_WARNING.format(target=target, detected=project_scope))

@@ -213,6 +213,7 @@ async def _eval(db: Storage, args: dict[str, Any]) -> dict[str, Any]:
 _OPERATIONS: dict[str, Callable[[Storage, dict[str, Any]], Any]] = {
     "project-paths": lambda db, _args: get_project_paths(db),
     "group-members": lambda db, args: db.projects.group_members(args["project"]),
+    "entity-exists": lambda db, args: db.entities.exists_in(args["name"], args["project"]),
     "recent-memory": lambda db, args: _recent_memory(db, args["project"], args["left"]),
     "register-workspace": _register_workspace,
     "audit": _audit,
