@@ -532,8 +532,3 @@ def get_strict_policy_enabled() -> bool:
     explicitly opts into tighter scope and relation constraints.
     """
     return load_settings().strict_policy
-
-
-def get_no_service() -> bool:
-    """Return whether the CLI leaves launchd and systemd alone."""
-    return load_settings().no_service

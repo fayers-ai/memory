@@ -70,7 +70,6 @@ _FILE_SETTINGS = [
     ("get_archive_enabled", "archive_enabled", True, False),
     ("get_gc_enabled", "gc_enabled", False, True),
     ("get_strict_policy_enabled", "strict_policy", False, True),
-    ("get_no_service", "no_service", False, True),
 ]
 
 
