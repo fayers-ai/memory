@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      230 |        5 |     98% |156, 338-339, 473, 489 |
+| src/mcp\_memory/config.py                            |      230 |        4 |     98% |156, 338-339, 473 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      657 |       15 |     98% |321, 434-436, 446-448, 760, 765, 810, 902, 1042-1043, 1391-1392 |
@@ -28,7 +28,7 @@
 | src/mcp\_memory/hooks/plugin.py                      |      573 |       27 |     95% |200-201, 320, 322, 350, 501, 757-758, 763-771, 793, 836, 916, 919-921, 942, 949-953, 1019 |
 | src/mcp\_memory/hooks/recall.py                      |      204 |        5 |     98% |98, 138, 158, 163, 225 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
-| src/mcp\_memory/hooks/tracker.py                     |      185 |        0 |    100% |           |
+| src/mcp\_memory/hooks/tracker.py                     |      181 |        0 |    100% |           |
 | src/mcp\_memory/migrations/\_\_init\_\_.py           |        0 |        0 |    100% |           |
 | src/mcp\_memory/migrations/runner.py                 |       32 |        4 |     88% |     24-27 |
 | src/mcp\_memory/migrations/schema.py                 |       23 |        0 |    100% |           |
@@ -165,7 +165,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22232** |  **524** | **98%** |           |
+| **TOTAL**                                            | **22228** |  **523** | **98%** |           |
 
 
 ## Setup coverage badge
