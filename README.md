@@ -37,7 +37,7 @@
 | src/mcp\_memory/search/dedupe.py                     |       35 |        1 |     97% |        45 |
 | src/mcp\_memory/search/semantic.py                   |       57 |        6 |     89% |     34-39 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      748 |       39 |     95% |105-106, 148, 179, 463-465, 476-477, 579, 589, 631, 644, 738-740, 744, 849-850, 880-881, 889, 897, 913-914, 1002-1003, 1017-1018, 1218-1219, 1367, 1781-1782, 1830-1834, 1838 |
+| src/mcp\_memory/server.py                            |      748 |       39 |     95% |105-106, 148, 179, 463-465, 476-477, 576, 586, 628, 641, 735-737, 741, 846-847, 877-878, 886, 894, 910-911, 999-1000, 1014-1015, 1215-1216, 1364, 1778-1779, 1827-1831, 1835 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -50,14 +50,14 @@
 | src/mcp\_memory/storage/operations/transfer.py       |      133 |        1 |     99% |       233 |
 | src/mcp\_memory/storage/pure/\_\_init\_\_.py         |        0 |        0 |    100% |           |
 | src/mcp\_memory/storage/pure/ranking.py              |       35 |        0 |    100% |           |
-| src/mcp\_memory/storage/pure/rows.py                 |       71 |        4 |     94% |59, 67, 72, 82 |
+| src/mcp\_memory/storage/pure/rows.py                 |       73 |        4 |     95% |64, 72, 77, 87 |
 | src/mcp\_memory/storage/pure/sql.py                  |       22 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/\_\_init\_\_.py |        0 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/capture.py      |       24 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/entities.py     |      204 |        8 |     96% |60, 65, 134-136, 138, 225, 286 |
 | src/mcp\_memory/storage/repositories/observations.py |      180 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/projects.py     |      125 |        1 |     99% |       157 |
-| src/mcp\_memory/storage/repositories/relations.py    |       84 |        1 |     99% |       145 |
+| src/mcp\_memory/storage/repositories/relations.py    |       88 |        1 |     99% |       157 |
 | src/mcp\_memory/storage/repositories/telemetry.py    |       49 |        1 |     98% |        75 |
 | src/mcp\_memory/storage/services/\_\_init\_\_.py     |        0 |        0 |    100% |           |
 | src/mcp\_memory/storage/services/fts.py              |       11 |        0 |    100% |           |
@@ -150,7 +150,7 @@
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
 | tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
 | tests/test\_semantic.py                              |       42 |        0 |    100% |           |
-| tests/test\_server.py                                |     1263 |        1 |     99% |      2086 |
+| tests/test\_server.py                                |     1272 |        1 |     99% |      2097 |
 | tests/test\_server\_http.py                          |      121 |        0 |    100% |           |
 | tests/test\_shared\_tool\_paths.py                   |       66 |        0 |    100% |           |
 | tests/test\_telemetry.py                             |      470 |        1 |     99% |       810 |
@@ -165,7 +165,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22372** |  **525** | **98%** |           |
+| **TOTAL**                                            | **22387** |  **525** | **98%** |           |
 
 
 ## Setup coverage badge
