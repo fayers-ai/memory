@@ -2742,6 +2742,13 @@ class TestSurfaceRelevant:
         row = {"project": "proj", "entity": "task/a", "status": "", "content": "Fact.", "observations": ["Fact."]}
         assert "  - Fact." in str(surface_note({"proj:task/a": row}, ["proj:task/a"]))
 
+    def test_the_note_names_the_required_arguments_of_the_read_calls(self) -> None:
+        row = {"project": "proj", "entity": "task/a", "status": "", "content": "Fact.", "observations": ["Fact."]}
+        note = str(surface_note({"proj:task/a": row}, ["proj:task/a"]))
+        assert "search_nodes(project, query)" in note
+        assert "get_entity_with_relations(project, name)" in note
+        assert "set_entity_status(project, name, status)" in note
+
     def test_a_prompt_updates_the_tracker_context_once(self, live_plugin: MemoryPlugin) -> None:
         set_scope("t1", "proj")
         with (
