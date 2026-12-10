@@ -37,6 +37,8 @@ _BLAMED_COMMIT = re.compile(r"^([0-9a-f]{40,64}) \d+ \d+", re.MULTILINE)
 _SEARCH_BLOCK = re.compile(r"------- SEARCH\n(.*?)\n=======", re.DOTALL)
 _SURFACE_CANDIDATES = 10
 _CODEMODE_CALL = re.compile(r"\btools\s*\.\s*[A-Za-z_$][\w$]*\s*\(")
+_TOOL_NAME = re.compile(r"\btools\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$]+)['\"`]\s*\])")
+_TOOLS_DESTRUCTURE = re.compile(r"\{([^{}]*)\}\s*=\s*tools\b")
 _QUOTES = "'\"`"
 _RECALL_BLOCK = (
     "RECALLED MEMORY: this call matches a recall trigger. Check the call against these observations,"
@@ -109,6 +111,19 @@ def _call_end(code: str, start: int) -> int:
 def _codemode_calls(code: str) -> str:
     """Return a codemode script's `tools.<name>(...)` call sites, one per line, without the rest of its code."""
     return "\n".join(code[call.start() : _call_end(code, call.end())] for call in _CODEMODE_CALL.finditer(code))
+
+
+def codemode_tool_names(code: str) -> str:
+    """Return the tool names a codemode script reaches through `tools`, one per line, without their arguments.
+
+    That covers `tools.<name>`, `tools["<name>"]` and destructuring `tools`, outside the arguments of a call.
+    """
+    calls = [(call.end(), _call_end(code, call.end())) for call in _CODEMODE_CALL.finditer(code)]
+    outside = [m for m in _TOOL_NAME.finditer(code) if not any(start <= m.start() < end for start, end in calls)]
+    destructured = (
+        key.split(":")[0].strip() for block in _TOOLS_DESTRUCTURE.finditer(code) for key in block[1].split(",")
+    )
+    return "\n".join([*(m[1] or m[2] for m in outside), *destructured])
 
 
 def _turn_text(event: Mapping[str, object]) -> str:

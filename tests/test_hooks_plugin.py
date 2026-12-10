@@ -2269,6 +2269,7 @@ class TestFileEditsReducedWeight:
         [
             "await tools.mcp__semble__search({})",
             'await describeTool("mcp__memory__add_observations"); await tools.mcp__semble__search({})',
+            'await tools.bash({command: "echo mcp__memory__add_observations"})',
         ],
     )
     def test_wrapper_tool_is_gated_and_counted_as_one_call(self, plugin: MemoryPlugin, code: str) -> None:
@@ -2288,11 +2289,25 @@ class TestFileEditsReducedWeight:
         mock_increment.assert_called_once_with("t1")
 
     @pytest.mark.parametrize("tool_name", ["codemode", "run_script"])
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "await tools.mcp__memory__add_observations({})",
+            'await tools["mcp__memory__add_observations"]({})',
+            "const add = tools.mcp__memory__add_observations; await add({})",
+            "const { mcp__memory__add_observations: add } = tools; await add({})",
+        ],
+    )
     def test_wrapper_tool_naming_a_memory_write_is_neither_gated_nor_counted(
-        self, settings: Callable[..., None], plugin: MemoryPlugin, monkeypatch: pytest.MonkeyPatch, tool_name: str
+        self,
+        settings: Callable[..., None],
+        plugin: MemoryPlugin,
+        monkeypatch: pytest.MonkeyPatch,
+        tool_name: str,
+        code: str,
     ) -> None:
         settings(wrapper_tools=["batch", "run_script"])
-        parameters = {"code": "await tools.mcp__memory__add_observations({})"}
+        parameters = {"code": code}
         with (
             patch("mcp_memory.hooks.plugin.should_block", return_value=True),
             patch("mcp_memory.hooks.plugin._is_memory_server_reachable", return_value=True),
