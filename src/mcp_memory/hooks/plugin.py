@@ -36,7 +36,7 @@ from mcp_memory.config import (
     is_server_reachable,
     load_settings,
 )
-from mcp_memory.hooks.capture import turn_capture_reply
+from mcp_memory.hooks.capture import turn_capture_pairs
 from mcp_memory.hooks.recall import MAX_SURFACED, codemode_tool_names, recall, surface_matches, surface_note
 from mcp_memory.hooks.review_tracker import (
     record_write,
@@ -889,10 +889,10 @@ class MemoryPlugin(HooksPlugin):
             or is_subagent(kwargs)
         ):
             return
-        if reply := turn_capture_reply(task_id, transcript_path):
+        for turn_prompt, reply in turn_capture_pairs(task_id, transcript_path, prompt):
             args = {
                 "project": _task_scope(task_id, _str_list(kwargs.get("workspace_roots", []))),
-                "prompt": prompt,
+                "prompt": turn_prompt,
                 "reply": reply,
             }
             with contextlib.suppress(api_client.ApiError):
