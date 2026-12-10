@@ -24,10 +24,10 @@
 | src/mcp\_memory/db/provenance\_backfill.py           |       26 |        0 |    100% |           |
 | src/mcp\_memory/db/relocate.py                       |       73 |        3 |     96% | 37-38, 49 |
 | src/mcp\_memory/hooks/\_\_init\_\_.py                |        0 |        0 |    100% |           |
-| src/mcp\_memory/hooks/plugin.py                      |      556 |       26 |     95% |204-205, 326, 328, 495, 755-756, 761-769, 791, 834, 891, 894-896, 916, 923-927, 993 |
+| src/mcp\_memory/hooks/plugin.py                      |      556 |       26 |     95% |204-205, 326, 328, 495, 758-759, 764-772, 794, 837, 894, 897-899, 919, 926-930, 996 |
 | src/mcp\_memory/hooks/recall.py                      |      230 |        5 |     98% |101, 154, 174, 179, 241 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
-| src/mcp\_memory/hooks/scope.py                       |       24 |        1 |     96% |        17 |
+| src/mcp\_memory/hooks/scope.py                       |       29 |        1 |     97% |        17 |
 | src/mcp\_memory/hooks/tracker.py                     |      193 |        0 |    100% |           |
 | src/mcp\_memory/migrations/\_\_init\_\_.py           |        0 |        0 |    100% |           |
 | src/mcp\_memory/migrations/runner.py                 |       32 |        4 |     88% |     24-27 |
@@ -55,7 +55,7 @@
 | src/mcp\_memory/storage/pure/rows.py                 |       73 |        4 |     95% |64, 72, 77, 87 |
 | src/mcp\_memory/storage/pure/sql.py                  |       22 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/\_\_init\_\_.py |        0 |        0 |    100% |           |
-| src/mcp\_memory/storage/repositories/entities.py     |      204 |        8 |     96% |60, 65, 134-136, 138, 225, 286 |
+| src/mcp\_memory/storage/repositories/entities.py     |      207 |        8 |     96% |60, 65, 134-136, 138, 238, 299 |
 | src/mcp\_memory/storage/repositories/observations.py |      180 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/projects.py     |      125 |        1 |     99% |       157 |
 | src/mcp\_memory/storage/repositories/relations.py    |       88 |        1 |     99% |       157 |
@@ -83,7 +83,7 @@
 | src/mcp\_memory/util/path\_resolver.py               |       22 |        1 |     95% |        15 |
 | src/mcp\_memory/web/\_\_init\_\_.py                  |        0 |        0 |    100% |           |
 | src/mcp\_memory/web/activity.py                      |      113 |        3 |     97% |153-154, 204 |
-| src/mcp\_memory/web/api.py                           |      132 |        5 |     96% |81, 210, 241, 245-246 |
+| src/mcp\_memory/web/api.py                           |      132 |        5 |     96% |81, 210, 242, 246-247 |
 | src/mcp\_memory/web/api\_client.py                   |       21 |        3 |     86% | 28, 32-33 |
 | src/mcp\_memory/web/dream\_routes.py                 |       51 |        9 |     82% |27-28, 52, 55, 66, 69, 75, 79, 81 |
 | src/mcp\_memory/web/visualise.py                     |      226 |        5 |     98% |182, 261-262, 357, 361 |
@@ -121,7 +121,7 @@
 | tests/eval/test\_size\_baseline.py                   |       41 |        0 |    100% |           |
 | tests/hooks/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
 | tests/hooks/test\_scope\_paths.py                    |       39 |        0 |    100% |           |
-| tests/hooks/test\_wrong\_scope.py                    |       35 |        0 |    100% |           |
+| tests/hooks/test\_wrong\_scope.py                    |       46 |        0 |    100% |           |
 | tests/naming\_check.py                               |      105 |      105 |      0% |    12-162 |
 | tests/service/\_\_init\_\_.py                        |        0 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                |       21 |        0 |    100% |           |
@@ -168,7 +168,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22412** |  **576** | **97%** |           |
+| **TOTAL**                                            | **22431** |  **576** | **97%** |           |
 
 
 ## Setup coverage badge
