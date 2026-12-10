@@ -54,7 +54,7 @@
 | src/mcp\_memory/storage/pure/sql.py                  |       22 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/\_\_init\_\_.py |        0 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/capture.py      |       24 |        0 |    100% |           |
-| src/mcp\_memory/storage/repositories/entities.py     |      203 |        8 |     96% |60, 65, 133-135, 137, 224, 285 |
+| src/mcp\_memory/storage/repositories/entities.py     |      204 |        8 |     96% |60, 65, 134-136, 138, 225, 286 |
 | src/mcp\_memory/storage/repositories/observations.py |      180 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/projects.py     |      125 |        1 |     99% |       157 |
 | src/mcp\_memory/storage/repositories/relations.py    |       84 |        1 |     99% |       145 |
@@ -129,7 +129,7 @@
 | tests/test\_capture.py                               |       33 |        0 |    100% |           |
 | tests/test\_cli.py                                   |     1201 |        1 |     99% |      1729 |
 | tests/test\_config.py                                |      170 |        0 |    100% |           |
-| tests/test\_database.py                              |     2251 |        1 |     99% |       665 |
+| tests/test\_database.py                              |     2253 |        1 |     99% |       665 |
 | tests/test\_db\_access.py                            |       13 |        0 |    100% |           |
 | tests/test\_docs\_parity.py                          |       23 |        0 |    100% |           |
 | tests/test\_dream.py                                 |     1067 |        5 |     99% |573-574, 693, 1252, 1311 |
@@ -165,7 +165,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22228** |  **523** | **98%** |           |
+| **TOTAL**                                            | **22231** |  **523** | **98%** |           |
 
 
 ## Setup coverage badge
