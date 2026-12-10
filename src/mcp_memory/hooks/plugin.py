@@ -37,6 +37,7 @@ from mcp_memory.config import (
 from mcp_memory.hooks.recall import (
     MAX_SURFACED,
     codemode_tool_names,
+    observation_hashes,
     recall,
     surface_matches,
     surface_note,
@@ -904,8 +905,8 @@ class MemoryPlugin(HooksPlugin):
         if message.strip():
             matches = surface_matches(message, [scope, "global"])
             work = (_WIDE_WORK, _WROTE_TASK, _STOP_BLOCKED)
-            taken = begin_prompt(task_id, work, list(matches), MAX_SURFACED)
-            if surfaced := surface_note(matches, taken):
+            taken, fresh = begin_prompt(task_id, work, observation_hashes(matches), MAX_SURFACED)
+            if surfaced := surface_note(matches, taken, fresh=fresh):
                 notes.append(surfaced)
         if should_nudge() and not _server_runs_heavy_dreams():
             reset_review()

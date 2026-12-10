@@ -205,6 +205,7 @@ def _surfaced(db: Storage, project: str, entity: Entity, terms: set[str]) -> dic
         "observations": [
             textwrap.shorten(observation.content, _SURFACE_OBSERVATION_CHARS, placeholder="...") for observation in kept
         ],
+        "hashes": [observation.content_hash for observation in kept],
         "omitted": len(full.observations) - len(kept),
     }
 
