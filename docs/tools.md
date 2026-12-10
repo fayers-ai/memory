@@ -23,7 +23,7 @@ Reads sort observations by vote and trim them to the character budget. Each obse
 | Tool | What it does |
 |---|---|
 | `create_entities` | Create entities with observations. Fails if a name exists. Every type except `project` needs a relation. Each entity may set `provenance` |
-| `add_observations` | Append to an entity. Skips duplicates. Takes `provenance` and `triggers` |
+| `add_observations` | Append to an entity. Skips exact duplicates. Stores near-identical text (word overlap, not rewording) and reports it in `likely_duplicates` as `{hash, observation, repeats_hash, repeats}`. Takes `provenance` and `triggers` |
 | `edit_observation` | Edit one observation by hash, keeping its votes. `oldText`/`newText` edits part of it. Keeps provenance and triggers unless you pass them |
 | `delete_observations` | Soft-delete by text or hash. Returns the count and hashes |
 | `restore_observations` | Undo `delete_observations`, `trim_observations_to_outcome` or `merge_observations`. Skips a hash that has a live copy. Returns the count and hashes |
