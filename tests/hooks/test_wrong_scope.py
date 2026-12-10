@@ -12,6 +12,7 @@ import pytest
 from mcp_memory import server
 from mcp_memory.hooks.plugin import MemoryPlugin
 from mcp_memory.hooks.tracker import get_scope
+from mcp_memory.models import Relation
 
 if TYPE_CHECKING:
     from mcp_memory.storage import Storage
@@ -33,6 +34,34 @@ def test_an_append_to_an_entity_in_another_project_passes_only_when_it_exists(
     store.entities.create("other", [{"name": "task/t", "entityType": "task", "observations": ["start"]}])
     (tmp_path / "repo" / ".git").mkdir(parents=True)
     arguments = {"project": "other", "entityName": entity, "observations": ["more"]}
+    result = _start(tmp_path / "repo").on_hook(
+        "PreToolUse",
+        task_id="t1",
+        tool_name="use_mcp_tool",
+        parameters={"tool_name": "add_observations", "arguments": json.dumps(arguments)},
+    )
+    assert (result is not None and result.block is not None) == blocked
+
+
+@pytest.mark.parametrize(
+    ("source", "target", "blocked"),
+    [("repo", "other", False), ("other", "repo", False), ("repo", "elsewhere", True)],
+)
+def test_a_write_to_another_project_passes_when_a_relation_links_the_two_projects(
+    live_server: None,
+    store: Storage,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    source: str,
+    target: str,
+    blocked: bool,
+) -> None:
+    monkeypatch.setattr(server, "_db", store)
+    for name in ("repo", "other", "elsewhere"):
+        store.entities.create(name, [{"name": f"project/{name}", "entityType": "project", "observations": ["p"]}])
+    store.relations.create(source, [Relation(f"project/{source}", f"project/{target}", "uses", target_project=target)])
+    (tmp_path / "repo" / ".git").mkdir(parents=True)
+    arguments = {"project": "other", "entityName": "task/missing", "observations": ["more"]}
     result = _start(tmp_path / "repo").on_hook(
         "PreToolUse",
         task_id="t1",
