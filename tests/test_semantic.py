@@ -86,3 +86,36 @@ def test_search_in_given_name_order_hydrates_those_entities(store: Storage) -> N
     result = store.reads.search("p", "ignored", ordered_names=["Garden", "Broker"])
 
     assert [entity.name for entity in result["entities"]] == ["Garden", "Broker"]
+
+
+def test_fused_names_embeds_new_and_changed_entities_first(store: Storage) -> None:
+    _seed(store)
+    semantic.fused_names(store, _embedder, "m", "p", "kafka", limit=2)
+    store.observations.add("p", "Garden", ["kafka kafka kafka kafka"])
+
+    semantic.fused_names(store, _embedder, "m", "p", "kafka", limit=2)
+
+    assert semantic.embed_entities(store, _embedder, "m") == 0
+
+
+def test_fused_names_skips_the_embed_scan_while_the_database_is_unchanged(store: Storage) -> None:
+    _seed(store)
+    semantic.fused_names(store, _embedder, "m", "p", "kafka", limit=2)
+    calls: list[list[str]] = []
+
+    def counting(texts: list[str]) -> list[list[float]]:
+        calls.append(texts)
+        return _embedder(texts)
+
+    semantic.fused_names(store, counting, "m", "p", "kafka", limit=2)
+
+    assert calls == [["kafka"]]
+
+
+def test_fused_names_embeds_only_entities_of_its_project(store: Storage) -> None:
+    _seed(store)
+    store.entities.create("q", [{"name": "Other", "entityType": "note", "observations": ["kafka"]}])
+
+    semantic.fused_names(store, _embedder, "m", "p", "kafka", limit=2)
+
+    assert semantic.embed_entities(store, _embedder, "m") == 1
