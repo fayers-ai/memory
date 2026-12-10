@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      230 |        4 |     98% |156, 338-339, 473 |
+| src/mcp\_memory/config.py                            |      230 |        5 |     98% |156, 338-339, 473, 489 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      657 |       15 |     98% |321, 434-436, 446-448, 760, 765, 810, 902, 1042-1043, 1391-1392 |
@@ -35,9 +35,10 @@
 | src/mcp\_memory/models.py                            |      101 |        1 |     99% |        98 |
 | src/mcp\_memory/search/\_\_init\_\_.py               |        0 |        0 |    100% |           |
 | src/mcp\_memory/search/dedupe.py                     |       35 |        1 |     97% |        45 |
+| src/mcp\_memory/search/near\_duplicates.py           |       49 |        1 |     98% |        87 |
 | src/mcp\_memory/search/semantic.py                   |       82 |        6 |     93% |     44-49 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      748 |       39 |     95% |105-106, 148, 179, 463-465, 476-477, 576, 586, 628, 641, 735-737, 741, 846-847, 877-878, 886, 894, 910-911, 999-1000, 1014-1015, 1215-1216, 1364, 1778-1779, 1827-1831, 1835 |
+| src/mcp\_memory/server.py                            |      749 |       39 |     95% |106-107, 149, 180, 467-469, 480-481, 580, 590, 632, 645, 739-741, 745, 850-851, 881-882, 890, 898, 914-915, 1003-1004, 1018-1019, 1219-1220, 1368, 1784-1785, 1833-1837, 1841 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -150,7 +151,7 @@
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
 | tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
 | tests/test\_semantic.py                              |       62 |        0 |    100% |           |
-| tests/test\_server.py                                |     1272 |        1 |     99% |      2097 |
+| tests/test\_server.py                                |     1309 |        1 |     99% |      2097 |
 | tests/test\_server\_http.py                          |      121 |        0 |    100% |           |
 | tests/test\_shared\_tool\_paths.py                   |       66 |        0 |    100% |           |
 | tests/test\_telemetry.py                             |      470 |        1 |     99% |       810 |
@@ -165,7 +166,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22432** |  **525** | **98%** |           |
+| **TOTAL**                                            | **22519** |  **527** | **98%** |           |
 
 
 ## Setup coverage badge
