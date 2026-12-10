@@ -19,7 +19,10 @@ from mcp_memory import server
 from mcp_memory.config import get_max_observation_chars
 from mcp_memory.curation import dream
 from mcp_memory.models import Relation
-from mcp_memory.search import semantic
+from mcp_memory.search import (
+    embedder as search_embedder,
+    semantic,
+)
 from mcp_memory.server import _GLOBAL_PROJECT, _ensure_project_root, _validate_and_extract_relations
 from mcp_memory.storage.pure.rows import hash_observation
 from mcp_memory.util.path_resolver import normalize_path
@@ -1701,10 +1704,10 @@ class TestSearchTools:
             ],
         )
         semantic.embed_entities(server_db, embedder, semantic.DEFAULT_MODEL)
-        monkeypatch.setattr(server, "_embedder", lambda: embedder)
+        monkeypatch.setattr(semantic, "query_embedder", lambda: embedder)
 
         assert [e["name"] for e in tools.search_nodes("proj", "kafka retention")["entities"]] == ["lexical"]
-        monkeypatch.setattr(server, "get_semantic_enabled", lambda: True)
+        monkeypatch.setattr(search_embedder, "get_semantic_enabled", lambda: True)
         found = tools.search_nodes("proj", "kafka retention")["entities"]
         assert {e["name"] for e in found} == {"lexical", "dense"}
 

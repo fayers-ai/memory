@@ -8,6 +8,7 @@ Blended search fuses the lexical and dense rankings with reciprocal rank fusion.
 from __future__ import annotations
 
 from collections.abc import Callable
+import functools
 import hashlib
 from typing import TYPE_CHECKING
 import weakref
@@ -28,6 +29,8 @@ _BATCH = 64
 _POOL = 100
 _RRF_OFFSET = 60
 QUERY_THREADS = 4
+# The lowest cosine similarity at which a dense-only match is surfaced. `just bench-surface` measures it.
+SURFACE_MIN_COSINE = 0.85
 
 Embedder = Callable[[list[str]], list[list[float]]]
 _Vectors = tuple[list[str], np.ndarray]
@@ -47,6 +50,12 @@ def fastembed_embedder(model: str = DEFAULT_MODEL, threads: int | None = None) -
         raise SystemExit("semantic search needs the extra: uv tool install 'mcp-memory[semantic]'") from error
     engine = TextEmbedding(model_name=model, threads=threads)
     return lambda texts: [vector.tolist() for vector in engine.embed(texts)]
+
+
+@functools.cache
+def query_embedder() -> Embedder:
+    """Return the process-wide query embedder for the default model, loading it on first use."""
+    return fastembed_embedder(threads=QUERY_THREADS)
 
 
 def _unit_blobs(embedder: Embedder, texts: list[str]) -> list[bytes]:
@@ -122,6 +131,23 @@ def dense_search(
     scores = np.einsum("ij,j->i", matrix, np.frombuffer(_unit_blobs(embedder, [query])[0], dtype=np.float32))
     best = np.argsort(-scores)[:limit]
     return [(names[i], float(scores[i])) for i in best]
+
+
+def surface_names(
+    db: Storage, embedder: Embedder, model: str, projects: list[str], message: str, *, limit: int
+) -> list[tuple[str, str]]:
+    """Return up to ``limit`` (project, name) pairs nearest ``message`` at ``SURFACE_MIN_COSINE`` or more, best first.
+
+    A project with no vectors yet is skipped, not embedded, so a call stays fast until ``mcp-memory embed`` runs.
+    """
+    hits: list[tuple[float, str, str]] = []
+    for project in projects:
+        if not _project_vectors(db, model, project)[0]:
+            continue
+        _refresh_project(db, embedder, model, project)
+        found = dense_search(db, embedder, model, project, message, limit=limit)
+        hits += [(score, project, name) for name, score in found if score >= SURFACE_MIN_COSINE]
+    return [(project, name) for _, project, name in sorted(hits, reverse=True)[:limit]]
 
 
 def fuse(*rankings: list[str]) -> list[str]:
