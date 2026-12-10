@@ -523,6 +523,17 @@ class TestCreateEntitiesAtomicity:
         assert "target_project" in error
         assert "in the same create_entities call" not in error
 
+    def test_a_missing_project_root_target_is_created(self, server_db: Storage) -> None:
+        server_db.entities.create("global", [{"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}])
+        relation = {"source": "pattern/x", "target": "project/global", "type": "relates-to"}
+        assert "error" not in tools.create_relations("global", [relation])
+        assert server_db.entities.exists_in("project/global", "global")
+
+    def test_a_failed_delete_does_not_create_a_missing_project_root(self, server_db: Storage) -> None:
+        server_db.entities.create("proj", [{"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}])
+        assert "error" in tools.delete_relation("proj", "pattern/x", "project/proj", "relates-to")
+        assert not server_db.entities.exists_in("project/proj", "proj")
+
     def test_a_non_target_not_found_names_the_other_project_without_target_project(self, server_db: Storage) -> None:
         server_db.entities.create("other", [{"name": "project/q", "entityType": "project", "observations": ["a"]}])
         error = tools.add_observations("proj", "project/q", ["b"])["error"]

@@ -47,7 +47,7 @@ from .search.dedupe import dedupe_read
 from .settings.legacy import unread_setting_warnings
 from .storage import GraphResult, NodeList, open_writable
 from .storage.pure.ranking import ARCHIVE_STALE_DAYS
-from .storage.pure.rows import reject_status_observation, strip_redundant_labels
+from .storage.pure.rows import project_root_entity, reject_status_observation, strip_redundant_labels
 from .storage.repositories.entities import KEEP_USER_TOMBSTONES
 from .usage import metrics, telemetry, usefulness
 from .usage.payload import compact_json
@@ -490,10 +490,7 @@ def _ensure_project_root(db: Storage, project: str, *, skip: bool = False) -> No
         try:
             db.reads.get_entity(project, root_name)
         except ValueError:
-            db.entities.create(
-                project,
-                [{"name": root_name, "entityType": "project", "observations": [f"Root entity for {project}"]}],
-            )
+            db.entities.create(project, [project_root_entity(project)])
 
 
 register_visualise_routes(mcp, _get_db)

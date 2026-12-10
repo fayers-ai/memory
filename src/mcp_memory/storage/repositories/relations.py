@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING
 
 from mcp_memory.config import get_strict_policy_enabled
 from mcp_memory.models import VALID_RELATION_TYPES, Relation, normalize_relation_type
-from mcp_memory.storage.pure.rows import build_relation
+from mcp_memory.storage.pure.rows import build_relation, project_root_entity
 from mcp_memory.storage.pure.sql import REVIVE_RELATION_ON_CONFLICT, placeholders
+from mcp_memory.storage.repositories.entities import EntityRepository
 from mcp_memory.storage.services.ids import (
     entity_not_found,
     get_entity_id,
@@ -46,21 +47,32 @@ class RelationRepository:
     def __init__(self, connection: Connection) -> None:
         self._conn = connection
 
-    def _endpoint_id(self, name: str, project: str, label: str, *, create_project: bool = True) -> int:
+    def _endpoint_id(
+        self, name: str, project: str, label: str, *, create_project: bool = True, create_root: bool = False
+    ) -> int:
         """Resolve a relation endpoint by name within ``project``, raising a not-found error naming it."""
         project_id = (get_or_create_project_id if create_project else get_project_id)(self._conn, project)
         if project_id is None:
             raise ValueError(f"{label} '{name}' not found: project '{project}' does not exist")
         entity_id = get_entity_id(self._conn, name, project_id)
+        if entity_id is None and create_root and label == "Target entity" and name == f"project/{project}":
+            EntityRepository(self._conn).create(project, [project_root_entity(project)])
+            entity_id = get_entity_id(self._conn, name, project_id)
         if entity_id is None:
             raise entity_not_found(self._conn, name, project, project_id, label)
         return entity_id
 
-    def _endpoint_ids(self, project: str, source: str, target: str, target_project: str | None) -> tuple[int, int]:
+    def _endpoint_ids(
+        self, project: str, source: str, target: str, target_project: str | None, *, create_root: bool = False
+    ) -> tuple[int, int]:
         return (
             self._endpoint_id(source, project, "Source entity"),
             self._endpoint_id(
-                target, target_project or project, "Target entity", create_project=target_project is None
+                target,
+                target_project or project,
+                "Target entity",
+                create_project=target_project is None,
+                create_root=create_root,
             ),
         )
 
@@ -71,7 +83,7 @@ class RelationRepository:
                 write_project = relation.source_project or project
                 try:
                     source_id, target_id = self._endpoint_ids(
-                        write_project, relation.source, relation.target, relation.target_project
+                        write_project, relation.source, relation.target, relation.target_project, create_root=True
                     )
                 except ValueError as e:
                     missing_target = str(e).startswith(f"Target entity '{relation.target}' not found")
