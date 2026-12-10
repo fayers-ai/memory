@@ -2760,6 +2760,33 @@ class TestCaptureTurn:
         replies = [args["reply"] for op, args in api.calls if op == "capture-turn"]
         assert replies == ["tabs\nuv", "because"]
 
+    def test_stop_pairs_candidates_written_after_their_turn_with_that_turn_prompt(
+        self, live_plugin: MemoryPlugin, tmp_path: Path, api: FakeApi, settings: Callable[..., None]
+    ) -> None:
+        settings(capture_enabled=True)
+        path = tmp_path / "session.jsonl"
+
+        def message(entry_id: str, parent: str | None, role: str, text: str) -> dict[str, object]:
+            body = {"role": role, "content": [{"type": "text", "text": text}]}
+            return {"type": "message", "id": entry_id, "parentId": parent, "message": body}
+
+        def finish(prompt: str, *entries: dict[str, object]) -> None:
+            with path.open("a") as handle:
+                handle.writelines(json.dumps(entry) + "\n" for entry in entries)
+            live_plugin.on_hook("UserPromptSubmit", task_id="t1", message=prompt)
+            live_plugin.on_hook("Stop", task_id="t1", transcript_path=str(path))
+
+        findings = {"findings": [{"kind": "memory_candidates", "quote": "tabs"}]}
+        candidates = {"type": "custom", "id": "c1", "parentId": "r1", "customType": "memory-candidates", "data": {}}
+        candidates["data"] = findings
+        with patch("cline_hooks.core.protocol._active_protocol", PiProtocol()):
+            set_scope("t1", "proj")
+            finish("first?", message("u1", None, "user", "first?"), message("r1", "u1", "assistant", "one"))
+            second = (message("u2", "c1", "user", "second?"), message("r2", "u2", "assistant", "two"))
+            finish("second?", candidates, *second)
+        pairs = [(args["prompt"], args["reply"]) for op, args in api.calls if op == "capture-turn"]
+        assert pairs == [("first?", "one"), ("first?", "tabs"), ("second?", "two")]
+
     def test_stop_sends_nothing_from_a_dream_session(
         self,
         live_plugin: MemoryPlugin,
