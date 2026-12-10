@@ -923,4 +923,6 @@ MIGRATIONS: list[Migration] = [
         ],
     ),
     Migration(version=38, statements=["ALTER TABLE entity_embeddings ADD COLUMN content_hash TEXT NOT NULL DEFAULT ''"]),
+    # The server no longer queues conversation turns. The llm-prompts distill watcher writes memory itself.
+    Migration(version=39, statements=["DROP TABLE IF EXISTS capture_queue"]),
 ]

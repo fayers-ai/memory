@@ -71,7 +71,6 @@ class _ContextState:
     window: str = ""
     flags: list[str] = field(default_factory=list)
     seen: dict[str, list[str]] = field(default_factory=dict)
-    prompt: str = ""
 
 
 _MAX_CONTEXT_ENTRIES = 100
@@ -314,30 +313,16 @@ def _take_unseen(state: _ContextState, name: str, items: list[str], limit: int) 
     return taken
 
 
-def begin_prompt(
-    task_id: str, names: tuple[str, ...], prompt: str | None, surfaced: list[str], limit: int
-) -> list[str]:
+def begin_prompt(task_id: str, names: tuple[str, ...], surfaced: list[str], limit: int) -> list[str]:
     """Start the task's work on a new user prompt in one context update.
 
-    Forgets the work these flags and the edited path record, keeps the prompt unless it is None,
-    and returns up to limit surfaced items the task has not yet taken, recording them as taken.
+    Forgets the work these flags and the edited path record, and returns up to limit surfaced items
+    the task has not yet taken, recording them as taken.
     """
 
     def start(state: _ContextState) -> list[str]:
         state.flags = [flag for flag in state.flags if flag not in names]
-        if prompt is not None:
-            state.prompt = prompt
         return _take_unseen(state, "surfaced", surfaced, limit)
 
     _forget_session_work(task_id, names)
     return _context_store(task_id).update(task_id, start)
-
-
-def take_prompt(task_id: str) -> str:
-    """Return the stashed prompt and forget it."""
-
-    def take(state: _ContextState) -> str:
-        prompt, state.prompt = state.prompt, ""
-        return prompt
-
-    return _context_store(task_id).update(task_id, take)

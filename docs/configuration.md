@@ -106,9 +106,10 @@ Each tier runs once per idle period, one pass at a time. The heavy tier runs aga
 
 To run passes where the server has no agent CLI, such as a server on another host, run them on a client whose `url` points at that server. `mcp-memory dream light|heavy --client` claims the server's dream slot, runs the pass's agent on the client, and reports the result to the server. `mcp-memory dream due` does the same for the tier that the server's idle schedule says is due, and prints `No dream pass is due.` when none is. Run it from a timer to dream on a schedule. The server runs its own part of the pass, such as the backup and code pre-pass before a heavy pass. While the client runs the pass, it renews the slot's lease. The server frees the slot and records a failed pass when the client stops renewing it for 120 seconds. The command then prints the result like a server pass. The API is `/api/dream/pass` with `{"tier": ...}`, then `/api/dream/renew` and `/api/dream/report` with the claim's `token`.
 
+The llm-prompts `distill` watcher turns finished conversation turns into memories as they happen. It runs in pi only, on the turns that the memory watcher flags. Its `memory.distill` setting turns it on, and it is off by default. Claude Code has no replacement for turn capture.
+
 | Setting | Description |
 |---|---|
-| `capture_enabled` | Queue each finished conversation turn. On pi, a turn with memory watcher candidates queues their quotes instead of the reply. The distill tier turns the queue into observations when idle, at the `dream.idle_seconds` and `dream.poll_seconds` cadence. Off by default |
 | `dream.enabled` | Enable the light tier |
 | `dream.idle_seconds` | Idle time before the light pass fires |
 | `dream.poll_seconds` | How often to check whether it is due |

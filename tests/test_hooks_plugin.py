@@ -24,11 +24,9 @@ from cline_hooks.core.state import PluginStateStore, set_hook_context
 from cline_hooks.core.vocabulary import BOOKKEEPING_TOOLS, FILE_EDIT_TOOLS, MESSAGE_TOOLS, SKILL_TOOLS
 from cline_hooks.frontends.antigravity.protocol import AntigravityProtocol
 from cline_hooks.frontends.claude_code.protocol import ClaudeCodeProtocol
-from cline_hooks.frontends.pi.protocol import PiProtocol
 from cline_hooks.plugins.startup_blocks import RESERVE_CHARS, StartupBlocksPlugin
 
 from mcp_memory import server
-from mcp_memory.config import DREAM_SESSION_ENV
 from mcp_memory.hooks.plugin import (
     _EDIT_TOOL_WEIGHT,
     _FRUSTRATION_NUDGE_TEMPLATE,
@@ -58,7 +56,6 @@ from mcp_memory.hooks.tracker import (
     _context_dir,
     get_scope,
     set_scope,
-    take_prompt,
     take_unseen,
 )
 from mcp_memory.models import Relation
@@ -2695,10 +2692,7 @@ class TestSurfaceRelevant:
         assert "  - Rebuild the visualiser.\n  - Second fact.\n  - (1 more observation)" in note
         assert "x" * 300 not in note
 
-    def test_a_prompt_updates_the_tracker_context_once(
-        self, live_plugin: MemoryPlugin, settings: Callable[..., None]
-    ) -> None:
-        settings(capture_enabled=True)
+    def test_a_prompt_updates_the_tracker_context_once(self, live_plugin: MemoryPlugin) -> None:
         set_scope("t1", "proj")
         with (
             patch("mcp_memory.hooks.plugin.should_nudge", return_value=False),
@@ -2708,7 +2702,6 @@ class TestSurfaceRelevant:
         assert result is not None
         assert "task/visualise-rebuild" in result.notes[0]
         assert [call.args[0]._path.parent for call in update.call_args_list].count(_context_dir()) == 1
-        assert take_prompt("t1") == "visualise rebuild"
 
     def test_a_blank_message_makes_no_server_call(self) -> None:
         with patch("mcp_memory.hooks.recall.api_client.call") as call:
@@ -2718,117 +2711,3 @@ class TestSurfaceRelevant:
     def test_an_unreachable_server_surfaces_nothing(self) -> None:
         with patch("mcp_memory.hooks.recall.api_client.call", side_effect=api_client.ApiError):
             assert surface_matches("visualise rebuild", ["proj"]) == {}
-
-
-class TestCaptureTurn:
-    @pytest.fixture(autouse=True)
-    def _claude_code(self) -> Iterator[None]:
-        with patch("cline_hooks.core.protocol._active_protocol", ClaudeCodeProtocol()):
-            yield
-
-    @staticmethod
-    def _transcript(tmp_path: Path, reply: str) -> str:
-        path = tmp_path / "transcript.jsonl"
-        turn = {"type": "assistant", "message": {"content": [{"type": "text", "text": reply}]}}
-        path.write_text(json.dumps(turn) + "\n")
-        return str(path)
-
-    def _finish_turn(
-        self, plugin: MemoryPlugin, tmp_path: Path, *, prompt: str = "why?", reply: str = "because", **stop: object
-    ) -> None:
-        set_scope("t1", "proj")
-        plugin.on_hook("UserPromptSubmit", task_id="t1", message=prompt)
-        plugin.on_hook("Stop", task_id="t1", transcript_path=self._transcript(tmp_path, reply), **stop)
-
-    def test_stop_sends_the_prompt_and_reply(
-        self, live_plugin: MemoryPlugin, tmp_path: Path, api: FakeApi, settings: Callable[..., None]
-    ) -> None:
-        settings(capture_enabled=True)
-        api.results["capture-turn"] = {"stored": True}
-        self._finish_turn(live_plugin, tmp_path)
-        assert ("capture-turn", {"project": "proj", "prompt": "why?", "reply": "because"}) in api.calls
-
-    @pytest.mark.parametrize(
-        ("enabled", "prompt", "reply", "stop"),
-        [
-            pytest.param(False, "why?", "because", {}, id="flag-off"),
-            pytest.param(True, "  ", "because", {}, id="empty-prompt"),
-            pytest.param(True, "why?", " ", {}, id="empty-reply"),
-            pytest.param(True, "why?", "because", {"agent_id": "sub1"}, id="subagent"),
-            pytest.param(True, "why?", "because", {"agent_type": "Explore"}, id="exempt"),
-        ],
-    )
-    def test_stop_sends_nothing_for_a_turn_that_is_not_captured(
-        self,
-        live_plugin: MemoryPlugin,
-        tmp_path: Path,
-        api: FakeApi,
-        settings: Callable[..., None],
-        enabled: bool,
-        prompt: str,
-        reply: str,
-        stop: dict[str, str],
-    ) -> None:
-        settings(capture_enabled=enabled)
-        self._finish_turn(live_plugin, tmp_path, prompt=prompt, reply=reply, **stop)
-        assert "capture-turn" not in [op for op, _ in api.calls]
-
-    def test_stop_sends_the_watcher_candidates_of_a_pi_turn_once_instead_of_the_reply(
-        self, live_plugin: MemoryPlugin, tmp_path: Path, api: FakeApi, settings: Callable[..., None]
-    ) -> None:
-        settings(capture_enabled=True)
-        path = tmp_path / "session.jsonl"
-        findings = {"findings": [{"kind": "memory_candidates", "quote": quote} for quote in ("tabs", "uv")]}
-        reply = {"role": "assistant", "content": [{"type": "text", "text": "because"}]}
-        entries = [
-            {"type": "message", "id": "a", "message": {"role": "user", "content": []}},
-            {"type": "custom", "id": "c", "parentId": "a", "customType": "memory-candidates", "data": findings},
-            {"type": "message", "id": "b", "parentId": "c", "message": reply},
-        ]
-        path.write_text("".join(json.dumps(entry) + "\n" for entry in entries))
-        with patch("cline_hooks.core.protocol._active_protocol", PiProtocol()):
-            for _ in range(2):
-                live_plugin.on_hook("UserPromptSubmit", task_id="t1", message="why?")
-                live_plugin.on_hook("Stop", task_id="t1", transcript_path=str(path))
-        replies = [args["reply"] for op, args in api.calls if op == "capture-turn"]
-        assert replies == ["tabs\nuv", "because"]
-
-    def test_stop_pairs_candidates_written_after_their_turn_with_that_turn_prompt(
-        self, live_plugin: MemoryPlugin, tmp_path: Path, api: FakeApi, settings: Callable[..., None]
-    ) -> None:
-        settings(capture_enabled=True)
-        path = tmp_path / "session.jsonl"
-
-        def message(entry_id: str, parent: str | None, role: str, text: str) -> dict[str, object]:
-            body = {"role": role, "content": [{"type": "text", "text": text}]}
-            return {"type": "message", "id": entry_id, "parentId": parent, "message": body}
-
-        def finish(prompt: str, *entries: dict[str, object]) -> None:
-            with path.open("a") as handle:
-                handle.writelines(json.dumps(entry) + "\n" for entry in entries)
-            live_plugin.on_hook("UserPromptSubmit", task_id="t1", message=prompt)
-            live_plugin.on_hook("Stop", task_id="t1", transcript_path=str(path))
-
-        findings = {"findings": [{"kind": "memory_candidates", "quote": "tabs"}]}
-        candidates = {"type": "custom", "id": "c1", "parentId": "r1", "customType": "memory-candidates", "data": {}}
-        candidates["data"] = findings
-        with patch("cline_hooks.core.protocol._active_protocol", PiProtocol()):
-            set_scope("t1", "proj")
-            finish("first?", message("u1", None, "user", "first?"), message("r1", "u1", "assistant", "one"))
-            second = (message("u2", "c1", "user", "second?"), message("r2", "u2", "assistant", "two"))
-            finish("second?", candidates, *second)
-        pairs = [(args["prompt"], args["reply"]) for op, args in api.calls if op == "capture-turn"]
-        assert pairs == [("first?", "one"), ("first?", "tabs"), ("second?", "two")]
-
-    def test_stop_sends_nothing_from_a_dream_session(
-        self,
-        live_plugin: MemoryPlugin,
-        tmp_path: Path,
-        api: FakeApi,
-        settings: Callable[..., None],
-        monkeypatch: pytest.MonkeyPatch,
-    ) -> None:
-        settings(capture_enabled=True)
-        monkeypatch.setenv(DREAM_SESSION_ENV, "1")
-        self._finish_turn(live_plugin, tmp_path)
-        assert "capture-turn" not in [op for op, _ in api.calls]
