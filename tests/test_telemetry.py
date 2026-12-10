@@ -154,12 +154,12 @@ def test_usage_report_counts_the_links_made_since_the_last_report_by_type(
 
 def test_searches_used_after_an_idle_gap_wait_for_the_next_report(store: Storage, sent: list[dict[str, Any]]) -> None:
     usage = telemetry.UsageTelemetry(store)
-    store.telemetry.record_tool_call("search_nodes", 1, 1, {})
     store.telemetry.record_surfaced("search_nodes", "q", "rid-a", [("proj", "task/a", 1)])
+    store.telemetry.record_tool_call("search_nodes", 1, 1, {})
     mark_used(store, "rid-a", "task/a")
     usage.note_call(telemetry.IDLE_SECONDS)
-    store.telemetry.record_tool_call("search_nodes", 1, 1, {})
     store.telemetry.record_surfaced("search_nodes", "q", "rid-b", [("proj", "task/b", 1)])
+    store.telemetry.record_tool_call("search_nodes", 1, 1, {})
     mark_used(store, "rid-b", "task/b")
     with store.transaction():
         store.connection.write(
