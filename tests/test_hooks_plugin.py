@@ -2649,6 +2649,39 @@ class TestSurfaceRelevant:
         assert "- `task/visualise-rebuild` (proj, status in-progress):\n  - Rebuild the visualiser." in first.notes[0]
         assert repeat is None
 
+    def test_a_tool_input_naming_code_is_noted_once_per_task(self, live_plugin: MemoryPlugin) -> None:
+        set_scope("t1", "proj")
+        params = {"command": "grep -n visualiseRebuild src/visualise_rebuild.py"}
+        first = live_plugin.on_hook("PostToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        repeat = live_plugin.on_hook("PostToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        assert first is not None
+        assert any("- `task/visualise-rebuild` (proj, status in-progress)" in note for note in first.notes)
+        assert any("match this tool call's input" in note for note in first.notes)
+        assert repeat is None or not any("task/visualise-rebuild" in note for note in repeat.notes)
+
+    @pytest.mark.parametrize(
+        "extra",
+        [
+            {"agent_type": "Explore"},
+            {"tool_name": "mcp__memory__search_nodes", "parameters": {"query": "visualise rebuild"}},
+        ],
+    )
+    def test_a_subagent_or_memory_read_gets_no_tool_input_note(
+        self, live_plugin: MemoryPlugin, extra: dict[str, object]
+    ) -> None:
+        set_scope("t1", "proj")
+        event = {"task_id": "t1", "tool_name": "execute_command", "parameters": {"command": "visualise rebuild"}}
+        result = live_plugin.on_hook("PostToolUse", **{**event, **extra})
+        assert result is None or not any("task/visualise-rebuild" in note for note in result.notes)
+
+    def test_a_failing_surface_lookup_leaves_the_tool_result_alone(self, live_plugin: MemoryPlugin) -> None:
+        set_scope("t1", "proj")
+        with patch("mcp_memory.hooks.recall.take_unseen", side_effect=TimeoutError):
+            result = live_plugin.on_hook(
+                "PostToolUse", task_id="t1", tool_name="execute_command", parameters={"command": "visualise rebuild"}
+            )
+        assert result is None
+
     def test_a_note_carries_the_top_observations_so_no_search_is_needed(
         self, live_plugin: MemoryPlugin, surface_store: Storage
     ) -> None:

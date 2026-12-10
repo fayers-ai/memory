@@ -37,7 +37,14 @@ from mcp_memory.config import (
     load_settings,
 )
 from mcp_memory.hooks.capture import turn_capture_pairs
-from mcp_memory.hooks.recall import MAX_SURFACED, codemode_tool_names, recall, surface_matches, surface_note
+from mcp_memory.hooks.recall import (
+    MAX_SURFACED,
+    codemode_tool_names,
+    recall,
+    surface_matches,
+    surface_note,
+    with_surfaced,
+)
 from mcp_memory.hooks.review_tracker import (
     record_write,
     reset as reset_review,
@@ -1021,7 +1028,16 @@ class MemoryPlugin(HooksPlugin):
         return _check_block(task_id, project_scope)
 
     def _on_post_tool_use(self, **kwargs: object) -> HookResult | None:
-        return _with_recalled(self._count_tool_use(**kwargs), kwargs, "path")
+        return with_surfaced(
+            _with_recalled(self._count_tool_use(**kwargs), kwargs, "path"),
+            kwargs,
+            lambda: _task_scope(str(kwargs.get("task_id", "")), _str_list(kwargs.get("workspace_roots", []))),
+            skip=_is_exempt_agent(str(kwargs.get("agent_type", "")))
+            or is_subagent(kwargs)
+            or _is_memory_write(str(kwargs.get("tool_name", "")), _str_dict(kwargs.get("parameters", {})))
+            or _is_memory_read(str(kwargs.get("tool_name", "")), _str_dict(kwargs.get("parameters", {})))
+            or _is_bookkeeping_tool(str(kwargs.get("tool_name", ""))),
+        )
 
     def _count_tool_use(self, **kwargs: object) -> HookResult | None:
         agent_type = str(kwargs.get("agent_type", ""))
