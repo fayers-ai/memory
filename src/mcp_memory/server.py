@@ -220,7 +220,8 @@ _ENTITY_INPUTS = Annotated[
         "items": {
             "type": "object",
             "properties": {
-                **dict.fromkeys(["name", "entityType", "status", "location"], _STRING_SCHEMA),
+                **dict.fromkeys(["name", "status", "location"], _STRING_SCHEMA),
+                "entityType": {"type": "string", "enum": sorted(VALID_ENTITY_TYPES)},
                 "observations": {"type": "array", "items": _STRING_SCHEMA},
                 "relations": {
                     "type": "array",
