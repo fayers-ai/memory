@@ -10,14 +10,17 @@ from __future__ import annotations
 from collections.abc import Callable
 import functools
 import hashlib
+import threading
 from typing import TYPE_CHECKING
 import weakref
 
 import numpy as np
 
 from mcp_memory.storage import open_writable
+from mcp_memory.util.atomic_write import locked
 
 if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
     from datetime import datetime
     from pathlib import Path
 
@@ -28,7 +31,9 @@ DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
 _BATCH = 64
 _POOL = 100
 _RRF_OFFSET = 60
-QUERY_THREADS = 4
+EMBED_THREADS = 4
+# The longest a search waits for its project's embed before it ranks with the vectors already stored.
+REFRESH_WAIT_SECONDS = 2.0
 # The lowest cosine similarity at which a dense-only match is surfaced. `just bench-surface` measures it.
 SURFACE_MIN_COSINE = 0.85
 
@@ -55,7 +60,15 @@ def fastembed_embedder(model: str = DEFAULT_MODEL, threads: int | None = None) -
 @functools.cache
 def query_embedder() -> Embedder:
     """Return the process-wide query embedder for the default model, loading it on first use."""
-    return fastembed_embedder(threads=QUERY_THREADS)
+    return fastembed_embedder(threads=EMBED_THREADS)
+
+
+def embed_lock(db_path: Path, *, blocking: bool = True) -> AbstractContextManager[bool]:
+    """Return the lock that lets one embedder at a time, in any process, write vectors to the database at ``db_path``.
+
+    Yields whether the lock is held, which is False only when not ``blocking`` and another embedder holds it.
+    """
+    return locked(db_path.with_name(f"{db_path.name}.embed.lock"), blocking=blocking)
 
 
 def _unit_blobs(embedder: Embedder, texts: list[str]) -> list[bytes]:
@@ -96,12 +109,24 @@ def _change_token(connection: Connection) -> tuple[int, int]:
 
 
 def _refresh_project(db: Storage, embedder: Embedder, model: str, project: str) -> None:
-    """Embed the new and changed entities of ``project``, scanning only after the database changes."""
+    """Embed the new and changed entities of ``project`` on a thread, waiting up to ``REFRESH_WAIT_SECONDS`` for it.
+
+    The scan runs only after the database changes. While another embedder holds ``embed_lock``, the thread skips the
+    embed, so search ranks with the vectors already stored.
+    """
     fresh = _fresh_tokens.setdefault(db.connection, {})
     if fresh.get((model, project)) == _change_token(db.connection):
         return
-    embed_entities(db, embedder, model, project)
-    fresh[model, project] = _change_token(db.connection)
+
+    def refresh() -> None:
+        with embed_lock(db.connection.path, blocking=False) as held:
+            if held:
+                embed_entities(db, embedder, model, project)
+                fresh[model, project] = _change_token(db.connection)
+
+    worker = threading.Thread(target=refresh, name=f"embed-{project}", daemon=True)
+    worker.start()
+    worker.join(REFRESH_WAIT_SECONDS)
 
 
 def _project_vectors(db: Storage, model: str, project: str) -> _Vectors:
@@ -181,9 +206,13 @@ def fused_names(
 
 
 def embed_database(path: Path, model: str) -> int:
-    """Embed the new and changed entities of the database at ``path`` with ``model`` and return how many."""
+    """Embed the new and changed entities of the database at ``path`` with ``model`` and return how many.
+
+    It waits for ``embed_lock`` first, so it never embeds while the server does.
+    """
     db = open_writable(path)
     try:
-        return embed_entities(db, fastembed_embedder(model), model)
+        with embed_lock(path):
+            return embed_entities(db, fastembed_embedder(model, threads=EMBED_THREADS), model)
     finally:
         db.connection.close()

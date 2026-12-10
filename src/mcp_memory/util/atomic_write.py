@@ -37,13 +37,20 @@ def write_json_atomic(path: Path, data: object, indent: int | None = None, *, pr
 
 
 @contextmanager
-def locked(lock_path: Path) -> Generator[None, None, None]:
+def locked(lock_path: Path, *, blocking: bool = True) -> Generator[bool, None, None]:
     """Hold an exclusive lock on ``lock_path`` across processes, creating it as ``0600`` and never following a link.
 
+    Each call opens its own file, so two threads of one process also exclude each other.
+    Unless ``blocking``, it does not wait for a lock held elsewhere.
+
     Yields:
-        Nothing, while the lock is held.
+        Whether the lock is held, which is False only when not ``blocking`` and the lock is held elsewhere.
     """
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     with os.fdopen(os.open(lock_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)) as lock_file:
-        fcntl.flock(lock_file, fcntl.LOCK_EX)
-        yield
+        try:
+            fcntl.flock(lock_file, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        except BlockingIOError:
+            yield False
+            return
+        yield True

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+import threading
+import time
 from typing import TYPE_CHECKING
 
 from mcp_memory.search import semantic
@@ -119,3 +122,45 @@ def test_fused_names_embeds_only_entities_of_its_project(store: Storage) -> None
     semantic.fused_names(store, _embedder, "m", "p", "kafka", limit=2)
 
     assert semantic.embed_entities(store, _embedder, "m") == 1
+
+
+def test_concurrent_searches_embed_each_entity_once_and_one_batch_at_a_time(store: Storage) -> None:
+    _seed(store)
+    embedded: list[str] = []
+    running = [0, 0]
+    guard = threading.Lock()
+
+    def slow(texts: list[str]) -> list[list[float]]:
+        if texts == ["kafka"]:
+            return _embedder(texts)
+        with guard:
+            running[0] += 1
+            running[1] = max(running)
+        time.sleep(0.05)
+        with guard:
+            running[0] -= 1
+            embedded.extend(texts)
+        return _embedder(texts)
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda _: semantic.fused_names(store, slow, "m", "p", "kafka", limit=2), range(8)))
+
+    assert sorted(embedded) == ["Broker kafka kafka retention", "Garden tomato plants"]
+    assert running[1] == 1
+
+
+def test_search_skips_embedding_while_another_embedder_holds_the_lock(store: Storage) -> None:
+    _seed(store)
+    calls: list[list[str]] = []
+
+    def counting(texts: list[str]) -> list[list[float]]:
+        calls.append(texts)
+        return _embedder(texts)
+
+    with semantic.embed_lock(store.connection.path):
+        names = semantic.fused_names(store, counting, "m", "p", "kafka", limit=2)
+
+    assert names == ["Broker"]
+    assert calls == []
+    semantic.fused_names(store, counting, "m", "p", "kafka", limit=2)
+    assert semantic.embed_entities(store, _embedder, "m") == 0
