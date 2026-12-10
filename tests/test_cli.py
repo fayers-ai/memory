@@ -57,7 +57,9 @@ class TestEmbed:
         db.entities.create("p", [{"name": "Broker", "entityType": "note", "observations": ["kafka"]}])
         db.connection.close()
         monkeypatch.setattr(cli, "get_db_path", lambda: db_path)
-        monkeypatch.setattr(semantic, "fastembed_embedder", lambda _model: lambda texts: [[1.0, 0.0]] * len(texts))
+        monkeypatch.setattr(
+            semantic, "fastembed_embedder", lambda _model, **_threads: lambda texts: [[1.0, 0.0]] * len(texts)
+        )
 
         cli._cmd_embed(cli_parser.build_parser().parse_args(["embed", "--model", "m"]))
 
