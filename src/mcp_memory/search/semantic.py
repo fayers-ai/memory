@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 import hashlib
 from typing import TYPE_CHECKING
+import weakref
 
 import numpy as np
 
@@ -20,22 +21,28 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from mcp_memory.storage import Storage
+    from mcp_memory.storage.connection import Connection
 
 DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
 _BATCH = 64
 _POOL = 100
 _RRF_OFFSET = 60
+QUERY_THREADS = 4
 
 Embedder = Callable[[list[str]], list[list[float]]]
+_Vectors = tuple[list[str], np.ndarray]
+_vector_cache: weakref.WeakKeyDictionary[Connection, dict[tuple[str, str], tuple[tuple[int, int], _Vectors]]] = (
+    weakref.WeakKeyDictionary()
+)
 
 
-def fastembed_embedder(model: str = DEFAULT_MODEL) -> Embedder:
-    """Return an embedder running ``model`` locally through ONNX, downloading it on first use."""
+def fastembed_embedder(model: str = DEFAULT_MODEL, threads: int | None = None) -> Embedder:
+    """Return an embedder running ``model`` locally through ONNX on ``threads`` threads, downloading it on first use."""
     try:
         from fastembed import TextEmbedding  # ruff: ignore[import-outside-top-level] - optional extra
     except ImportError as error:
         raise SystemExit("semantic search needs the extra: uv tool install 'mcp-memory[semantic]'") from error
-    engine = TextEmbedding(model_name=model)
+    engine = TextEmbedding(model_name=model, threads=threads)
     return lambda texts: [vector.tolist() for vector in engine.embed(texts)]
 
 
@@ -70,21 +77,34 @@ def embed_entities(db: Storage, embedder: Embedder, model: str) -> int:
     return len(stale)
 
 
-def dense_search(
-    db: Storage, embedder: Embedder, model: str, project: str, query: str, *, limit: int
-) -> list[tuple[str, float]]:
-    """Return the ``limit`` entity names of ``project`` closest to ``query`` with their cosine similarity."""
-    rows = db.connection.query_all(
+def _project_vectors(db: Storage, model: str, project: str) -> _Vectors:
+    """Return the names and stacked vectors of ``project``, reloaded only after the database changes."""
+    connection = db.connection
+    version = connection.query_one("PRAGMA data_version")
+    token = (version[0] if version else 0, connection.total_changes)
+    cached = _vector_cache.setdefault(connection, {}).get((model, project))
+    if cached and cached[0] == token:
+        return cached[1]
+    rows = connection.query_all(
         "SELECT e.name, v.vector FROM entity_embeddings v JOIN entities e ON e.id = v.entity_id "
         "JOIN projects p ON p.id = e.project_id WHERE v.model = ? AND p.name = ? AND e.deleted_at IS NULL",
         (model, project),
     )
-    if not rows:
+    vectors = [row["name"] for row in rows], np.array([np.frombuffer(row["vector"], dtype=np.float32) for row in rows])
+    _vector_cache[connection][model, project] = (token, vectors)
+    return vectors
+
+
+def dense_search(
+    db: Storage, embedder: Embedder, model: str, project: str, query: str, *, limit: int
+) -> list[tuple[str, float]]:
+    """Return the ``limit`` entity names of ``project`` closest to ``query`` with their cosine similarity."""
+    names, matrix = _project_vectors(db, model, project)
+    if not names:
         return []
-    matrix = np.stack([np.frombuffer(row["vector"], dtype=np.float32) for row in rows])
-    scores = matrix @ np.frombuffer(_unit_blobs(embedder, [query])[0], dtype=np.float32)
+    scores = np.einsum("ij,j->i", matrix, np.frombuffer(_unit_blobs(embedder, [query])[0], dtype=np.float32))
     best = np.argsort(-scores)[:limit]
-    return [(rows[i]["name"], float(scores[i])) for i in best]
+    return [(names[i], float(scores[i])) for i in best]
 
 
 def fuse(*rankings: list[str]) -> list[str]:
@@ -108,7 +128,7 @@ def fused_names(
 ) -> list[str]:
     """Return up to ``limit`` entity names of ``project`` ranked by fusing lexical search with dense search."""
     pool = max(limit, _POOL)
-    lexical = db.reads.search(project, query, limit=pool, now=now, include_relations=False)["entities"]
+    lexical = db.reads.search(project, query, limit=pool, now=now, compact=True, include_relations=False)["entities"]
     dense = dense_search(db, embedder, model, project, query, limit=pool)
     return fuse([entity.name for entity in lexical], [name for name, _ in dense])[:limit]
 
