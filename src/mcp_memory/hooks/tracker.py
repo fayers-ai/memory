@@ -66,7 +66,6 @@ class _ContextState:
     turn: int = 0
     window: str = ""
     flags: list[str] = field(default_factory=list)
-    scope_blocked: list[str] = field(default_factory=list)
     seen: dict[str, list[str]] = field(default_factory=dict)
     prompt: str = ""
 
@@ -186,17 +185,12 @@ def get_window(task_id: str) -> str:
 
 def has_scope_blocked(task_id: str, project: str) -> bool:
     """Return True if a scope mismatch block has already fired for this project."""
-    return project in _context_store(task_id).get(task_id).scope_blocked
+    return has_flag(task_id, f"scope_blocked:{project}")
 
 
 def mark_scope_blocked(task_id: str, project: str) -> None:
     """Record that a scope mismatch block has fired for a project."""
-
-    def mark(state: _ContextState) -> None:
-        if project not in state.scope_blocked:
-            state.scope_blocked.append(project)
-
-    _context_store(task_id).update(task_id, mark)
+    mark_flag(task_id, f"scope_blocked:{project}", per_session=True)
 
 
 def get_scope(task_id: str) -> str | None:
