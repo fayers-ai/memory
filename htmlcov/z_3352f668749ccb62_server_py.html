@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_3f46709837418b12_legacy_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-10 13:29 +0000
+            created at 2026-12-10 13:59 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -542,9 +542,9 @@
     <p class="pln"><span class="n"><a id="t460" href="#t460">460</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t461" href="#t461">461</a></span><span class="t"><span class="op">@</span><span class="nam">functools</span><span class="op">.</span><span class="nam">cache</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t462" href="#t462">462</a></span><span class="t"><span class="key">def</span> <span class="nam">_embedder</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">Callable</span><span class="op">[</span><span class="op">[</span><span class="nam">list</span><span class="op">[</span><span class="nam">str</span><span class="op">]</span><span class="op">]</span><span class="op">,</span> <span class="nam">list</span><span class="op">[</span><span class="nam">list</span><span class="op">[</span><span class="nam">float</span><span class="op">]</span><span class="op">]</span><span class="op">]</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t463" href="#t463">463</a></span><span class="t">    <span class="key">from</span> <span class="op">.</span><span class="nam">search</span><span class="op">.</span><span class="nam">semantic</span> <span class="key">import</span> <span class="nam">fastembed_embedder</span>  <span class="com"># ruff: ignore[import-outside-top-level] - optional extra</span>&nbsp;</span><span class="r"></span></p>
+    <p class="mis show_mis"><span class="n"><a id="t463" href="#t463">463</a></span><span class="t">    <span class="key">from</span> <span class="op">.</span><span class="nam">search</span><span class="op">.</span><span class="nam">semantic</span> <span class="key">import</span> <span class="nam">QUERY_THREADS</span><span class="op">,</span> <span class="nam">fastembed_embedder</span>  <span class="com"># ruff: ignore[import-outside-top-level] - optional extra</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t464" href="#t464">464</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t465" href="#t465">465</a></span><span class="t">    <span class="key">return</span> <span class="nam">fastembed_embedder</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="mis show_mis"><span class="n"><a id="t465" href="#t465">465</a></span><span class="t">    <span class="key">return</span> <span class="nam">fastembed_embedder</span><span class="op">(</span><span class="nam">threads</span><span class="op">=</span><span class="nam">QUERY_THREADS</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t466" href="#t466">466</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t467" href="#t467">467</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t468" href="#t468">468</a></span><span class="t"><span class="key">def</span> <span class="nam">_semantic_order</span><span class="op">(</span><span class="nam">db</span><span class="op">:</span> <span class="nam">Storage</span><span class="op">,</span> <span class="nam">project</span><span class="op">:</span> <span class="nam">str</span><span class="op">,</span> <span class="nam">query</span><span class="op">:</span> <span class="nam">str</span><span class="op">,</span> <span class="nam">limit</span><span class="op">:</span> <span class="nam">int</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">list</span><span class="op">[</span><span class="nam">str</span><span class="op">]</span> <span class="op">|</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -1924,7 +1924,7 @@
             <a class="nav" href="z_3f46709837418b12_legacy_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-10 13:29 +0000
+            created at 2026-12-10 13:59 +0000
         </p>
     </div>
 </footer>
