@@ -34,10 +34,11 @@
 | src/mcp\_memory/models.py                            |      101 |        1 |     99% |        98 |
 | src/mcp\_memory/search/\_\_init\_\_.py               |        0 |        0 |    100% |           |
 | src/mcp\_memory/search/dedupe.py                     |       35 |        1 |     97% |        45 |
+| src/mcp\_memory/search/embedder.py                   |       11 |        2 |     82% |     21-22 |
 | src/mcp\_memory/search/near\_duplicates.py           |       49 |        1 |     98% |        87 |
-| src/mcp\_memory/search/semantic.py                   |       82 |        6 |     93% |     44-49 |
+| src/mcp\_memory/search/semantic.py                   |       96 |        8 |     92% |47-52, 58, 146 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      749 |       39 |     95% |106-107, 149, 180, 467-469, 480-481, 580, 590, 632, 645, 739-741, 745, 850-851, 881-882, 890, 898, 914-915, 1003-1004, 1018-1019, 1219-1220, 1368, 1784-1785, 1833-1837, 1841 |
+| src/mcp\_memory/server.py                            |      744 |       35 |     95% |106-107, 149, 180, 570, 580, 622, 635, 729-731, 735, 840-841, 871-872, 880, 888, 904-905, 993-994, 1008-1009, 1209-1210, 1358, 1774-1775, 1824-1828, 1832 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -81,7 +82,7 @@
 | src/mcp\_memory/util/path\_resolver.py               |       22 |        1 |     95% |        15 |
 | src/mcp\_memory/web/\_\_init\_\_.py                  |        0 |        0 |    100% |           |
 | src/mcp\_memory/web/activity.py                      |      113 |        3 |     97% |153-154, 204 |
-| src/mcp\_memory/web/api.py                           |      120 |        5 |     96% |80, 194, 224, 228-229 |
+| src/mcp\_memory/web/api.py                           |      132 |        5 |     96% |81, 210, 240, 244-245 |
 | src/mcp\_memory/web/api\_client.py                   |       21 |        3 |     86% | 28, 32-33 |
 | src/mcp\_memory/web/dream\_routes.py                 |       51 |        9 |     82% |27-28, 52, 55, 66, 69, 75, 79, 81 |
 | src/mcp\_memory/web/visualise.py                     |      226 |        5 |     98% |182, 261-262, 357, 361 |
@@ -102,6 +103,8 @@
 | tests/eval/ranking\_replay.py                        |       25 |        0 |    100% |           |
 | tests/eval/regen\_baseline.py                        |       28 |        1 |     96% |        71 |
 | tests/eval/size\_baseline.py                         |       45 |        0 |    100% |           |
+| tests/eval/surface/\_\_init\_\_.py                   |        0 |        0 |    100% |           |
+| tests/eval/surface/bench.py                          |       52 |       52 |      0% |      8-68 |
 | tests/eval/test\_badge\_endpoints.py                 |       23 |        0 |    100% |           |
 | tests/eval/test\_beir\_bench.py                      |      113 |        1 |     99% |       104 |
 | tests/eval/test\_benchmark\_scenarios.py             |       58 |        0 |    100% |           |
@@ -121,7 +124,7 @@
 | tests/service/\_\_init\_\_.py                        |        0 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                |       21 |        0 |    100% |           |
 | tests/test\_activity.py                              |      157 |        0 |    100% |           |
-| tests/test\_api\_client.py                           |       67 |        0 |    100% |           |
+| tests/test\_api\_client.py                           |       81 |        0 |    100% |           |
 | tests/test\_atomic\_write.py                         |       14 |        1 |     93% |        21 |
 | tests/test\_audit.py                                 |      404 |        0 |    100% |           |
 | tests/test\_backup.py                                |      141 |        0 |    100% |           |
@@ -148,7 +151,7 @@
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
 | tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
 | tests/test\_semantic.py                              |       62 |        0 |    100% |           |
-| tests/test\_server.py                                |     1309 |        1 |     99% |      2097 |
+| tests/test\_server.py                                |     1309 |        1 |     99% |      2100 |
 | tests/test\_server\_http.py                          |      121 |        0 |    100% |           |
 | tests/test\_shared\_tool\_paths.py                   |       66 |        0 |    100% |           |
 | tests/test\_telemetry.py                             |      470 |        1 |     99% |       810 |
@@ -163,7 +166,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22238** |  **524** | **98%** |           |
+| **TOTAL**                                            | **22336** |  **576** | **97%** |           |
 
 
 ## Setup coverage badge
