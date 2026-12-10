@@ -29,6 +29,7 @@ from cline_hooks.core.vocabulary import (
 from cline_hooks.plugins.startup_blocks import StartupBlock
 
 from mcp_memory.config import (
+    get_dream_heavy_enabled,
     get_memory_url,
     get_workspace_markers,
     is_server_reachable,
@@ -567,11 +568,11 @@ def _is_memory_server_reachable() -> bool:
 
 
 def _server_runs_heavy_dreams() -> bool:
-    """Return True if the memory server runs heavy dreams, False when it does not or cannot be reached."""
+    """Return True if the server runs heavy dreams, using the configured setting when it cannot be reached."""
     try:
         return bool(api_client.call("dream-heavy", timeout=_LIVENESS_TIMEOUT_SECONDS))
     except api_client.ApiError:
-        return False
+        return get_dream_heavy_enabled()
 
 
 def _check_block(task_id: str, project_scope: str) -> HookResult | None:

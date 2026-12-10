@@ -1894,6 +1894,16 @@ class TestHeavyDreamNudge:
         assert result is None
         mock_reset.assert_not_called()
 
+    def test_user_prompt_skips_nudge_when_server_is_down_and_heavy_is_enabled(self, api: FakeApi) -> None:
+        with (
+            patch("mcp_memory.hooks.plugin.should_nudge", return_value=True),
+            patch("mcp_memory.hooks.plugin.get_dream_heavy_enabled", return_value=True),
+            patch("mcp_memory.hooks.plugin.reset_review") as mock_reset,
+        ):
+            result = MemoryPlugin().on_hook("UserPromptSubmit", task_id="t1")
+        assert result is None
+        mock_reset.assert_not_called()
+
     def test_user_prompt_does_not_ask_the_server_when_not_due(self, api: FakeApi) -> None:
         with patch("mcp_memory.hooks.plugin.should_nudge", return_value=False):
             MemoryPlugin().on_hook("UserPromptSubmit", task_id="t1")
