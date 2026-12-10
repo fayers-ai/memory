@@ -27,7 +27,7 @@
 | src/mcp\_memory/hooks/plugin.py                      |      559 |       27 |     95% |203-204, 325, 327, 355, 506, 762-763, 768-776, 798, 841, 898, 901-903, 923, 930-934, 1000 |
 | src/mcp\_memory/hooks/recall.py                      |      230 |        5 |     98% |101, 154, 174, 179, 241 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
-| src/mcp\_memory/hooks/tracker.py                     |      190 |        0 |    100% |           |
+| src/mcp\_memory/hooks/tracker.py                     |      193 |        0 |    100% |           |
 | src/mcp\_memory/migrations/\_\_init\_\_.py           |        0 |        0 |    100% |           |
 | src/mcp\_memory/migrations/runner.py                 |       32 |        4 |     88% |     24-27 |
 | src/mcp\_memory/migrations/schema.py                 |       23 |        0 |    100% |           |
@@ -158,7 +158,7 @@
 | tests/test\_telemetry\_contract.py                   |       11 |        0 |    100% |           |
 | tests/test\_tool\_annotations.py                     |       18 |        0 |    100% |           |
 | tests/test\_tool\_schemas.py                         |      104 |        0 |    100% |           |
-| tests/test\_tracker.py                               |      135 |        0 |    100% |           |
+| tests/test\_tracker.py                               |      146 |        0 |    100% |           |
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      781 |        2 |     99% |  196, 202 |
 | tests/test\_visualise\_browser.py                    |      194 |        4 |     98% |     77-80 |
@@ -166,7 +166,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22336** |  **576** | **97%** |           |
+| **TOTAL**                                            | **22350** |  **576** | **97%** |           |
 
 
 ## Setup coverage badge
