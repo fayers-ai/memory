@@ -1,5 +1,96 @@
 # Changelog
 
+## [0.14.0](https://github.com/fayers-ai/memory/compare/v0.13.0...v0.14.0) (2026-12-10)
+
+
+### Features
+
+#### capture
+
+* queue a pi turn's memory watcher candidates instead of its reply ([#479](https://github.com/fayers-ai/memory/issues/479)) ([cb45154](https://github.com/fayers-ai/memory/commit/cb45154d283028178c75ef71005a598dfe3cc70b))
+
+#### config
+
+* export the old flat keys the settings file still uses ([#453](https://github.com/fayers-ai/memory/issues/453)) ([0554a81](https://github.com/fayers-ai/memory/commit/0554a819e722bf3dab979d7595c1045767296967))
+
+#### delete
+
+* delete a lone task and its feature in one call ([#465](https://github.com/fayers-ai/memory/issues/465)) ([1ae79b7](https://github.com/fayers-ai/memory/commit/1ae79b786c8b811020d6155d4f51e44bfe984bc8))
+
+#### dream
+
+* let the heavy pass resolve open tasks it shows are done ([#456](https://github.com/fayers-ai/memory/issues/456)) ([9cc9af0](https://github.com/fayers-ai/memory/commit/9cc9af038f518ae162b1630283cfff9a64b13ed2))
+* run dream passes on a client against a remote server ([#460](https://github.com/fayers-ai/memory/issues/460)) ([07459cf](https://github.com/fayers-ai/memory/commit/07459cfa239103236ef8d92e425f4a9a0c7d0706))
+* run the heavy pass sooner, longer and daily in a long idle period ([#455](https://github.com/fayers-ai/memory/issues/455)) ([3151866](https://github.com/fayers-ai/memory/commit/31518666cb357d2b505fd24f0d8e5b106ca5a380))
+
+#### hooks
+
+* let subagents append to memory ([#448](https://github.com/fayers-ai/memory/issues/448)) ([caaceeb](https://github.com/fayers-ai/memory/commit/caaceebf48cb3a43e838ed6893f15d73a8972115))
+* show each surfaced entity's status and top observations ([#472](https://github.com/fayers-ai/memory/issues/472)) ([cfaec9b](https://github.com/fayers-ai/memory/commit/cfaec9b42a426f38abad82e96ac2ea2e652d5c8a))
+
+
+### Bug Fixes
+
+* stop the memory service within seconds of a restart ([#498](https://github.com/fayers-ai/memory/issues/498)) ([135d947](https://github.com/fayers-ai/memory/commit/135d947308772f5b4ddbf12693f26c8e55a45b5d))
+
+#### config
+
+* export old flat keys as values, not schema defaults ([#451](https://github.com/fayers-ai/memory/issues/451)) ([c790a1a](https://github.com/fayers-ai/memory/commit/c790a1a0a16d9758e0cf573552b3a92cfd115dbd))
+
+#### create
+
+* name target_project when a relation target exists in another project ([#467](https://github.com/fayers-ai/memory/issues/467)) ([69aa769](https://github.com/fayers-ai/memory/commit/69aa7699e63c43ebdf6d0caad5e7691d9955c51a))
+
+#### dream
+
+* claim an interactive heavy dream through the server like a client pass ([#463](https://github.com/fayers-ai/memory/issues/463)) ([782e081](https://github.com/fayers-ai/memory/commit/782e0815f4046a3264b5606abeaedd4ebc4f852c))
+
+#### hooks
+
+* cap the entries and layers in each tracker context file (+1 more) ([#504](https://github.com/fayers-ai/memory/issues/504)) ([797b362](https://github.com/fayers-ai/memory/commit/797b36240d79f1405ec4ae892b4e0de8568b732a))
+* clear recall's seen memories when a session compacts ([#490](https://github.com/fayers-ai/memory/issues/490)) ([bd0c680](https://github.com/fayers-ai/memory/commit/bd0c680434a9db6333e5dac5be6ab4e50fe6e9a7))
+* count a codemode script as a memory write only when it calls a write tool ([#500](https://github.com/fayers-ai/memory/issues/500)) ([aca859b](https://github.com/fayers-ai/memory/commit/aca859b6678dfdb0b31f3d4956d6c65d86497cf2))
+* count only the tools a codemode script reaches in the write gate ([#502](https://github.com/fayers-ai/memory/issues/502)) ([c491f06](https://github.com/fayers-ai/memory/commit/c491f06b787ea0bad4a85a17572e94fe747c4117))
+* keep a wrong-scope block across a context rewind ([#494](https://github.com/fayers-ai/memory/issues/494)) ([c04b77a](https://github.com/fayers-ai/memory/commit/c04b77aa6875eb0fd0071e4ebaef96563e8cec0b))
+* keep each session's tracker context in its own file ([#477](https://github.com/fayers-ai/memory/issues/477)) ([384be57](https://github.com/fayers-ai/memory/commit/384be57e8d86394090889af059b38917ba6fa349))
+* keep recall's seen memories when a session resumes or compacts ([#486](https://github.com/fayers-ai/memory/issues/486)) ([c4b69f5](https://github.com/fayers-ai/memory/commit/c4b69f5e41bacd223d56694f38ec2deb4725ca05))
+* let a repeated wrong-scope memory write through without a note ([#487](https://github.com/fayers-ai/memory/issues/487)) ([4c46a41](https://github.com/fayers-ai/memory/commit/4c46a41e5c7fd4a3da7f2cb54fe4dc3f63d212c3))
+* match a codemode trigger with a tool only against the script's tool calls ([#481](https://github.com/fayers-ai/memory/issues/481)) ([a8f56aa](https://github.com/fayers-ai/memory/commit/a8f56aa7862541a02e5659f7a156cf17a80af66a))
+* pair memory watcher candidates with their own turn's prompt ([#505](https://github.com/fayers-ai/memory/issues/505)) ([cfd5b81](https://github.com/fayers-ai/memory/commit/cfd5b81c585fe09d95b0803d7c66ad03dafcf7d1))
+* prune tracker state of sessions idle past the state TTL ([#476](https://github.com/fayers-ai/memory/issues/476)) ([2ec34e2](https://github.com/fayers-ai/memory/commit/2ec34e2a4ce2336cc454940dfac62f685811f4d3))
+* read the context window and turn without the write lock on a deduped read ([#470](https://github.com/fayers-ai/memory/issues/470)) ([31dead6](https://github.com/fayers-ai/memory/commit/31dead6d2acf838c96f7b6fff2972c18be8096a6))
+
+#### memory
+
+* delete a task with its own implements and depends-on relations ([#454](https://github.com/fayers-ai/memory/issues/454)) ([feab8eb](https://github.com/fayers-ai/memory/commit/feab8ebbafbccb20d0b774631aa7dc5bf56d6a3c))
+
+#### server
+
+* keep the caller's project root and name the closest entity type ([#492](https://github.com/fayers-ai/memory/issues/492)) ([06ac995](https://github.com/fayers-ai/memory/commit/06ac995f3511b6ffe6e2387db8c353a9a94d2fbe))
+* keep the validation error when add_observations gets null observations ([#444](https://github.com/fayers-ai/memory/issues/444)) ([e16dd95](https://github.com/fayers-ai/memory/commit/e16dd9500fe289a3fbf74e784c57a4197837378c))
+
+#### storage
+
+* set a new entity's updated_at to its created_at ([#496](https://github.com/fayers-ai/memory/issues/496)) ([fd04f2c](https://github.com/fayers-ai/memory/commit/fd04f2cd14c9c73d6cda08b798ca12769e19a3ef))
+
+
+### Performance Improvements
+
+#### hooks
+
+* update the tracker context once per user prompt ([#474](https://github.com/fayers-ai/memory/issues/474)) ([1effb39](https://github.com/fayers-ai/memory/commit/1effb3905b22f0c1aff51c5e1a70c6f74477af8d))
+
+#### tests
+
+* copy a migrated template database instead of migrating per test ([#442](https://github.com/fayers-ai/memory/issues/442)) ([2f88324](https://github.com/fayers-ai/memory/commit/2f8832479e1f763c0a0ce90721bf3548ec8d96fb))
+
+
+### Miscellaneous Chores
+
+#### deps
+
+* update all non-major dependencies ([#464](https://github.com/fayers-ai/memory/issues/464)) ([5ef1ba6](https://github.com/fayers-ai/memory/commit/5ef1ba65a4429b15103551f50c6cbb864b67b139))
+
 ## [0.13.0](https://github.com/fayers-ai/memory/compare/v0.12.1...v0.13.0) (2026-12-07)
 
 
