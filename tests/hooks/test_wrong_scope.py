@@ -1,0 +1,61 @@
+"""Tests for when the wrong-scope guard lets a memory write to another project through."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import TYPE_CHECKING
+from unittest.mock import patch
+
+import pytest
+
+from mcp_memory import server
+from mcp_memory.hooks.plugin import MemoryPlugin
+from mcp_memory.hooks.tracker import get_scope
+
+if TYPE_CHECKING:
+    from mcp_memory.storage import Storage
+    from tests.conftest import FakeApi
+
+
+def _start(root: Path) -> MemoryPlugin:
+    with patch.object(MemoryPlugin, "_maybe_auto_register", return_value=None):
+        plugin = MemoryPlugin()
+        plugin.on_hook("TaskStart", task_id="t1", workspace_roots=[str(root)])
+    return plugin
+
+
+@pytest.mark.parametrize(("entity", "blocked"), [("task/t", False), ("task/missing", True)])
+def test_an_append_to_an_entity_in_another_project_passes_only_when_it_exists(
+    live_server: None, store: Storage, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, entity: str, blocked: bool
+) -> None:
+    monkeypatch.setattr(server, "_db", store)
+    store.entities.create("other", [{"name": "task/t", "entityType": "task", "observations": ["start"]}])
+    (tmp_path / "repo" / ".git").mkdir(parents=True)
+    arguments = {"project": "other", "entityName": entity, "observations": ["more"]}
+    result = _start(tmp_path / "repo").on_hook(
+        "PreToolUse",
+        task_id="t1",
+        tool_name="use_mcp_tool",
+        parameters={"tool_name": "add_observations", "arguments": json.dumps(arguments)},
+    )
+    assert (result is not None and result.block is not None) == blocked
+
+
+def _worktree(tmp_path: Path) -> Path:
+    gitdir = tmp_path / "repo" / ".git" / "worktrees" / "feature"
+    gitdir.mkdir(parents=True)
+    worktree = tmp_path / "worktrees" / "feature"
+    worktree.mkdir(parents=True)
+    (worktree / ".git").write_text(f"gitdir: {gitdir}\n")
+    return worktree
+
+
+def test_a_linked_worktree_of_a_registered_checkout_takes_its_project_and_registers_nothing(
+    tmp_path: Path, api: FakeApi
+) -> None:
+    worktree = _worktree(tmp_path)
+    api.results["project-paths"] = {"proj": [str(tmp_path / "repo")]}
+    MemoryPlugin().on_hook("TaskStart", task_id="t1", workspace_roots=[str(worktree)])
+    assert get_scope("t1") == "proj"
+    assert "register-workspace" not in [op for op, _args in api.calls]

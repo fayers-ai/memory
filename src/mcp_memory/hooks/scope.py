@@ -1,0 +1,40 @@
+"""Git roots and entity checks the wrong-scope guard uses to name a path's project."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from mcp_memory.web import api_client
+
+
+def find_git_root(file_path: str) -> Path | None:
+    """Return the nearest ancestor directory containing a .git entry, or None.
+
+    The home directory is never a repository root (it may hold a dotfiles repo).
+    """
+    current = Path(file_path).resolve()
+    if current.is_file():
+        current = current.parent
+    home = Path.home().resolve()
+    while current not in {current.parent, home}:
+        if (current / ".git").exists():
+            return current
+        current = current.parent
+    return None
+
+
+def main_checkout(root: Path) -> Path | None:
+    """Return the main checkout of a linked git worktree root, or None for any other root."""
+    marker = root / ".git"
+    if not marker.is_file():
+        return None
+    gitdir = (root / marker.read_text().removeprefix("gitdir:").strip()).resolve()
+    return gitdir.parents[2] if gitdir.parent.name == "worktrees" else None
+
+
+def entity_exists(project: str, name: str, timeout: float) -> bool:
+    """Check through the server whether an entity exists in a project, False when it cannot answer."""
+    try:
+        return bool(api_client.call("entity-exists", {"project": project, "name": name}, timeout=timeout))
+    except api_client.ApiError:
+        return False
