@@ -18,6 +18,7 @@ from mcp_memory.curation.dream import heavy_dreaming_runnable
 from mcp_memory.curation.github_issues import IssueStates
 from mcp_memory.curation.plan_apply import apply_safe_steps, archive_stale, resolve_done_tasks
 from mcp_memory.db.export_import import export_database, import_projects, validate_export
+from mcp_memory.search.embedder import enabled_embedder
 from mcp_memory.usage.eval import evaluate_cached_async
 from mcp_memory.usage.metrics import usage_report
 from mcp_memory.util.path_resolver import normalize_path
@@ -173,11 +174,26 @@ def _surface_relevant(db: Storage, args: dict[str, Any]) -> list[dict[str, Any]]
     `content` also gives the shortened first observation.
     """
     entities = db.reads.surface_relevant(args["projects"], args["message"], limit=args["limit"])
-    return [_surfaced(db, entity) for entity in entities]
+    found = [(entity.project_name or "", entity) for entity in entities]
+    seen = {(project, entity.name) for project, entity in found}
+    for project, name in _dense_surface(db, args):
+        if (project, name) not in seen and len(found) < args["limit"]:
+            found.append((project, db.reads.get_entity(project, name, max_observation_chars=0)))
+    return [_surfaced(db, project, entity) for project, entity in found]
 
 
-def _surfaced(db: Storage, entity: Entity) -> dict[str, Any]:
-    project = entity.project_name or ""
+def _dense_surface(db: Storage, args: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return the close dense matches of the message when semantic search is on and installed, else nothing."""
+    embedder = enabled_embedder()
+    if embedder is None:
+        return []
+    from mcp_memory.search import semantic  # ruff: ignore[import-outside-top-level] - optional extra
+
+    projects, message, limit = args["projects"], args["message"], args["limit"]
+    return semantic.surface_names(db, embedder, semantic.DEFAULT_MODEL, projects, message, limit=limit)
+
+
+def _surfaced(db: Storage, project: str, entity: Entity) -> dict[str, Any]:
     full = db.reads.get_entity(project, entity.name, max_observation_chars=_SURFACE_BUDGET_CHARS)
     kept = full.observations[:_SURFACE_MAX_OBSERVATIONS]
     return {

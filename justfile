@@ -96,6 +96,10 @@ beir_uv_extra := if beir_dense == "" { "" } else { "--extra semantic" }
 bench-beir-warm:
     {{uv_run}} --extra semantic python -m tests.eval.beir_bench --dump "$(mktemp)" --dense --embed-cache {{quote(beir_embed_cache)}} {{beir_diff_datasets}}
 
+# Measure action-time surfacing precision and latency, BM25 alone against BM25 plus dense matches per cosine floor.
+bench-surface dataset="scifact":
+    {{uv_run}} --extra semantic python -m tests.eval.surface.bench --embed-cache {{quote(beir_embed_cache)}} {{dataset}}
+
 # Compare BEIR ranking per query with ref's when ranking code changed. Fails on a pooled nDCG@10 drop.
 bench-beir-diff ref="origin/main" *args:
     #!/usr/bin/env bash

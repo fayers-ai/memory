@@ -25,7 +25,6 @@ from .config import (
     get_backup_enabled,
     get_backup_interval_seconds,
     get_db_path,
-    get_semantic_enabled,
     get_sweep_interval_seconds,
     resolve_port,
 )
@@ -44,6 +43,7 @@ from .models import (
     normalize_relation_type,
 )
 from .search.dedupe import dedupe_read
+from .search.embedder import enabled_embedder
 from .search.near_duplicates import added_result, likely_duplicates
 from .settings.legacy import unread_setting_warnings
 from .storage import GraphResult, NodeList, open_writable
@@ -462,24 +462,14 @@ def _get_db() -> Storage:
     return _db
 
 
-@functools.cache
-def _embedder() -> Callable[[list[str]], list[list[float]]]:
-    from .search.semantic import QUERY_THREADS, fastembed_embedder  # ruff: ignore[import-outside-top-level] - optional extra
-
-    return fastembed_embedder(threads=QUERY_THREADS)
-
-
 def _semantic_order(db: Storage, project: str, query: str, limit: int) -> list[str] | None:
     """Return the blended lexical and dense ranking, or None to keep plain lexical search."""
-    if not get_semantic_enabled():
+    embedder = enabled_embedder()
+    if embedder is None:
         return None
-    try:
-        from .search.semantic import DEFAULT_MODEL, fused_names  # ruff: ignore[import-outside-top-level] - optional extra
+    from .search.semantic import DEFAULT_MODEL, fused_names  # ruff: ignore[import-outside-top-level] - optional extra
 
-        names = fused_names(db, _embedder(), DEFAULT_MODEL, project, query, limit=limit)
-    except (ImportError, SystemExit):
-        return None
-    return names or None
+    return fused_names(db, embedder, DEFAULT_MODEL, project, query, limit=limit) or None
 
 
 _GLOBAL_PROJECT = "global"
@@ -1808,6 +1798,7 @@ async def _serve() -> None:
     """
     await asyncio.to_thread(_warn_unread_settings)
     await asyncio.to_thread(_backfill_provenance_once)
+    await asyncio.to_thread(enabled_embedder)
     sweeper = asyncio.create_task(_sweep_loop())
     backer = asyncio.create_task(_backup_loop()) if get_backup_enabled() else None
     reporter = asyncio.create_task(_telemetry_loop())

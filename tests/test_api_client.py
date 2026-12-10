@@ -12,6 +12,7 @@ import pytest
 
 from mcp_memory import cli, server
 from mcp_memory.curation import dream
+from mcp_memory.search import semantic
 from mcp_memory.storage import open_writable
 from mcp_memory.util.path_resolver import normalize_path
 from mcp_memory.web import api_client
@@ -108,6 +109,29 @@ class TestRoute:
                 "omitted": 0,
             }
         ]
+
+    @pytest.mark.parametrize(("message", "surfaced"), [("message streaming", ["task/broker"]), ("tomato", [])])
+    def test_surface_relevant_adds_close_dense_matches_when_semantic_search_is_on(
+        self,
+        message: str,
+        surfaced: list[str],
+        surface_store: Storage,
+        monkeypatch: pytest.MonkeyPatch,
+        settings: Callable[..., None],
+    ) -> None:
+        def embed(texts: list[str]) -> list[list[float]]:
+            words = ("kafka", "broker", "streaming")
+            counts = [(sum(text.lower().count(word) for word in words), text.lower().count("tomato")) for text in texts]
+            return [[float(concept), float(tomato), 0.05] for concept, tomato in counts]
+
+        settings(semantic_enabled=True)
+        monkeypatch.setattr(semantic, "query_embedder", lambda: embed)
+        broker = {"name": "task/broker", "entityType": "task", "observations": ["kafka"]}
+        surface_store.entities.create("proj", [broker])
+        semantic.embed_entities(surface_store, embed, semantic.DEFAULT_MODEL)
+
+        args = {"projects": ["proj"], "message": message, "limit": 5}
+        assert [hit["entity"] for hit in api_client.call("surface-relevant", args)] == surfaced
 
     def test_recall_triggers_send_rows_only_when_the_etag_changes(
         self, store: Storage, monkeypatch: pytest.MonkeyPatch
