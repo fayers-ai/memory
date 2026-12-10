@@ -45,7 +45,6 @@ from .config import (
     get_db_path,
     get_default_db_path,
     get_memory_url,
-    get_no_service,
     get_pi_agent_dir,
     get_state_dir,
     is_server_reachable,
@@ -345,7 +344,7 @@ def _adopt_env_settings() -> None:
 
 def _remove_legacy_agent_service() -> None:
     """Stop and delete the retired memory-agent service, if one is installed."""
-    if get_no_service():
+    if load_settings().no_service:
         return
     system = platform.system()
     if system == "Darwin" and _LEGACY_AGENT_PLIST.exists():
@@ -366,7 +365,7 @@ def _remove_legacy_agent_service() -> None:
 def _cmd_setup_service(args: argparse.Namespace) -> None:
     """Handle the setup-service subcommand."""
     _adopt_env_settings()
-    if get_no_service():
+    if load_settings().no_service:
         print(f"no_service is set in {get_config_path()}, so no background service was installed", file=sys.stderr)
         return
     _setup_service_from_spec(_keep_installed_env(_memory_spec(args.port, Path(args.db_path).expanduser())))

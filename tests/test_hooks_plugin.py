@@ -2656,7 +2656,18 @@ class TestSurfaceRelevant:
         assert "- `task/visualise-rebuild` (proj, status in-progress):\n  - Rebuild the visualiser." in first.notes[0]
         assert repeat is None
 
-    def test_a_tool_input_naming_code_is_noted_once_per_task(self, live_plugin: MemoryPlugin) -> None:
+    def test_a_tool_input_gets_no_note_by_default(self, live_plugin: MemoryPlugin) -> None:
+        set_scope("t1", "proj")
+        params = {"command": "visualise rebuild"}
+        with patch("mcp_memory.hooks.recall.api_client.call") as call:
+            result = live_plugin.on_hook("PostToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        assert result is None or not any("task/visualise-rebuild" in note for note in result.notes)
+        assert not any(c.args[0] == "surface-relevant" for c in call.call_args_list)
+
+    def test_a_tool_input_naming_code_is_noted_once_per_task(
+        self, live_plugin: MemoryPlugin, settings: Callable[..., None]
+    ) -> None:
+        settings(surface_tool_input=True)
         set_scope("t1", "proj")
         params = {"command": "grep -n visualiseRebuild src/visualise_rebuild.py"}
         first = live_plugin.on_hook("PostToolUse", task_id="t1", tool_name="execute_command", parameters=params)
@@ -2666,7 +2677,10 @@ class TestSurfaceRelevant:
         assert any("match this tool call's input" in note for note in first.notes)
         assert repeat is None or not any("task/visualise-rebuild" in note for note in repeat.notes)
 
-    def test_an_entity_named_in_the_tool_result_is_not_noted_again(self, live_plugin: MemoryPlugin) -> None:
+    def test_an_entity_named_in_the_tool_result_is_not_noted_again(
+        self, live_plugin: MemoryPlugin, settings: Callable[..., None]
+    ) -> None:
+        settings(surface_tool_input=True)
         set_scope("t1", "proj")
         params = {"command": "visualise rebuild"}
         result = live_plugin.on_hook(
@@ -2688,14 +2702,18 @@ class TestSurfaceRelevant:
         ],
     )
     def test_a_subagent_or_memory_read_gets_no_tool_input_note(
-        self, live_plugin: MemoryPlugin, extra: dict[str, object]
+        self, live_plugin: MemoryPlugin, settings: Callable[..., None], extra: dict[str, object]
     ) -> None:
+        settings(surface_tool_input=True)
         set_scope("t1", "proj")
         event = {"task_id": "t1", "tool_name": "execute_command", "parameters": {"command": "visualise rebuild"}}
         result = live_plugin.on_hook("PostToolUse", **{**event, **extra})
         assert result is None or not any("task/visualise-rebuild" in note for note in result.notes)
 
-    def test_a_failing_surface_lookup_leaves_the_tool_result_alone(self, live_plugin: MemoryPlugin) -> None:
+    def test_a_failing_surface_lookup_leaves_the_tool_result_alone(
+        self, live_plugin: MemoryPlugin, settings: Callable[..., None]
+    ) -> None:
+        settings(surface_tool_input=True)
         set_scope("t1", "proj")
         with patch("mcp_memory.hooks.recall.take_surfaced", side_effect=TimeoutError):
             result = live_plugin.on_hook(

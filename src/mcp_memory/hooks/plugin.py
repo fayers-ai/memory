@@ -1002,7 +1002,8 @@ class MemoryPlugin(HooksPlugin):
             _with_recalled(self._count_tool_use(**kwargs), kwargs, "path"),
             kwargs,
             lambda: _task_scope(str(kwargs.get("task_id", "")), _str_list(kwargs.get("workspace_roots", []))),
-            skip=_is_exempt_agent(str(kwargs.get("agent_type", "")))
+            skip=not load_settings().surface_tool_input
+            or _is_exempt_agent(str(kwargs.get("agent_type", "")))
             or is_subagent(kwargs)
             or _is_memory_write(str(kwargs.get("tool_name", "")), _str_dict(kwargs.get("parameters", {})))
             or _is_memory_read(str(kwargs.get("tool_name", "")), _str_dict(kwargs.get("parameters", {})))
