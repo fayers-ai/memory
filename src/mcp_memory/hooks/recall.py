@@ -49,7 +49,9 @@ _RECALL_BLOCK = (
 _RECALL_NOTE = "RECALLED MEMORY: these observations match what you are working on:\n{observations}"
 _SURFACE_NOTE = (
     "RELEVANT MEMORY: these entities match {subject}. This note already holds each one's status"
-    " and top observations, so search or read an entity only for the observations it leaves out:\n{entities}"
+    " and top observations, so search or read an entity only for the observations it leaves out."
+    " Calls: search_nodes(project, query), get_entity_with_relations(project, name),"
+    " set_entity_status(project, name, status).\n{entities}"
 )
 
 
