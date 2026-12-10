@@ -84,7 +84,7 @@ bench-beir *args:
 
 beir_diff_datasets := "scifact nfcorpus"
 
-ranking_paths := "src/mcp_memory/storage src/mcp_memory/migrations src/mcp_memory/usage/eval.py tests/eval/beir_bench.py"
+ranking_paths := "src/mcp_memory/search src/mcp_memory/storage src/mcp_memory/migrations src/mcp_memory/usage/eval.py tests/eval/beir_bench.py"
 
 # Set to --dense (just beir_dense=--dense bench-beir-diff) to also score the fused bm25+embedding ranker.
 beir_dense := ""

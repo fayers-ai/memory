@@ -460,9 +460,9 @@ def _get_db() -> Storage:
 
 @functools.cache
 def _embedder() -> Callable[[list[str]], list[list[float]]]:
-    from .search.semantic import fastembed_embedder  # ruff: ignore[import-outside-top-level] - optional extra
+    from .search.semantic import QUERY_THREADS, fastembed_embedder  # ruff: ignore[import-outside-top-level] - optional extra
 
-    return fastembed_embedder()
+    return fastembed_embedder(threads=QUERY_THREADS)
 
 
 def _semantic_order(db: Storage, project: str, query: str, limit: int) -> list[str] | None:
