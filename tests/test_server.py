@@ -108,6 +108,27 @@ class TestAddObservationsLegacyShape:
         assert obs_contents(server_db.reads.get_entity("a", "knowledge/y")) == ["seed", "three"]
 
 
+class TestCreateEntitiesTypeFromPrefix:
+    def test_type_defaults_to_the_name_prefix(self, server_db: Storage) -> None:
+        assert "error" not in tools.create_entities(
+            "a",
+            [
+                {
+                    "name": "knowledge/p",
+                    "observations": ["x"],
+                    "relations": [{"target": "project/a", "type": "relates-to"}],
+                }
+            ],
+        )
+        assert server_db.reads.get_entity("a", "knowledge/p").entity_type == "knowledge"
+
+    def test_a_disagreeing_type_error_names_both_remedies(self) -> None:
+        entity = {"name": "task/x", "entityType": "knowledge", "observations": ["x"]}
+        error = str(tools.create_entities("a", [entity])["error"])
+        assert "rename it to 'knowledge/" in error
+        assert "set entityType to 'task'" in error
+
+
 class TestValidateEntityTypes:
     def test_rejects_invalid_type(self) -> None:
         with pytest.raises(ValueError, match="Invalid entity type"):

@@ -30,6 +30,7 @@ from .config import (
 )
 from .curation import dream
 from .db import backup, provenance_backfill
+from .entity_prefix import with_prefix_types
 from .legacy_batch import add_either_shape
 from .models import (
     MAX_VOTE_MAGNITUDE,
@@ -229,7 +230,7 @@ _ENTITY_INPUTS = Annotated[
                 },
                 "provenance": {"type": "string", "enum": list(VALID_PROVENANCES)},
             },
-            "required": ["name", "entityType", "observations"],
+            "required": ["name", "observations"],
         },
     }),
 ]
@@ -272,7 +273,8 @@ _RELATIONS_WIRE_DOC = ' Relations: "source relation-type target" strings, a fore
 CREATE_ENTITIES_DESC = (
     "Create entities with observations in a project. Raises if a name already exists there - use "
     "add_observations. Types: " + ", ".join(sorted(VALID_ENTITY_TYPES)) + ". "
-    "A name MUST start with its type prefix (task/<id>, feature/<area>); a 'project' entity MUST be named "
+    "A name MUST start with its type prefix (task/<id>, feature/<area>). entityType is optional and defaults to "
+    "that prefix; if given, it MUST match the prefix. A 'project' entity MUST be named "
     "exactly 'project/<project>' (one root per scope, auto-created on first write; if misnamed, rename_entity "
     "it, never add a second root). "
     "Name forms: feature/<project>/<area>, task/<TICKET-ID>-<slug> (name an investigation for its ticket, "
@@ -641,7 +643,9 @@ def _validate_entity_type_and_name(project: str, entity_type: object, name: str)
         )
     if not name.startswith(f"{entity_type}/"):
         raise ValueError(
-            f"Entity name '{name}' must start with '{entity_type}/' (convention: <entityType>/<identifier>)."
+            f"Entity name '{name}' must start with '{entity_type}/' (convention: <entityType>/<identifier>). "
+            f"Either rename it to '{entity_type}/<identifier>', or set entityType to "
+            f"'{name.split('/', 1)[0]}' to match the prefix."
         )
     if entity_type == "project" and name != f"project/{project}":
         raise ValueError(
@@ -779,8 +783,8 @@ def create_entities(
     """Create entities, enforcing relation requirements; a dream's copies take provenance from their source."""
     try:
         if not dream.is_dream_request(ctx):
-            return _create_entities(project, entities)
-        return _create_dream_entities(project, entities)
+            return _create_entities(project, with_prefix_types(entities))
+        return _create_dream_entities(project, with_prefix_types(entities))
     except Exception as e:
         hint = (
             ""
