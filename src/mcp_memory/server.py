@@ -30,6 +30,7 @@ from .config import (
 )
 from .curation import dream
 from .db import backup, provenance_backfill
+from .legacy_batch import add_either_shape
 from .models import (
     MAX_VOTE_MAGNITUDE,
     TRIGGER_ACTIONS,
@@ -52,7 +53,6 @@ from .storage.pure.rows import project_root_entity, reject_status_observation, s
 from .storage.repositories.entities import KEEP_USER_TOMBSTONES
 from .usage import metrics, telemetry, usefulness
 from .usage.payload import compact_json
-from .util.arg_hints import hints
 from .web import activity
 from .web.activity import record_tool
 from .web.api import register_api_routes
@@ -178,7 +178,7 @@ class _PrunedSchemaMCPServer(MCPServer):
             tool = self._tool_manager.get_tool(name)
             if tool is None or isinstance(exc, UnexpectedToolError) or not isinstance(exc.__cause__, ValidationError):
                 raise
-            raise ToolError(f"{exc}{hints(name, arguments, _expected_arguments(tool.parameters))}") from exc.__cause__
+            raise ToolError(f"{exc}\nExpected arguments: {_expected_arguments(tool.parameters)}") from exc.__cause__
 
 
 ArgModelBase.model_config["extra"] = "forbid"
@@ -1407,11 +1407,11 @@ def _add_observations(
     project: str,
     entity_name: str,
     observations: list[str],
+    *,
     provenance: str | None,
     is_dream: bool,
-    *,
     triggers: list[dict[str, str]] | None,
-) -> tuple[list[str], list[dict[str, str]]]:
+) -> dict[str, object]:
     """Add observations and list near-duplicates, refusing a dream's provenance and giving its copies the source's."""
     db = _get_db()
     if is_dream and provenance is not None:
@@ -1422,7 +1422,7 @@ def _add_observations(
         hashes = db.observations.add(project, entity_name, observations, provenance, triggers=triggers)
         if is_dream:
             db.observations.inherit_provenance(project, entity_name, observations)
-    return hashes, likely
+    return added_result(entity_name, hashes, likely)
 
 
 @mcp.tool(
@@ -1436,8 +1436,8 @@ def _add_observations(
 @_track
 def add_observations(
     project: str,
-    entityName: str,
-    observations: list[str],
+    entityName: str | None = None,
+    observations: list[str] | list[dict[str, Any]] | None = None,
     provenance: str | None = None,
     *,
     triggers: _TRIGGER_INPUTS | None = None,
@@ -1446,14 +1446,18 @@ def add_observations(
     """Append observations and list near-identical text in `likely_duplicates`.
 
     Each entry is {hash, observation, repeats_hash, repeats}. A dream copy keeps its source provenance.
+    Also accepts the legacy batch: no entityName, observations as [{entityName, contents: [...]}].
     """
     try:
-        _reject_status_observations(observations, provenance)
-        return added_result(
-            entityName,
-            *_add_observations(
-                project, entityName, observations, provenance, dream.is_dream_request(ctx), triggers=triggers
-            ),
+        add = functools.partial(
+            _add_observations,
+            project,
+            provenance=provenance,
+            is_dream=dream.is_dream_request(ctx),
+            triggers=triggers,
+        )
+        return add_either_shape(
+            entityName, observations, add, functools.partial(_reject_status_observations, provenance=provenance)
         )
     except Exception as e:
         return {"error": str(e)}

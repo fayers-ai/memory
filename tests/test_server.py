@@ -92,6 +92,22 @@ class TestEnsureProjectRoot:
             store.reads.get_entity("global", "project/global")
 
 
+class TestAddObservationsLegacyShape:
+    def test_fans_out_batched_items(self, server_db: Storage) -> None:
+        rel = [{"target": "project/a", "type": "relates-to"}]
+        for name in ("knowledge/x", "knowledge/y"):
+            entity = {"name": name, "entityType": "knowledge", "observations": ["seed"], "relations": rel}
+            assert "error" not in tools.create_entities("a", [entity])
+        legacy = [
+            {"entityName": "knowledge/x", "contents": ["one", "two"]},
+            {"entityName": "knowledge/y", "contents": ["three"]},
+        ]
+        result = tools.add_observations("a", observations=legacy)
+        assert "error" not in result, result
+        assert result["count"] == 3
+        assert obs_contents(server_db.reads.get_entity("a", "knowledge/y")) == ["seed", "three"]
+
+
 class TestValidateEntityTypes:
     def test_rejects_invalid_type(self) -> None:
         with pytest.raises(ValueError, match="Invalid entity type"):
