@@ -834,7 +834,8 @@ class TestAddObservationsTool:
         assert tools.add_observations("proj", "user-preferences", ["b"])["error"] == (
             "Entity 'user-preferences' not found in project 'proj'. Did you mean: 'user-preferences/a-ci', "
             "'user-preferences/a-git', 'user-preferences/a-tests'? "
-            "Else run search_nodes (include_archived=true) with keywords from the name."
+            "Else run search_nodes (include_archived=true) with keywords from the name. "
+            "To make a new entity, use create_entities."
         )
         assert "other'? Else run search_nodes" in tools.set_entity_status("proj", "pattern/othr", "resolved")["error"]
         assert "other'? Else run search_nodes" in tools.get_entity_with_relations("proj", "pattern/othr")["error"]
