@@ -20,6 +20,7 @@ from mcp_memory.curation.plan_apply import apply_safe_steps, archive_stale, reso
 from mcp_memory.db.export_import import export_database, import_projects, validate_export
 from mcp_memory.search.embedder import enabled_embedder
 from mcp_memory.storage.pure.ranking import surface_terms
+from mcp_memory.storage.services.ids import missing_entity_message
 from mcp_memory.usage.eval import evaluate_cached_async
 from mcp_memory.usage.metrics import usage_report
 from mcp_memory.util.path_resolver import normalize_path
@@ -219,6 +220,7 @@ _OPERATIONS: dict[str, Callable[[Storage, dict[str, Any]], Any]] = {
     "project-paths": lambda db, _args: get_project_paths(db),
     "group-members": lambda db, args: db.projects.group_members(args["project"]),
     "entity-exists": lambda db, args: db.entities.exists_in(args["name"], args["project"]),
+    "entity-missing": lambda db, args: missing_entity_message(db.connection, args["name"], args["project"]),
     "projects-linked": lambda db, args: db.entities.projects_linked(args["first"], args["second"]),
     "recent-memory": lambda db, args: _recent_memory(db, args["project"], args["left"]),
     "register-workspace": _register_workspace,

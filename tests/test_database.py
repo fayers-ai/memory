@@ -20,7 +20,7 @@ from mcp_memory.storage.connection import Connection
 from mcp_memory.storage.pure.rows import budget_observations, hash_observation
 from mcp_memory.storage.pure.sql import parse_date
 from mcp_memory.storage.repositories.telemetry import TelemetryRepository
-from mcp_memory.storage.services.ids import get_entity_id, get_or_create_project_id
+from mcp_memory.storage.services.ids import get_entity_id, get_or_create_project_id, missing_entity_message
 from mcp_memory.util.path_resolver import normalize_path
 from tests import obs_contents, obs_votes, soft_delete_store
 
@@ -2151,6 +2151,16 @@ class TestTombstoneVisibility:
         soft_delete_store(store, "proj", "e1")
         assert store.entities.exists_in("e1", "proj") is False
         assert store.entities.exists_outside("e1", "other") is None
+
+    def test_missing_entity_message_names_closest(self, store: Storage) -> None:
+        store.entities.create("proj", [{"name": "task/type", "entityType": "task", "observations": ["x"]}])
+        assert missing_entity_message(store.connection, "task/type", "proj") is None
+        message = missing_entity_message(store.connection, "task/typo", "proj")
+        assert message is not None
+        assert "Did you mean: 'task/type'" in message
+
+    def test_missing_entity_message_none_for_unknown_project(self, store: Storage) -> None:
+        assert missing_entity_message(store.connection, "x", "nowhere") is None
 
     def test_soft_deleted_hidden_from_get_entity(self, store: Storage) -> None:
         store.entities.create("proj", [{"name": "e1", "entityType": "task", "observations": ["x"]}])

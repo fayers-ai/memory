@@ -524,6 +524,45 @@ class TestSessionScopeIsolation:
         assert "`repo-a`" in result.block
 
 
+def _entity_missing_api(answer: str | None) -> Callable[..., object]:
+    def call(op: str, *_args: object, **_kwargs: object) -> object:
+        if op != "entity-missing":
+            raise api_client.ApiError("not under test")
+        return answer
+
+    return call
+
+
+class TestMissingEntityBlock:
+    def _call(self, plugin: MemoryPlugin, tmp_path: Path) -> HookResult | None:
+        repo = tmp_path / "my-repo"
+        (repo / ".git").mkdir(parents=True)
+        plugin.on_hook("TaskStart", task_id="t1", workspace_roots=[str(repo)])
+        return plugin.on_hook(
+            "PreToolUse",
+            task_id="t1",
+            tool_name="mcp__memory__add_observations",
+            parameters={"project": "my-repo", "entityName": "task/typo"},
+        )
+
+    def test_blocks_missing_entity_with_suggestions(self, plugin: MemoryPlugin, tmp_path: Path) -> None:
+        message = "Entity 'task/typo' not found in project 'my-repo'. Did you mean: 'task/type'?"
+        with patch("mcp_memory.hooks.scope.api_client.call", side_effect=_entity_missing_api(message)):
+            result = self._call(plugin, tmp_path)
+        assert result is not None
+        assert result.block is not None
+        assert "Did you mean: 'task/type'" in result.block
+        assert "create_entities" in result.block
+
+    def test_allows_existing_entity(self, plugin: MemoryPlugin, tmp_path: Path) -> None:
+        with patch("mcp_memory.hooks.scope.api_client.call", side_effect=_entity_missing_api(None)):
+            assert self._call(plugin, tmp_path) is None
+
+    def test_fails_open_when_lookup_errors(self, plugin: MemoryPlugin, tmp_path: Path) -> None:
+        with patch("mcp_memory.hooks.scope.api_client.call", side_effect=api_client.ApiError("down")):
+            assert self._call(plugin, tmp_path) is None
+
+
 class TestMemoryPluginMessages:
     def test_block_message_includes_project_scope(self, plugin: MemoryPlugin, tmp_path: Path) -> None:
         repo = tmp_path / "my-project"

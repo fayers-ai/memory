@@ -117,3 +117,11 @@ def entity_not_found(
         return ValueError(f"{message}. {search.capitalize()}" if search else message)
     did_you_mean = f"{message}. Did you mean: {', '.join(repr(n) for n in suggestions)}?"
     return ValueError(f"{did_you_mean} Else {search}" if search else did_you_mean)
+
+
+def missing_entity_message(connection: Connection, name: str, project: str) -> str | None:
+    """Return the not-found message with the closest names, or None when the entity or project exists."""
+    project_id = get_project_id(connection, project)
+    if project_id is None or get_entity_id(connection, name, project_id) is not None:
+        return None
+    return str(entity_not_found(connection, name, project, project_id))

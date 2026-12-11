@@ -40,6 +40,15 @@ def entity_exists(project: str, name: str, timeout: float) -> bool:
         return False
 
 
+def missing_entity_message(project: str, name: str, timeout: float) -> str | None:
+    """Ask the server why an entity is missing from a project, None when it exists or the server cannot answer."""
+    try:
+        message = api_client.call("entity-missing", {"project": project, "name": name}, timeout=timeout)
+    except api_client.ApiError:
+        return None
+    return message if isinstance(message, str) else None
+
+
 def projects_linked(first: str, second: str, timeout: float) -> bool:
     """Check through the server whether a relation links two projects, False when it cannot answer."""
     try:
