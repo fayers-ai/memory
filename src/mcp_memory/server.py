@@ -52,6 +52,7 @@ from .storage import GraphResult, NodeList, open_writable
 from .storage.pure.ranking import ARCHIVE_STALE_DAYS
 from .storage.pure.rows import project_root_entity, reject_status_observation, strip_redundant_labels
 from .storage.repositories.entities import KEEP_USER_TOMBSTONES
+from .tool_schema import entity_name_hints, expected_arguments, prune_schema
 from .usage import metrics, telemetry, usefulness
 from .usage.payload import compact_json
 from .web import activity
@@ -113,53 +114,6 @@ def _track[**P](fn: Callable[P, dict[str, Any]]) -> Callable[P, CallToolResult]:
     return wrapper
 
 
-_NULL_SCHEMA: dict[str, str] = {"type": "null"}
-_HIDDEN_ARGUMENTS = frozenset({"context_window_id", "context_turn"})
-
-
-def _prune_schema(node: Any) -> Any:
-    """Drop string titles, null defaults, null union branches and hidden arguments (and their schema's extra ban)."""
-    if isinstance(node, list):
-        return [_prune_schema(item) for item in node]
-    if not isinstance(node, dict):
-        return node
-    pruned = {
-        key: _prune_schema(value)
-        for key, value in node.items()
-        if key not in _HIDDEN_ARGUMENTS
-        and not (key == "additionalProperties" and _HIDDEN_ARGUMENTS & set(node.get("properties", ())))
-        and not (key == "title" and isinstance(value, str))
-        and not (key == "default" and value is None)
-    }
-    branches = pruned.get("anyOf")
-    if isinstance(branches, list) and _NULL_SCHEMA in branches:
-        remaining = [branch for branch in branches if branch != _NULL_SCHEMA]
-        del pruned["anyOf"]
-        if len(remaining) == 1:
-            pruned.update(remaining[0])
-        else:
-            pruned["anyOf"] = remaining
-    return pruned
-
-
-def _schema_type(schema: dict[str, Any]) -> str:
-    """Render a JSON schema node as a short type, e.g. ``string`` or ``[object]``."""
-    if schema.get("type") == "array":
-        return f"[{_schema_type(schema.get('items', {}))}]"
-    if "anyOf" in schema:
-        return " | ".join(_schema_type(branch) for branch in schema["anyOf"])
-    return str(schema.get("type", "any"))
-
-
-def _expected_arguments(schema: dict[str, Any]) -> str:
-    """List a tool's arguments with their types, marking optional ones with ``?``."""
-    required = set(schema.get("required", []))
-    return ", ".join(
-        f"{name}{'' if name in required else '?'}: {_schema_type(node)}"
-        for name, node in _prune_schema(schema).get("properties", {}).items()
-    )
-
-
 class _PrunedSchemaMCPServer(MCPServer):
     """MCPServer whose advertised tool input schemas omit tokens the client does not need.
 
@@ -168,7 +122,7 @@ class _PrunedSchemaMCPServer(MCPServer):
 
     async def list_tools(self) -> list[Tool]:
         return [
-            tool.model_copy(update={"input_schema": _prune_schema(tool.input_schema)})
+            tool.model_copy(update={"input_schema": prune_schema(tool.input_schema)})
             for tool in await super().list_tools()
         ]
 
@@ -179,7 +133,10 @@ class _PrunedSchemaMCPServer(MCPServer):
             tool = self._tool_manager.get_tool(name)
             if tool is None or isinstance(exc, UnexpectedToolError) or not isinstance(exc.__cause__, ValidationError):
                 raise
-            raise ToolError(f"{exc}\nExpected arguments: {_expected_arguments(tool.parameters)}") from exc.__cause__
+            hints = "".join(f"\n{hint}" for hint in entity_name_hints(tool.parameters, exc.__cause__))
+            raise ToolError(
+                f"{exc}{hints}\nExpected arguments: {expected_arguments(tool.parameters)}"
+            ) from exc.__cause__
 
 
 ArgModelBase.model_config["extra"] = "forbid"
