@@ -243,7 +243,7 @@ _LINK_RULES = {
         (
             "Link a task to the feature it implements: relations:[{target:'feature/<project>/<capability>',"
             "type:'implements'}]. If no feature fits, create one named for the capability, "
-            "in the task's create_entities call when the task is new."
+            "in the task's create_entities call when the task is new. Do not link a task to a project."
         ),
     ),
     "feature": (
@@ -279,13 +279,14 @@ CREATE_ENTITIES_DESC = (
     "it, never add a second root). "
     "Name forms: feature/<project>/<area>, task/<TICKET-ID>-<slug> (name an investigation for its ticket, "
     "not its symptom), user-preferences/<alias>-<topic>, pattern/<short-noun>. "
-    "Unless entityType is project, pass non-empty relations inline (types: see create_relations) - without "
-    "them nothing is created. A relation to an entity in another project sets target_project. "
-    "Observation wording, provenance and what not to store: see add_observations. "
+    "A task implements a feature (create it in the same call), not a project. "
+    "Unless entityType is project, pass non-empty relations inline (types: see create_relations) (none: nothing is "
+    "created). A relation to an entity in another project sets target_project. "
+    "Observations: see add_observations. "
     "Set `status` via the argument, never a `STATUS:` observation. "
     "Pass `location`, the path the entity is about: a path in another project adds a `scopeWarning`, and the "
     "entity is still saved where you asked. "
-    "Do NOT embed a date: the server timestamps each observation."
+    "No dates: the server timestamps."
 )
 SEARCH_NODES_DESC = (
     "Search a project's entities and relations (FTS5 BM25, weighted by type-aware recency - pattern/knowledge "
@@ -349,7 +350,7 @@ ADD_OBSERVATIONS_DESC = (
     "paths, ephemeral status, commit SHAs, retired-tool workarounds. Rationale goes in its own observation. "
     "Memory holds the why: for what changed or how it works, read the code and git log/git blame. "
     "Past ~30 observations, extract focused pattern/ entities. "
-    "Do NOT embed a date: the server timestamps each observation. "
+    "No dates: the server timestamps. "
     "provenance: user (the user said, asked, decided or corrected it), observed (you read or ran it) or "
     "inferred (unchecked). One provenance per call. "
     "triggers ({kind, value, tool?}) make a hook surface the observations: pattern (regex over a tool call's "

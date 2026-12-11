@@ -2204,3 +2204,10 @@ class TestNearDuplicateObservations:
 
     def test_an_exact_duplicate_is_not_reported(self, entity: Storage) -> None:
         assert "likely_duplicates" not in tools.add_observations("proj", "task/e1", [self.SEED])
+
+
+class TestCreateEntitiesTaskLinkHint:
+    def test_description_and_error_name_the_implements_fix(self) -> None:
+        tool = next(t for t in asyncio.run(server.mcp.list_tools()) if t.name == "create_entities")
+        assert "not a project" in (tool.description or "")
+        assert "Do not link a task to a project" in server._LINK_RULES["task"][2]
