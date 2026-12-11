@@ -113,6 +113,8 @@ def entity_not_found(
             message += f". It exists in project {where}"
             message += ": for a relation, set target_project to it" if label == "Target entity" else ""
     search = "" if deleted else "run search_nodes (include_archived=true) with keywords from the name."
+    if search and label == "Entity":
+        search += " To make a new entity, use create_entities."
     if not suggestions:
         return ValueError(f"{message}. {search.capitalize()}" if search else message)
     did_you_mean = f"{message}. Did you mean: {', '.join(repr(n) for n in suggestions)}?"
