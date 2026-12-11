@@ -93,6 +93,21 @@ def test_an_unknown_argument_is_an_mcp_error_naming_the_expected_arguments() -> 
 
 
 @pytest.mark.usefixtures("server_db")
+@pytest.mark.parametrize(
+    ("tool", "wrong", "right"),
+    [("add_observations", "name", "entityName"), ("get_entity_with_relations", "entityName", "name")],
+)
+def test_a_mixed_up_entity_name_argument_is_an_error_naming_the_right_one(tool: str, wrong: str, right: str) -> None:
+    async def scenario() -> CallToolResult:
+        async with _serving() as url, Client(url) as client:
+            return await client.call_tool(tool, {"project": "p", wrong: "knowledge/x", "observations": ["o"]})
+
+    result = asyncio.run(scenario())
+    assert result.is_error
+    assert f"Unknown field '{wrong}', did you mean '{right}'?" in _text(result)
+
+
+@pytest.mark.usefixtures("server_db")
 def test_concurrent_sync_tools_work_over_streamable_http() -> None:
     count = 30
 
