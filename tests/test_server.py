@@ -2209,5 +2209,5 @@ class TestNearDuplicateObservations:
 class TestCreateEntitiesTaskLinkHint:
     def test_description_and_error_name_the_implements_fix(self) -> None:
         tool = next(t for t in asyncio.run(server.mcp.list_tools()) if t.name == "create_entities")
-        assert "not part-of or belongs-to a project" in (tool.description or "")
+        assert "not a project" in (tool.description or "")
         assert "Do not link a task to a project" in server._LINK_RULES["task"][2]
