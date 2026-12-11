@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.15.0](https://github.com/fayers-ai/memory/compare/v0.14.0...v0.15.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **capture:** remove the server-side turn capture and distill pass ([#516](https://github.com/fayers-ai/memory/issues/516))
+
+### Features
+
+* **add_observations:** accept the legacy batched shape ([#546](https://github.com/fayers-ai/memory/issues/546)) ([d1d166f](https://github.com/fayers-ai/memory/commit/d1d166f28d80e8c64484722248d784600a83e7a7))
+* **hooks:** block add_observations to a missing entity ([#544](https://github.com/fayers-ai/memory/issues/544)) ([22c0f81](https://github.com/fayers-ai/memory/commit/22c0f81d45f3e8bada210dadd9c3ed2898bf4274))
+* **hooks:** let writes through between linked projects ([#524](https://github.com/fayers-ai/memory/issues/524)) ([21df470](https://github.com/fayers-ai/memory/commit/21df4707c822f7bc06ed12898788aa0c4ad8f4fa))
+* **hooks:** make tool-call input surfacing opt-in ([#540](https://github.com/fayers-ai/memory/issues/540)) ([bfed808](https://github.com/fayers-ai/memory/commit/bfed808581a7d26f80e5517c525dff81b8feb301))
+* **hooks:** surface memories matching each tool call's input ([#509](https://github.com/fayers-ai/memory/issues/509)) ([7c9dce7](https://github.com/fayers-ai/memory/commit/7c9dce75b19060892e42524252ceee834c18e8e2))
+* **ids:** tell callers to use create_entities when an entity is not found ([#542](https://github.com/fayers-ai/memory/issues/542)) ([a6f06d6](https://github.com/fayers-ai/memory/commit/a6f06d6c0bf11666bcd2c5a5c9107cab010d450a))
+* **search:** embed new and changed entities before a semantic search ([#513](https://github.com/fayers-ai/memory/issues/513)) ([f1528c3](https://github.com/fayers-ai/memory/commit/f1528c306c4dccd46632454da64796de2550a8af))
+* **server:** report near-duplicate observations in add_observations ([#514](https://github.com/fayers-ai/memory/issues/514)) ([134d210](https://github.com/fayers-ai/memory/commit/134d210d86827a6437372f326f7ced471adba125))
+* **surface:** add close semantic matches to action-time surfacing ([#515](https://github.com/fayers-ai/memory/issues/515)) ([724734c](https://github.com/fayers-ai/memory/commit/724734c8f819f925c54333240c47303366cecd88))
+* take entityType from the name prefix in create_entities ([#548](https://github.com/fayers-ai/memory/issues/548)) ([aaf99c9](https://github.com/fayers-ai/memory/commit/aaf99c9abfe40a83ff40d137ef8f15032ae3f0eb))
+
+
+### Bug Fixes
+
+* **hooks:** name the read call arguments in the relevant memory note ([#536](https://github.com/fayers-ai/memory/issues/536)) ([88d6670](https://github.com/fayers-ai/memory/commit/88d66700ea3ad801a6deffe919597679d52b7efb))
+* **hooks:** stop the wrong-scope guard blocking valid cross-project writes ([#522](https://github.com/fayers-ai/memory/issues/522)) ([5771297](https://github.com/fayers-ai/memory/commit/5771297d73d3793b14e1c2884c7ec3d280820aad))
+* **hooks:** use the heavy dream setting when the server is unreachable ([#529](https://github.com/fayers-ai/memory/issues/529)) ([9a9d809](https://github.com/fayers-ai/memory/commit/9a9d8094fa4d9327faa721933d55cd23912edf29))
+* **relations:** create a missing project root a relation targets ([#511](https://github.com/fayers-ai/memory/issues/511)) ([c6fcd56](https://github.com/fayers-ai/memory/commit/c6fcd56db09884a23d1549dfb90bcbd3d495e258))
+* **rules:** skip the MCP reload ask where pi reconnects the server ([#553](https://github.com/fayers-ai/memory/issues/553)) ([bb8c8ca](https://github.com/fayers-ai/memory/commit/bb8c8ca9c808c6389a875758adab33b19dd2db01))
+* **schema:** list the valid entity types in the create_entities schema ([#520](https://github.com/fayers-ai/memory/issues/520)) ([69d50f7](https://github.com/fayers-ai/memory/commit/69d50f7d3c9ea46a17e1e3c5fcda0eaa6a1919d5))
+* **semantic:** embed in small batches without the ONNX memory arena ([#534](https://github.com/fayers-ai/memory/issues/534)) ([cc53b3e](https://github.com/fayers-ai/memory/commit/cc53b3e2d5918ea389088fcea0386d01fd62f322))
+* **semantic:** let only one embedder run on a database at a time ([#530](https://github.com/fayers-ai/memory/issues/530)) ([ba5fd69](https://github.com/fayers-ai/memory/commit/ba5fd69c1fb6df7627c61f2aec0c97065d0a5636))
+* **server:** name the right entity-name argument in unknown-field errors ([#552](https://github.com/fayers-ai/memory/issues/552)) ([9cd927c](https://github.com/fayers-ai/memory/commit/9cd927c8e2427a669c5e57e08051d9d918eebdc4))
+* **surface:** show the observations that match the message (+2 more) ([#526](https://github.com/fayers-ai/memory/issues/526)) ([862130b](https://github.com/fayers-ai/memory/commit/862130b77ee18be44125386e156e435473e12090))
+* **tracker:** ignore context state fields the tracker no longer has ([#518](https://github.com/fayers-ai/memory/issues/518)) ([c6730e7](https://github.com/fayers-ai/memory/commit/c6730e7bd0ac52e0e3c78e98fda477848c0964d8))
+* **web:** use inspect.iscoroutinefunction instead of the deprecated asyncio one ([#532](https://github.com/fayers-ai/memory/issues/532)) ([fa2a8ba](https://github.com/fayers-ai/memory/commit/fa2a8baf77697a841242a2ea9a49dded36baeabf))
+
+
+### Performance Improvements
+
+* **search:** cut the latency of semantic search ([#512](https://github.com/fayers-ai/memory/issues/512)) ([239833c](https://github.com/fayers-ai/memory/commit/239833c8459770702dc1e0f795a754b40079e2e3))
+
+
+### Miscellaneous Chores
+
+* **deps:** update all non-major dependencies ([#537](https://github.com/fayers-ai/memory/issues/537)) ([6f1f4c3](https://github.com/fayers-ai/memory/commit/6f1f4c3c687dfaa171ffa0b3c3564669b23680e2))
+* **deps:** update cline-hooks to 0.15.1 ([#508](https://github.com/fayers-ai/memory/issues/508)) ([a52d19f](https://github.com/fayers-ai/memory/commit/a52d19f72589f088363088de0a19912c93f5fa8a))
+
+
+### Code Refactoring
+
+* **capture:** remove the server-side turn capture and distill pass ([#516](https://github.com/fayers-ai/memory/issues/516)) ([1b6e8d8](https://github.com/fayers-ai/memory/commit/1b6e8d8b4ec6824c10a06ffbcda8ca80e6c804b7))
+
 ## [0.14.0](https://github.com/fayers-ai/memory/compare/v0.13.0...v0.14.0) (2026-12-10)
 
 
