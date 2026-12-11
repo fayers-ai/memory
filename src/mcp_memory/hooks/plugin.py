@@ -35,6 +35,10 @@ from mcp_memory.config import (
     is_server_reachable,
     load_settings,
 )
+from mcp_memory.hooks.memory_args import (
+    extract_memory_project as _extract_memory_project,
+    parse_mcp_arguments as _parse_mcp_arguments,
+)
 from mcp_memory.hooks.recall import (
     MAX_SURFACED,
     codemode_tool_names,
@@ -49,7 +53,7 @@ from mcp_memory.hooks.review_tracker import (
     reset as reset_review,
     should_nudge,
 )
-from mcp_memory.hooks.scope import entity_exists, find_git_root, main_checkout, projects_linked
+from mcp_memory.hooks.scope import entity_exists, find_git_root, main_checkout, missing_entity_message, projects_linked
 from mcp_memory.hooks.tracker import (
     begin_prompt,
     claim_edit_path,
@@ -429,32 +433,6 @@ _REDUNDANT_LABEL_WARNING = (
 )
 
 
-def _extract_memory_project(
-    tool_name: str,
-    parameters: dict[str, object],
-) -> str | None:
-    """Extract the project parameter from a memory write tool call."""
-    args = _parse_mcp_arguments(tool_name, parameters)
-    return str(args.get("project", "")) or None
-
-
-def _parse_mcp_arguments(
-    tool_name: str,
-    parameters: dict[str, object],
-) -> dict[str, object]:
-    """Parse the arguments dict from an MCP tool call or direct call."""
-    if tool_name == "use_mcp_tool":
-        raw = parameters.get("arguments", "{}")
-        if isinstance(raw, str):
-            try:
-                return dict(json.loads(raw))
-            except (ValueError, TypeError):
-                return {}
-        if isinstance(raw, dict):
-            return raw
-    return parameters
-
-
 _OBSERVATION_TEXT_TOOLS = frozenset({"create_entities", "add_observations", "edit_observation"})
 
 
@@ -648,6 +626,20 @@ def _check_memory_scope(
     return HookResult(block=_SCOPE_MISMATCH_WARNING.format(target=target, detected=project_scope))
 
 
+def _check_missing_entity(tool_name: str, parameters: dict[str, object]) -> HookResult | None:
+    """Block an add_observations call for an entity the project lacks, naming the closest existing names."""
+    if _resolve_memory_tool(tool_name, parameters) != "add_observations":
+        return None
+    target = _extract_memory_project(tool_name, parameters)
+    name = str(_parse_mcp_arguments(tool_name, parameters).get("entityName", ""))
+    if not target or not name:
+        return None
+    message = missing_entity_message(target, name, _LIVENESS_TIMEOUT_SECONDS)
+    if message is None:
+        return None
+    return HookResult(block=f"{message} To add a new entity, call create_entities instead.")
+
+
 def _check_memory_write(
     task_id: str,
     project_scope: str,
@@ -655,7 +647,9 @@ def _check_memory_write(
     parameters: dict[str, object],
 ) -> HookResult | None:
     """Combine the wrong-scope check with the redundant-date-prefix nudge."""
-    result = _check_memory_scope(task_id, project_scope, tool_name, parameters)
+    result = _check_memory_scope(task_id, project_scope, tool_name, parameters) or _check_missing_entity(
+        tool_name, parameters
+    )
     note = _redundant_label_note(tool_name, parameters)
     if note is None:
         return result
