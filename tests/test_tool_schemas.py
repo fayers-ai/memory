@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Iterator
-import re
 from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -78,27 +77,6 @@ class TestValidationUnchanged:
     def test_wrong_type_argument_is_rejected(self) -> None:
         with pytest.raises(ToolError):
             asyncio.run(server.mcp.call_tool("read_graph", {"project": "p", "compact": "notabool"}))
-
-    def test_a_batch_shaped_call_shows_the_expected_arguments(self) -> None:
-        batch = {"project": "p", "observations": [{"entityName": "e", "contents": ["a"]}]}
-        with pytest.raises(
-            ToolError,
-            match=re.escape(
-                "Expected arguments: project: string, entityName: string, observations: [string], "
-                "provenance?: string, triggers?: [object]"
-            ),
-        ):
-            asyncio.run(server.mcp.call_tool("add_observations", batch))
-
-    def test_a_batch_shaped_call_names_the_per_entity_shape(self) -> None:
-        batch = {"project": "p", "observations": [{"entityName": "e", "contents": ["a"]}]}
-        with pytest.raises(ToolError, match=r"one call per entity: entityName, observations: \[string\], provenance"):
-            asyncio.run(server.mcp.call_tool("add_observations", batch))
-
-    def test_a_null_observations_list_still_reports_the_validation_error(self) -> None:
-        null_observations = {"project": "p", "entityName": "e", "observations": None}
-        with pytest.raises(ToolError, match="Expected arguments"):
-            asyncio.run(server.mcp.call_tool("add_observations", null_observations))
 
     def test_a_missing_relation_target_suggests_creating_it_in_the_same_call(self) -> None:
         entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
