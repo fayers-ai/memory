@@ -53,7 +53,13 @@ from mcp_memory.hooks.review_tracker import (
     reset as reset_review,
     should_nudge,
 )
-from mcp_memory.hooks.scope import entity_exists, find_git_root, main_checkout, missing_entity_message, projects_linked
+from mcp_memory.hooks.scope import (
+    batch_missing_entity_message,
+    entity_exists,
+    find_git_root,
+    main_checkout,
+    projects_linked,
+)
 from mcp_memory.hooks.tracker import (
     begin_prompt,
     claim_edit_path,
@@ -631,10 +637,10 @@ def _check_missing_entity(tool_name: str, parameters: dict[str, object]) -> Hook
     if _resolve_memory_tool(tool_name, parameters) != "add_observations":
         return None
     target = _extract_memory_project(tool_name, parameters)
-    name = str(_parse_mcp_arguments(tool_name, parameters).get("entityName", ""))
-    if not target or not name:
+    if not target:
         return None
-    message = missing_entity_message(target, name, _LIVENESS_TIMEOUT_SECONDS)
+    arguments = _parse_mcp_arguments(tool_name, parameters)
+    message = batch_missing_entity_message(target, arguments, _LIVENESS_TIMEOUT_SECONDS)
     if message is None:
         return None
     return HookResult(block=f"{message} To add a new entity, call create_entities instead.")
