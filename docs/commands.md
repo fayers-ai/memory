@@ -1,6 +1,8 @@
 # Commands
 
-`mcp-memory` with no arguments runs the server in the foreground. Run `mcp-memory <command> --help` for flags.
+`fai-memory` with no arguments runs the server in the foreground. Run `fai-memory <command> --help` for flags.
+
+`mcp-memory` is a deprecated alias of `fai-memory` and prints a warning.
 
 `audit`, `dev eval`, `dev metrics`, `export` and `import` call the running server at `MCP_MEMORY_URL` and fail when it is not reachable. `utils migrate-db` and `restore` work on the database file directly.
 
@@ -25,7 +27,7 @@ The old names `utils audit`, `utils restore`, `utils eval`, `utils metrics`, `se
 
 ## install
 
-`mcp-memory install <target>` registers the server with an agent at the configured `url`, or `http://localhost:<port>/mcp` when no `url` is set. `mcp-memory install --help` lists the targets.
+`fai-memory install <target>` registers the server with an agent at the configured `url`, or `http://localhost:<port>/mcp` when no `url` is set. `fai-memory install --help` lists the targets.
 
 ## Service
 
@@ -36,7 +38,7 @@ It will not replace a `com.mcp-memory` job loaded from another plist, or on Linu
 | | macOS | Linux |
 |---|---|---|
 | File | `~/Library/LaunchAgents/com.mcp-memory.plist` | `/etc/systemd/system/mcp-memory.service` |
-| Restart | `mcp-memory restart` | `mcp-memory restart` |
+| Restart | `fai-memory restart` | `fai-memory restart` |
 | Stop | `launchctl bootout "gui/$(id -u)/com.mcp-memory"` | `sudo systemctl stop mcp-memory` |
 | Uninstall | stop, then delete the plist | `sudo systemctl disable --now mcp-memory`, delete the unit, `sudo systemctl daemon-reload` |
 
@@ -45,8 +47,8 @@ Logs go to `mcp-memory.log` in the state folder.
 ## audit
 
 ```bash
-mcp-memory audit --project <scope>
-mcp-memory audit --all-projects --propose-plan
+fai-memory audit --project <scope>
+fai-memory audit --all-projects --propose-plan
 ```
 
 Read-only unless `--apply` is given. Prints a JSON report of graph hygiene problems.
@@ -58,7 +60,7 @@ Read-only unless `--apply` is given. Prints a JSON report of graph hygiene probl
 ## eval
 
 ```bash
-mcp-memory dev eval
+fai-memory dev eval
 ```
 
 Read-only. Scores search ranking from recorded retrieval telemetry.
@@ -66,7 +68,7 @@ Read-only. Scores search ranking from recorded retrieval telemetry.
 ## metrics
 
 ```bash
-mcp-memory dev metrics
+fai-memory dev metrics
 ```
 
 Prints JSON usage per tool: call counts, input and output bytes, and option use. Bytes stand in for tokens.
@@ -74,10 +76,10 @@ Prints JSON usage per tool: call counts, input and output bytes, and option use.
 ## export and import
 
 ```bash
-mcp-memory export <output_path>
+fai-memory export <output_path>
 
-mcp-memory import <input_path>                           # list projects in the file
-mcp-memory import <input_path> --project a,b [--dry-run] # merge them in
+fai-memory import <input_path>                           # list projects in the file
+fai-memory import <input_path> --project a,b [--dry-run] # merge them in
 ```
 
 Export writes every live project to one JSON file. Soft-deleted items and telemetry are left out.

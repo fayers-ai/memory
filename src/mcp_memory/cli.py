@@ -1327,9 +1327,9 @@ def _cmd_dev(args: argparse.Namespace) -> None:
     handlers[args.dev_command](args)
 
 
-def main() -> None:
+def main(prog: str = "fai-memory") -> None:
     """CLI entry point: no args = serve, setup-service = install as service."""
-    parser = build_parser()
+    parser = build_parser(prog)
     args = parser.parse_args()
     handlers: dict[str, Callable[[argparse.Namespace], None]] = {
         "setup-service": _cmd_setup_service,

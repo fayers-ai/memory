@@ -114,9 +114,9 @@ def _add_utils_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
     _list_public_commands(utils_sub, hidden=("restore", "audit", "eval", "metrics"))
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """Build the CLI argument parser."""
-    parser = argparse.ArgumentParser(prog="mcp-memory", description="MCP memory server")
+def build_parser(prog: str = "fai-memory") -> argparse.ArgumentParser:
+    """Build the CLI argument parser, named as the command run."""
+    parser = argparse.ArgumentParser(prog=prog, description="MCP memory server")
     parser.add_argument("--version", action="version", version=f"%(prog)s {version('mcp-memory')}")
     sub = parser.add_subparsers(dest="command")
 
