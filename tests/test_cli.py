@@ -36,13 +36,13 @@ class TestVersion:
     def test_prints_the_installed_version(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        monkeypatch.setattr(cli.sys, "argv", ["mcp-memory", "--version"])
+        monkeypatch.setattr(cli.sys, "argv", ["fai-memory", "--version"])
 
         with pytest.raises(SystemExit) as exc:
             cli.main()
 
         assert exc.value.code == 0
-        assert capsys.readouterr().out == f"mcp-memory {version('mcp-memory')}\n"
+        assert capsys.readouterr().out == f"fai-memory {version('mcp-memory')}\n"
 
 
 class TestEmbed:

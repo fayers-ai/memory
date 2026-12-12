@@ -16,22 +16,22 @@ uv tool install "git+https://github.com/fayers-ai/memory.git"
 ## Quick start
 
 ```bash
-mcp-memory setup-service          # run the server in the background
-mcp-memory install claude-code    # point an agent at it
+fai-memory setup-service          # run the server in the background
+fai-memory install claude-code    # point an agent at it
 ```
 
-`mcp-memory install --help` lists the agents. For any other client, use the configured `url`, or `http://localhost:<port>/mcp` when no `url` is set.
+`fai-memory install --help` lists the agents. For any other client, use the configured `url`, or `http://localhost:<port>/mcp` when no `url` is set.
 
 Other commands:
 
 ```bash
-mcp-memory restart                # restart the service
-mcp-memory audit --all-projects   # graph hygiene report
-mcp-memory export <file>          # back up to JSON
-mcp-memory import <file>          # merge projects from an export
+fai-memory restart                # restart the service
+fai-memory audit --all-projects   # graph hygiene report
+fai-memory export <file>          # back up to JSON
+fai-memory import <file>          # merge projects from an export
 ```
 
-`mcp-memory --help` lists the rest. With no arguments it runs the server in the foreground.
+`fai-memory --help` lists the rest. With no arguments it runs the server in the foreground.
 
 ## Config
 
@@ -42,7 +42,7 @@ Settings are in `~/.config/mcp-memory/config.toml` (under `$XDG_CONFIG_HOME` whe
 - `no_service`: when true, `setup-service` and `install` leave launchd and systemd alone. Use it when you run the server yourself
 - `dream.enabled`, `dream.heavy_enabled`: curate memory while idle
 
-`mcp-memory dev schema` prints every setting. See [configuration](docs/configuration.md).
+`fai-memory dev schema` prints every setting. See [configuration](docs/configuration.md).
 
 ## As an llm-prompts overlay
 
