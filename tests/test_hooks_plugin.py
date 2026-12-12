@@ -55,7 +55,9 @@ from mcp_memory.hooks.tracker import (
     _MEMORY_WARN_RATIO,
     _context_dir,
     get_scope,
+    increment,
     set_scope,
+    should_block,
     take_unseen,
 )
 from mcp_memory.models import Relation
@@ -2825,3 +2827,41 @@ class TestSurfaceRelevant:
     def test_an_unreachable_server_surfaces_nothing(self) -> None:
         with patch("mcp_memory.hooks.recall.api_client.call", side_effect=api_client.ApiError):
             assert surface_matches("visualise rebuild", ["proj"]) == {}
+
+
+class TestCodemodeMemoryWriteClearsBlock:
+    """A codemode script that writes memory clears the block, as pi may not report its inner calls."""
+
+    _CODE = 'await tools.mcp__memory__add_observations({project: "p", observations: []})'
+
+    def _block(self) -> None:
+        for _ in range(50):
+            increment("t1")
+
+    def _post(self, code: str, result: object) -> None:
+        _real_plugin().on_hook(
+            "PostToolUse",
+            task_id="t1",
+            tool_name="codemode",
+            parameters={"code": code},
+            tool_result=result,
+        )
+
+    def test_successful_script_clears_block(self) -> None:
+        self._block()
+        assert should_block("t1")
+        self._post(self._CODE, "{'ok': True}")
+        from mcp_memory.hooks import tracker
+
+        print("CNT", tracker._context_store("t1").get("t1").count)
+        assert not should_block("t1")
+
+    def test_failed_script_keeps_block(self) -> None:
+        self._block()
+        self._post(self._CODE, "Error: boom")
+        assert should_block("t1")
+
+    def test_script_without_write_keeps_block(self) -> None:
+        self._block()
+        self._post("await tools.mcp__semble__search({})", "{}")
+        assert should_block("t1")

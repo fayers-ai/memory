@@ -41,7 +41,6 @@ from mcp_memory.hooks.memory_args import (
 )
 from mcp_memory.hooks.recall import (
     MAX_SURFACED,
-    codemode_tool_names,
     observation_hashes,
     recall,
     surface_matches,
@@ -74,6 +73,7 @@ from mcp_memory.hooks.tracker import (
     should_warn,
     tick_turn,
 )
+from mcp_memory.hooks.wrapper_write import memory_write_call, wrapped_write_tool
 from mcp_memory.search.tool_names import APPEND_TOOLS, DEDUPED_READ_TOOLS, MUTATING_TOOLS, READ_ONLY_TOOLS
 from mcp_memory.storage.pure.rows import strip_redundant_labels
 from mcp_memory.usage import nudge_count
@@ -83,7 +83,6 @@ from mcp_memory.web import api_client
 
 _MEMORY_WRITE_TOOL_NAMES = frozenset(MUTATING_TOOLS)
 _RESULT_WRAPPER_KEYS = ("Json", "Text", "content", "text")
-_MEMORY_WRITE_CALL = re.compile(rf"_(?:{'|'.join(map(re.escape, MUTATING_TOOLS))})\b")
 
 _MEMORY_READ_TOOL_NAMES = frozenset(READ_ONLY_TOOLS)
 
@@ -272,9 +271,8 @@ def _is_bookkeeping_tool(tool_name: str) -> bool:
 
 def _is_uncounted_call(tool_name: str, parameters: dict[str, object], kwargs: dict[str, object]) -> bool:
     """Return True if a call is made inside a wrapper tool, or is a wrapper call running a memory write."""
-    calls = codemode_tool_names(code) if isinstance(code := parameters.get("code"), str) else str(parameters)
     return bool(kwargs.get("parent_tool_call_id")) or (
-        _is_wrapper_tool(tool_name) and _MEMORY_WRITE_CALL.search(calls) is not None
+        _is_wrapper_tool(tool_name) and bool(wrapped_write_tool(parameters))
     )
 
 
@@ -1019,9 +1017,9 @@ class MemoryPlugin(HooksPlugin):
         if _is_wide_work(task_id, tool_name, parameters):
             mark_flag(task_id, _WIDE_WORK, per_session=True)
 
-        if _is_memory_write(tool_name, parameters):
+        if write := memory_write_call(tool_name, parameters, _is_memory_write, _is_wrapper_tool):
             if not _is_error_result(kwargs.get("tool_result")):
-                _record_memory_write(task_id, _task_scope(task_id, workspace_roots), tool_name, parameters)
+                _record_memory_write(task_id, _task_scope(task_id, workspace_roots), *write)
             return None
 
         if (
