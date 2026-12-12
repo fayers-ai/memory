@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      226 |        4 |     98% |156, 333-334, 468 |
+| src/mcp\_memory/config.py                            |      226 |        5 |     98% |156, 333-334, 468, 484 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      623 |       15 |     98% |298, 411-413, 423-425, 737, 742, 787, 879, 1019-1020, 1317-1318 |
@@ -23,6 +23,7 @@
 | src/mcp\_memory/db/export\_import.py                 |       76 |        3 |     96% | 53-54, 89 |
 | src/mcp\_memory/db/provenance\_backfill.py           |       26 |        0 |    100% |           |
 | src/mcp\_memory/db/relocate.py                       |       73 |        3 |     96% | 37-38, 49 |
+| src/mcp\_memory/deprecated\_cli.py                   |        5 |        0 |    100% |           |
 | src/mcp\_memory/entity\_prefix.py                    |        8 |        0 |    100% |           |
 | src/mcp\_memory/hooks/\_\_init\_\_.py                |        0 |        0 |    100% |           |
 | src/mcp\_memory/hooks/memory\_args.py                |       16 |        0 |    100% |           |
@@ -92,7 +93,7 @@
 | src/mcp\_memory/web/visualise.py                     |      226 |        5 |     98% |182, 261-262, 357, 361 |
 | tests/\_\_init\_\_.py                                |       43 |        1 |     98% |        85 |
 | tests/cli/\_\_init\_\_.py                            |        0 |        0 |    100% |           |
-| tests/cli/test\_command\_names.py                    |       24 |        0 |    100% |           |
+| tests/cli/test\_command\_names.py                    |       44 |        0 |    100% |           |
 | tests/conftest.py                                    |      116 |        4 |     97% |     35-38 |
 | tests/eval/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | tests/eval/badge\_endpoints.py                       |       27 |        1 |     96% |        48 |
@@ -171,7 +172,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22694** |  **575** | **97%** |           |
+| **TOTAL**                                            | **22719** |  **576** | **97%** |           |
 
 
 ## Setup coverage badge
