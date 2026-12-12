@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      226 |        5 |     98% |156, 333-334, 468, 484 |
+| src/mcp\_memory/config.py                            |      226 |        4 |     98% |156, 333-334, 468 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      623 |       15 |     98% |298, 411-413, 423-425, 737, 742, 787, 879, 1019-1020, 1317-1318 |
@@ -27,10 +27,10 @@
 | src/mcp\_memory/entity\_prefix.py                    |        8 |        0 |    100% |           |
 | src/mcp\_memory/hooks/\_\_init\_\_.py                |        0 |        0 |    100% |           |
 | src/mcp\_memory/hooks/memory\_args.py                |       16 |        0 |    100% |           |
-| src/mcp\_memory/hooks/plugin.py                      |      553 |       26 |     95% |209-210, 330, 332, 473, 752-753, 758-766, 788, 831, 888, 891-893, 913, 920-924, 990 |
+| src/mcp\_memory/hooks/plugin.py                      |      553 |       26 |     95% |215-216, 336, 338, 479, 758-759, 764-772, 794, 837, 894, 897-899, 919, 926-930, 996 |
 | src/mcp\_memory/hooks/recall.py                      |      245 |        5 |     98% |104, 157, 177, 182, 244 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
-| src/mcp\_memory/hooks/scope.py                       |       35 |        1 |     97% |        17 |
+| src/mcp\_memory/hooks/scope.py                       |       44 |        1 |     98% |        17 |
 | src/mcp\_memory/hooks/tracker.py                     |      202 |        0 |    100% |           |
 | src/mcp\_memory/hooks/wrapper\_write.py              |       16 |        0 |    100% |           |
 | src/mcp\_memory/legacy\_batch.py                     |       24 |        5 |     79% |14, 17, 22, 24, 35 |
@@ -144,7 +144,7 @@
 | tests/test\_dream\_status.py                         |      262 |        0 |    100% |           |
 | tests/test\_export\_import.py                        |      369 |        0 |    100% |           |
 | tests/test\_git\_read.py                             |       17 |        0 |    100% |           |
-| tests/test\_hooks\_plugin.py                         |     1477 |       66 |     96% |1967-1972, 1977-1980, 1985-1993, 2004-2007, 2036-2039, 2081-2084, 2088-2091, 2095-2099, 2103-2105, 2110-2112, 2117-2122, 2126-2127, 2131-2133, 2138-2146 |
+| tests/test\_hooks\_plugin.py                         |     1491 |       66 |     96% |1989-1994, 1999-2002, 2007-2015, 2026-2029, 2058-2061, 2103-2106, 2110-2113, 2117-2121, 2125-2127, 2132-2134, 2139-2144, 2148-2149, 2153-2155, 2160-2168 |
 | tests/test\_metrics.py                               |      184 |        0 |    100% |           |
 | tests/test\_models.py                                |       13 |        0 |    100% |           |
 | tests/test\_nudge\_count.py                          |       12 |        0 |    100% |           |
@@ -173,7 +173,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22756** |  **576** | **97%** |           |
+| **TOTAL**                                            | **22779** |  **575** | **97%** |           |
 
 
 ## Setup coverage badge
