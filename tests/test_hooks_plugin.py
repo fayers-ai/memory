@@ -556,6 +556,28 @@ class TestMissingEntityBlock:
         assert "Did you mean: 'task/type'" in result.block
         assert "create_entities" in result.block
 
+    def test_blocks_missing_entity_in_batch(self, plugin: MemoryPlugin, tmp_path: Path) -> None:
+        repo = tmp_path / "my-repo"
+        (repo / ".git").mkdir(parents=True)
+        plugin.on_hook("TaskStart", task_id="t1", workspace_roots=[str(repo)])
+
+        def call(_op: str, args: dict[str, str], **_k: object) -> object:
+            name = args["name"]
+            return "Entity 'task/typo' not found in project 'my-repo'." if name == "task/typo" else None
+
+        batch = [{"entityName": "task/a", "contents": ["x"]}, {"entityName": "task/typo", "contents": ["y"]}]
+        with patch("mcp_memory.hooks.scope.api_client.call", side_effect=call):
+            result = plugin.on_hook(
+                "PreToolUse",
+                task_id="t1",
+                tool_name="mcp__memory__add_observations",
+                parameters={"project": "my-repo", "observations": batch},
+            )
+        assert result is not None
+        assert result.block is not None
+        assert "task/typo" in result.block
+        assert "create_entities" in result.block
+
     def test_allows_existing_entity(self, plugin: MemoryPlugin, tmp_path: Path) -> None:
         with patch("mcp_memory.hooks.scope.api_client.call", side_effect=_entity_missing_api(None)):
             assert self._call(plugin, tmp_path) is None

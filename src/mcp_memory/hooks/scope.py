@@ -49,6 +49,18 @@ def missing_entity_message(project: str, name: str, timeout: float) -> str | Non
     return message if isinstance(message, str) else None
 
 
+def batch_missing_entity_message(project: str, arguments: dict[str, object], timeout: float) -> str | None:
+    """Check the top-level and each batch `entityName`, returning the first missing-entity message."""
+    batch = arguments.get("observations")
+    items = [arguments, *(batch if isinstance(batch, list) else [])]
+    names = [str(item.get("entityName", "")) for item in items if isinstance(item, dict)]
+    for name in dict.fromkeys(filter(None, names)):
+        message = missing_entity_message(project, name, timeout)
+        if message is not None:
+            return message
+    return None
+
+
 def projects_linked(first: str, second: str, timeout: float) -> bool:
     """Check through the server whether a relation links two projects, False when it cannot answer."""
     try:
