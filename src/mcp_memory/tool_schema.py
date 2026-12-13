@@ -62,8 +62,27 @@ def entity_name_hints(schema: dict[str, Any], error: ValidationError) -> list[st
     """Name the entity-name argument a tool expects where the call used the other spelling."""
     properties = schema.get("properties", {})
     unknown = {str(item["loc"][0]) for item in error.errors() if item["type"] == "extra_forbidden" and item["loc"]}
-    return [
+    hints = [
         f"Unknown field '{wrong}', did you mean '{right}'?"
         for wrong, right in (_ENTITY_NAME_ARGUMENTS, _ENTITY_NAME_ARGUMENTS[::-1])
         if wrong in unknown and wrong not in properties and right in properties
     ]
+    for field in sorted(unknown - properties.keys()):
+        hints.extend(
+            f"Unknown field '{field}': it goes on each item of '{argument}'."
+            for argument, node in properties.items()
+            if field in _item_properties(schema, node)
+        )
+    return hints
+
+
+def _item_properties(schema: dict[str, Any], node: dict[str, Any]) -> dict[str, Any]:
+    """Return the properties of an array argument's item schema, following a local reference."""
+    item = node.get("items")
+    if not isinstance(item, dict):
+        return {}
+    reference = item.get("$ref")
+    if isinstance(reference, str) and reference.startswith("#/$defs/"):
+        item = schema.get("$defs", {}).get(reference.removeprefix("#/$defs/"), {})
+    properties: dict[str, Any] = item.get("properties", {})
+    return properties
