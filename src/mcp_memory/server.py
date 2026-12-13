@@ -242,7 +242,7 @@ CREATE_ENTITIES_DESC = (
     "them nothing is created. A relation to an entity in another project sets target_project. "
     "Observation wording, provenance and what not to store: see add_observations. "
     "Set `status` via the argument, never a `STATUS:` observation. "
-    "Pass `location`, the absolute path (or one starting with ~) the entity is about, never repo-relative: "
+    "Pass `location`, an absolute or ~ path: "
     "a path in another project adds a `scopeWarning` but "
     "still saves. "
     "Do NOT embed a date: the server timestamps each observation."
