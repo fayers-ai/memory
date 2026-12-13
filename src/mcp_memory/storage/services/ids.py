@@ -100,18 +100,7 @@ def entity_not_found(
     suggestions = list(dict.fromkeys(suggestions))[:_MAX_SUGGESTIONS]
     message = f"{label} '{name}' not found in project '{project}'"
     if not deleted:
-        others = [
-            str(row["name"])
-            for row in connection.query_all(
-                "SELECT p.name FROM entities e JOIN projects p ON p.id = e.project_id "
-                "WHERE e.name = ? AND e.deleted_at IS NULL AND e.project_id != ? ORDER BY p.name LIMIT ?",
-                (name, project_id, _MAX_SUGGESTIONS),
-            )
-        ]
-        if others:
-            where = ", ".join(repr(n) for n in others)
-            message += f". It exists in project {where}"
-            message += ": for a relation, set target_project to it" if label == "Target entity" else ""
+        message += exists_elsewhere_hint(connection, name, project_id, for_relation=label == "Target entity")
     search = "" if deleted else "run search_nodes (include_archived=true) with keywords from the name."
     if search and label == "Entity":
         search += " To make a new entity, use create_entities."
@@ -119,6 +108,24 @@ def entity_not_found(
         return ValueError(f"{message}. {search.capitalize()}" if search else message)
     did_you_mean = f"{message}. Did you mean: {', '.join(repr(n) for n in suggestions)}?"
     return ValueError(f"{did_you_mean} Else {search}" if search else did_you_mean)
+
+
+def exists_elsewhere_hint(
+    connection: Connection, name: str, project_id: int | None, *, for_relation: bool = False
+) -> str:
+    """Return a sentence naming the other projects that hold an entity called ``name``, or ''."""
+    others = [
+        str(row["name"])
+        for row in connection.query_all(
+            "SELECT p.name FROM entities e JOIN projects p ON p.id = e.project_id "
+            "WHERE e.name = ? AND e.deleted_at IS NULL AND e.project_id IS NOT ? ORDER BY p.name LIMIT ?",
+            (name, project_id, _MAX_SUGGESTIONS),
+        )
+    ]
+    if not others:
+        return ""
+    where = ", ".join(repr(n) for n in others)
+    return f". It exists in project {where}" + (": for a relation, set target_project to it" if for_relation else "")
 
 
 def missing_entity_message(connection: Connection, name: str, project: str) -> str | None:

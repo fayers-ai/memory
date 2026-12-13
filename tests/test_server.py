@@ -589,6 +589,24 @@ class TestCreateEntitiesAtomicity:
         assert "It exists in project 'other'" in error
         assert "target_project" not in error
 
+    def test_a_missing_project_names_the_project_that_holds_the_entity(self, server_db: Storage) -> None:
+        server_db.entities.create("other", [{"name": "feature/q", "entityType": "feature", "observations": ["a"]}])
+        for error in (
+            tools.get_entity_with_relations("typo", "feature/q")["error"],
+            tools.add_observations("typo", "feature/q", ["b"])["error"],
+        ):
+            assert "It exists in project 'other'" in error
+
+    def test_a_relation_target_in_a_missing_project_names_the_project_that_holds_it(self, server_db: Storage) -> None:
+        server_db.entities.create("other", [{"name": "feature/q", "entityType": "feature", "observations": ["a"]}])
+        entity = {
+            "name": "task/t",
+            "entityType": "task",
+            "observations": ["a"],
+            "relations": [{"target": "feature/q", "target_project": "typo", "type": "implements"}],
+        }
+        assert "It exists in project 'other'" in tools.create_entities("proj", [entity])["error"]
+
     def test_missing_relation_target_rolls_back_earlier_entities_in_batch(self, server_db: Storage) -> None:
         server_db.entities.create("proj", [{"name": "feature/f", "entityType": "feature", "observations": ["a"]}])
         result = tools.create_entities(
