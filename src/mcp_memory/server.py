@@ -229,22 +229,21 @@ _TARGET_MAX_OBSERVATION_CHARS_DOC = (
 )
 _RELATIONS_WIRE_DOC = ' Relations: "source relation-type target" strings, a foreign endpoint as "<project>:<name>".'
 CREATE_ENTITIES_DESC = (
-    "Create entities with observations in a project. Raises if a name already exists there - use "
+    "Create entities with observations in a project. Raises on an existing name - use "
     "add_observations. Types: " + ", ".join(sorted(VALID_ENTITY_TYPES)) + ". "
     "A name MUST start with its type prefix (task/<id>, feature/<area>). entityType is optional and defaults to "
     "that prefix; if given, it MUST match the prefix. A 'project' entity MUST be named "
     "exactly 'project/<project>' (one root per scope, auto-created on first write; if misnamed, rename_entity "
     "it, never add a second root). "
-    "Name forms: feature/<project>/<area>, task/<TICKET-ID>-<slug> (name an investigation for its ticket, "
-    "not its symptom), user-preferences/<alias>-<topic>, pattern/<short-noun>. "
-    "Link a task implements to a feature/<project>/<area>, and that feature part-of project/<project>, never "
-    "the task to the project. "
+    "Name forms: feature/<project>/<area> (part-of its project), task/<TICKET-ID>-<slug> (implements a "
+    "feature, never the project. Name an investigation for its ticket), user-preferences/<alias>-<topic>, "
+    "pattern/<short-noun>. "
     "Unless entityType is project, pass non-empty relations inline (types: see create_relations) - without "
     "them nothing is created. A relation to an entity in another project sets target_project. "
     "Observation wording, provenance and what not to store: see add_observations. "
     "Set `status` via the argument, never a `STATUS:` observation. "
-    "Pass `location`, the path the entity is about: a path in another project adds a `scopeWarning`, and the "
-    "entity is still saved where you asked. "
+    "Pass `location`, the path the entity is about: a path in another project adds a `scopeWarning` but "
+    "still saves. "
     "Do NOT embed a date: the server timestamps each observation."
 )
 SEARCH_NODES_DESC = (
