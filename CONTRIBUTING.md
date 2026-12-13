@@ -1,10 +1,5 @@
 # Contributing
 
-```bash
-git clone https://github.com/fayers-ai/memory.git
-cd mcp-memory
-uv sync
-just    # lint, type-check, test (needs Node and pnpm)
-```
+Follow the [org contributing guide](https://github.com/fayers-ai/.github/blob/main/CONTRIBUTING.md) for the licence, setup and PR basics.
 
-Open a PR against `main`. [AGENTS.md](AGENTS.md) holds the rules for commits, PRs and the benchmark.
+`just` needs Node and pnpm.
