@@ -41,7 +41,9 @@ class TestFacts:
             ('await tools.bash({command: "echo )"}); tools.mcp__memory__create_entities({})', True),
             ('await describeTool("mcp__memory__create_entities")', False),
             ('await searchTools("create_entities"); const s = "create_entities"', False),
-            ('await tools.bash({command: "echo create_entities"})', True),
+            ('await tools.bash({command: "echo create_entities"})', False),
+            ('await tools.fork({task: "Run `tools.mcp__memory__create_entities({})` once."})', False),
+            ("const t = 'tools.mcp__memory__create_entities(x)'; await tools.bash({command: t})", False),
         ],
     )
     def test_a_codemode_pattern_matches_only_its_tool_call_sites(self, code: str, *, matched: bool) -> None:

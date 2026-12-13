@@ -59,8 +59,8 @@ class Facts:
     """What a hook event exposes to triggers.
 
     That is the tool, its input JSON, the files it touches, the turn text and the patch-ids of the changes
-    an edit replaces. A codemode script's calls hold only its `tools.<name>(...)` call sites, which a trigger
-    naming the tool matches instead of the whole input.
+    an edit replaces. A codemode script's calls hold only its `tools.<name>(...)` call sites, with their string
+    literals emptied, which a trigger naming the tool matches instead of the whole input.
     """
 
     tool: str = ""
@@ -111,8 +111,30 @@ def _call_end(code: str, start: int) -> int:
     return index
 
 
+def _empty_strings(code: str) -> str:
+    """Return the code with the text of each string literal removed, keeping its quotes."""
+    kept, index, quote = [], 0, ""
+    while index < len(code):
+        char = code[index]
+        if quote:
+            if char == "\\":
+                index += 1
+            elif char == quote:
+                quote = ""
+                kept.append(char)
+        else:
+            quote = char if char in _QUOTES else ""
+            kept.append(char)
+        index += 1
+    return "".join(kept)
+
+
 def _codemode_calls(code: str) -> str:
-    """Return a codemode script's `tools.<name>(...)` call sites, one per line, without the rest of its code."""
+    """Return a codemode script's `tools.<name>(...)` call sites, one per line, without the rest of its code.
+
+    Each string literal is emptied first, so text a script only passes as data matches nothing.
+    """
+    code = _empty_strings(code)
     return "\n".join(code[call.start() : _call_end(code, call.end())] for call in _CODEMODE_CALL.finditer(code))
 
 
