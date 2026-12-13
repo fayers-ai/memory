@@ -60,12 +60,15 @@ class Facts:
 
     That is the tool, its input JSON, the files it touches, the turn text and the patch-ids of the changes
     an edit replaces. A codemode script's calls hold only its `tools.<name>(...)` call sites, with their string
-    literals emptied, which a trigger naming the tool matches instead of the whole input.
+    literals emptied, which a trigger naming the tool matches instead of the whole input. The command holds only
+    what runs commands: a shell tool's command, or a codemode script's shell calls. A trigger naming no tool matches
+    it, never free text such as a prompt, a question or written file content.
     """
 
     tool: str = ""
     input_json: str = ""
     calls: str | None = None
+    command: str = ""
     paths: tuple[str, ...] = ()
     text: str = ""
     changes: frozenset[str] = frozenset()
@@ -87,10 +90,25 @@ def facts(event: Mapping[str, object]) -> Facts:
     return Facts(
         tool=tool,
         input_json=json.dumps(parameters, ensure_ascii=False, default=str),
+        command=_command_text(tool, parameters),
         calls=_codemode_calls(code) if tool == CanonicalTool.CODEMODE and isinstance(code, str) else None,
         paths=tuple(path for path in paths if path),
         text=_turn_text(event),
     )
+
+
+_SHELL_CALL = re.compile(r"\btools\s*\.\s*(?:bash|execute_command)\s*\(")
+
+
+def _command_text(tool: str, parameters: Mapping[str, object]) -> str:
+    """Return the text of a call that runs commands, or an empty string for a call that runs none."""
+    if tool == CanonicalTool.SHELL:
+        command = parameters.get("command")
+        return command if isinstance(command, str) else ""
+    code = parameters.get("code")
+    if tool != CanonicalTool.CODEMODE or not isinstance(code, str):
+        return ""
+    return "\n".join(code[call.start() : _call_end(code, call.end())] for call in _SHELL_CALL.finditer(code))
 
 
 def _call_end(code: str, start: int) -> int:
@@ -229,7 +247,10 @@ def _row_matches(row: TriggerRow, found: Facts) -> bool:
     try:
         if row["kind"] == "mention":
             return re.search(value, found.text[:_MAX_MATCHED_CHARS]) is not None
-        matched = found.input_json if not row["tool"] or found.calls is None else found.calls
+        if not row["tool"]:
+            matched = found.command
+        else:
+            matched = found.input_json if found.calls is None else found.calls
         return row["tool"] in {"", found.tool} and re.search(value, matched[:_MAX_MATCHED_CHARS]) is not None
     except re.error:
         return False

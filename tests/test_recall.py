@@ -51,6 +51,27 @@ class TestFacts:
         assert bool(matches([_row("pattern", "create_entities", tool="codemode")], found, "pattern")) is matched
 
 
+class TestUntooledPattern:
+    @pytest.mark.parametrize(
+        ("event", "matched"),
+        [
+            ({"tool_name": "execute_command", "parameters": {"command": "git push --force"}}, True),
+            (
+                {"tool_name": "codemode", "parameters": {"code": 'await tools.bash({command: "git push --force"})'}},
+                True,
+            ),
+            (
+                {"tool_name": "codemode", "parameters": {"code": 'await tools.fork({task: "never git push --force"})'}},
+                False,
+            ),
+            ({"tool_name": "write_to_file", "parameters": {"path": "a.md", "content": "git push --force"}}, False),
+            ({"tool_name": "ask_followup_question", "parameters": {"question": "git push --force?"}}, False),
+        ],
+    )
+    def test_an_untooled_pattern_matches_only_commands(self, event: dict[str, object], *, matched: bool) -> None:
+        assert bool(matches([_row("pattern", "git push --force")], facts(event), "pattern")) is matched
+
+
 class TestMatches:
     def test_a_pattern_matches_the_input_json_for_its_tool_only(self) -> None:
         call = Facts(tool="execute_command", input_json='{"command": "git push --force"}')
@@ -67,7 +88,7 @@ class TestMatches:
         assert matches([_row("mention", r"\bdeploy\b")], turn, "mention")
 
     def test_an_observation_matched_twice_is_listed_once_and_a_bad_regex_is_skipped(self) -> None:
-        call = Facts(tool="execute_command", input_json='{"command": "rm -rf build"}')
+        call = facts({"tool_name": "execute_command", "parameters": {"command": "rm -rf build"}})
         rows = [_row("pattern", "("), _row("pattern", "rm"), _row("pattern", "build")]
         assert len(matches(rows, call, "pattern")) == 1
 
