@@ -11,6 +11,7 @@ from mcp_memory.storage.pure.sql import REVIVE_RELATION_ON_CONFLICT, placeholder
 from mcp_memory.storage.repositories.entities import EntityRepository
 from mcp_memory.storage.services.ids import (
     entity_not_found,
+    exists_elsewhere_hint,
     get_entity_id,
     get_entity_type_name,
     get_or_create_project_id,
@@ -53,7 +54,8 @@ class RelationRepository:
         """Resolve a relation endpoint by name within ``project``, raising a not-found error naming it."""
         project_id = (get_or_create_project_id if create_project else get_project_id)(self._conn, project)
         if project_id is None:
-            raise ValueError(f"{label} '{name}' not found: project '{project}' does not exist")
+            hint = exists_elsewhere_hint(self._conn, name, None, for_relation=label == "Target entity")
+            raise ValueError(f"{label} '{name}' not found: project '{project}' does not exist{hint}")
         entity_id = get_entity_id(self._conn, name, project_id)
         if entity_id is None and create_root and label == "Target entity" and name == f"project/{project}":
             EntityRepository(self._conn).create(project, [project_root_entity(project)])
