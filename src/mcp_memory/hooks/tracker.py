@@ -318,22 +318,6 @@ def _take_unseen(state: _ContextState, name: str, items: list[str], limit: int) 
     return taken
 
 
-def take_surfaced(
-    task_id: str, observed: dict[str, list[str]], limit: int, known: tuple[str, ...] = ()
-) -> tuple[list[str], list[str]]:
-    """Return up to limit entity keys the task has not yet taken, and the hashes of their observations it has not shown.
-
-    The keys of observed are entities and each value holds that entity's observation hashes. Both are recorded as taken.
-    The known keys are recorded as taken and never returned, as the task already holds them.
-    """
-
-    def take(state: _ContextState) -> tuple[list[str], list[str]]:
-        _take_unseen(state, "surfaced", list(known), len(known))
-        return _take_surfaced(state, {key: value for key, value in observed.items() if key not in known}, limit)
-
-    return _context_store(task_id).update(task_id, take)
-
-
 def _take_surfaced(state: _ContextState, observed: dict[str, list[str]], limit: int) -> tuple[list[str], list[str]]:
     taken = _take_unseen(state, "surfaced", list(observed), limit)
     hashes = list(dict.fromkeys(digest for key in taken for digest in observed[key]))
@@ -346,7 +330,7 @@ def begin_prompt(
     """Start the task's work on a new user prompt in one context update.
 
     Forgets the work these flags and the edited path record, and takes up to limit surfaced entities
-    and their observation hashes the task has not yet taken, as take_surfaced does.
+    and their observation hashes the task has not yet taken.
     """
 
     def start(state: _ContextState) -> tuple[list[str], list[str]]:
