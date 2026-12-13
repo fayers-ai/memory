@@ -368,6 +368,14 @@ class TestRelationTypeWarnings:
 
 
 class TestLinkNote:
+    def test_task_link_wording_points_to_a_feature_not_the_project(self, server_db: Storage) -> None:
+        with pytest.raises(ValueError, match=r"not to the project.*part-of its project"):
+            _validate_and_extract_relations("proj", [{"name": "task/a", "entityType": "task", "observations": ["x"]}])
+        from mcp_memory.server import CREATE_ENTITIES_DESC
+
+        assert "implements" in CREATE_ENTITIES_DESC
+        assert "part-of" in CREATE_ENTITIES_DESC
+
     def test_create_entities_notes_a_task_without_a_feature_and_a_feature_without_a_project(
         self, server_db: Storage
     ) -> None:
@@ -380,7 +388,8 @@ class TestLinkNote:
             ],
         )
         hint = result["linkHint"]
-        positions = [hint.index(part) for part in ("task/a: ", "'implements'", "feature/proj/b: ", "part-of")]
+        feature_at = hint.index("feature/proj/b: ")
+        positions = [hint.index("task/a: "), hint.index("'implements'"), feature_at, hint.index("part-of", feature_at)]
         assert positions == sorted(positions)
 
     def test_create_relations_notes_a_task_until_it_implements_a_feature(self, server_db: Storage) -> None:
