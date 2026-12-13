@@ -35,7 +35,7 @@
 | src/mcp\_memory/hooks/plugin\_parts/notes.py         |       73 |        1 |     99% |        71 |
 | src/mcp\_memory/hooks/plugin\_parts/projects.py      |       52 |        1 |     98% |        98 |
 | src/mcp\_memory/hooks/plugin\_parts/tool\_kinds.py   |      129 |        4 |     97% |166, 168, 219-220 |
-| src/mcp\_memory/hooks/recall.py                      |      225 |        5 |     98% |103, 156, 176, 181, 243 |
+| src/mcp\_memory/hooks/recall.py                      |      240 |        6 |     98% |103, 121, 178, 198, 203, 265 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
 | src/mcp\_memory/hooks/scope.py                       |       44 |        1 |     98% |        17 |
 | src/mcp\_memory/hooks/tracker.py                     |      197 |        0 |    100% |           |
@@ -180,7 +180,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22803** |  **577** | **97%** |           |
+| **TOTAL**                                            | **22818** |  **578** | **97%** |           |
 
 
 ## Setup coverage badge
