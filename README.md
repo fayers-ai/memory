@@ -27,7 +27,14 @@
 | src/mcp\_memory/entity\_prefix.py                    |        8 |        0 |    100% |           |
 | src/mcp\_memory/hooks/\_\_init\_\_.py                |        0 |        0 |    100% |           |
 | src/mcp\_memory/hooks/memory\_args.py                |       16 |        0 |    100% |           |
-| src/mcp\_memory/hooks/plugin.py                      |      553 |       26 |     95% |215-216, 336, 338, 479, 758-759, 764-772, 794, 837, 894, 897-899, 919, 926-930, 996 |
+| src/mcp\_memory/hooks/plugin.py                      |      182 |       12 |     93% |166, 223, 226-228, 248, 255-259, 325 |
+| src/mcp\_memory/hooks/plugin\_parts/\_\_init\_\_.py  |        0 |        0 |    100% |           |
+| src/mcp\_memory/hooks/plugin\_parts/constants.py     |       31 |        0 |    100% |           |
+| src/mcp\_memory/hooks/plugin\_parts/frustration.py   |       41 |        8 |     80% |75-76, 81-89 |
+| src/mcp\_memory/hooks/plugin\_parts/gates.py         |       97 |        0 |    100% |           |
+| src/mcp\_memory/hooks/plugin\_parts/notes.py         |       73 |        1 |     99% |        71 |
+| src/mcp\_memory/hooks/plugin\_parts/projects.py      |       52 |        1 |     98% |        98 |
+| src/mcp\_memory/hooks/plugin\_parts/tool\_kinds.py   |      129 |        4 |     97% |166, 168, 219-220 |
 | src/mcp\_memory/hooks/recall.py                      |      245 |        5 |     98% |104, 157, 177, 182, 244 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
 | src/mcp\_memory/hooks/scope.py                       |       44 |        1 |     98% |        17 |
@@ -75,7 +82,7 @@
 | src/mcp\_memory/tool\_paths.py                       |       26 |        0 |    100% |           |
 | src/mcp\_memory/tool\_schema.py                      |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/\_\_init\_\_.py                |        0 |        0 |    100% |           |
-| src/mcp\_memory/usage/eval.py                        |      135 |        0 |    100% |           |
+| src/mcp\_memory/usage/eval.py                        |      135 |        1 |     99% |       292 |
 | src/mcp\_memory/usage/metrics.py                     |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                     |       12 |        0 |    100% |           |
@@ -173,7 +180,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22786** |  **575** | **97%** |           |
+| **TOTAL**                                            | **22838** |  **576** | **97%** |           |
 
 
 ## Setup coverage badge
