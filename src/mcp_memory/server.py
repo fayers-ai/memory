@@ -200,7 +200,8 @@ _LINK_RULES = {
         (
             "Link a task to the feature it implements: relations:[{target:'feature/<project>/<capability>',"
             "type:'implements'}]. If no feature fits, create one named for the capability, "
-            "in the task's create_entities call when the task is new."
+            "in the task's create_entities call when the task is new. Link the task to a feature, not to the project: "
+            "the feature is part-of its project."
         ),
     ),
     "feature": (
@@ -236,6 +237,8 @@ CREATE_ENTITIES_DESC = (
     "it, never add a second root). "
     "Name forms: feature/<project>/<area>, task/<TICKET-ID>-<slug> (name an investigation for its ticket, "
     "not its symptom), user-preferences/<alias>-<topic>, pattern/<short-noun>. "
+    "Link a task implements to a feature/<project>/<area>, and that feature part-of project/<project>, never "
+    "the task to the project. "
     "Unless entityType is project, pass non-empty relations inline (types: see create_relations) - without "
     "them nothing is created. A relation to an entity in another project sets target_project. "
     "Observation wording, provenance and what not to store: see add_observations. "
