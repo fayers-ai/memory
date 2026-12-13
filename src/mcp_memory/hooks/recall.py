@@ -13,18 +13,17 @@ import time
 from typing import TYPE_CHECKING
 
 from cline_hooks.core.parameters import FileEditParameters, McpToolUse, ReadParameters
-from cline_hooks.core.plugin import HookResult
 from cline_hooks.core.protocol import get_protocol
 from cline_hooks.core.vocabulary import FILE_EDIT_TOOLS, FILE_READ_TOOLS, CanonicalTool
 
 from mcp_memory.config import StateFile, get_state_path
-from mcp_memory.hooks.tracker import take_surfaced, take_unseen
+from mcp_memory.hooks.tracker import take_unseen
 from mcp_memory.util.atomic_write import write_json_atomic
 from mcp_memory.util.git_read import GitReader
 from mcp_memory.web import api_client
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Mapping
 
 TriggerRow = dict[str, object]
 
@@ -305,36 +304,6 @@ def surface_note(
     """
     entities = _surfaced_lines([matches[key] for key in taken], None if fresh is None else set(fresh))
     return _SURFACE_NOTE.format(subject=subject, entities=entities) if taken else None
-
-
-def with_surfaced(
-    result: HookResult | None, event: Mapping[str, object], scope: Callable[[], str], *, skip: bool
-) -> HookResult | None:
-    """Add a note naming the strong matches for a tool call's input, not yet surfaced in the task, to a hook result.
-
-    Code names and paths in the input are split into words, so `semantic_enabled` matches prose about semantic search.
-    A skipped event, such as a subagent's or a memory tool's, or a failure leaves the result as it was.
-    """
-    if skip:
-        return result
-    try:
-        return _with_surfaced(result, event, scope())
-    except (KeyError, TypeError, ValueError, OSError, TimeoutError, subprocess.SubprocessError):
-        return result
-
-
-def _with_surfaced(result: HookResult | None, event: Mapping[str, object], scope: str) -> HookResult | None:
-    task_id, parameters = str(event.get("task_id", "")), event.get("parameters")
-    text = " ".join(str(value) for value in parameters.values()) if isinstance(parameters, dict) else ""
-    words = re.split(r"[^A-Za-z0-9]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text[:_MAX_MATCHED_CHARS]))
-    matches = surface_matches(" ".join(word for word in words if len(word) > 1).lower(), [scope, "global"])
-    own = text + " " + str(event.get("tool_result", ""))
-    known = tuple(key for key, row in matches.items() if str(row["entity"]) in own)
-    taken, fresh = take_surfaced(task_id, observation_hashes(matches), MAX_SURFACED, known) if matches else ([], [])
-    if note := surface_note(matches, taken, "this tool call's input", fresh=fresh):
-        result = result or HookResult()
-        result.notes.append(note)
-    return result
 
 
 def _surfaced_lines(rows: list[TriggerRow], fresh: set[str] | None) -> str:
