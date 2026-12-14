@@ -488,7 +488,7 @@ function setLayoutState(state: "laying-out" | "revealed" | "settled" | null) {
 function reveal(done: boolean) {
   setLayoutState("revealed");
   setCanvasMode(largeGraph());
-  fitView(nodes, 0);
+  updateZoomExtent(); fitView(nodes, 0);
   if (done) { refitView = false; settled(); return; }
   if (!largeGraph()) syncSvg();
 }
