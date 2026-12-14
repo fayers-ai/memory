@@ -2661,6 +2661,7 @@ body > header#topbar {
   --facets: 220px;
   --panel: min(460px, 40vw);
   --topbar: 48px;
+  --map-tools: 90px;
   --muted: #8b949e;
   --accent: #58a6ff;
   --line: #30363d;
@@ -2891,7 +2892,7 @@ body:not(.detail-open) #graph-canvas {
   border-radius: 6px;
   padding: 6px 12px;
   font-size: 11px;
-  max-height: calc(100vh - 24px);
+  max-height: calc(100vh - var(--topbar) - var(--map-tools));
   overflow-y: auto;
 }
 #legend summary {
