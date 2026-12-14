@@ -14,7 +14,7 @@ ci: lint-check _checks (test "-vv" "--cov=.")
 _local: _checks test
 
 [parallel]
-_checks: dead-code-check duplicate-check naming-check type-check js-test js-check js-lint ascii-code file-length
+_checks: dead-code-check duplicate-check js-duplicate-check naming-check type-check js-test js-check js-lint ascii-code file-length
 
 lint:
     {{uv_run}} ruff check --fix src/ tests/ scripts/
@@ -37,6 +37,9 @@ dead-code-check:
 # schema.py is frozen migration history that repeats the models on purpose.
 duplicate-check:
     {{uv_run}} pylint --persistent=n --disable=all --enable=duplicate-code --ignore=schema.py src/
+
+js-duplicate-check: _pnpm
+    {{low}} pnpm exec jscpd --min-lines 6 --threshold 0 --format typescript,tsx,javascript --ignore '**/node_modules/**' frontend/src tests/js
 
 type-check:
     {{uv_run}} mypy src/
