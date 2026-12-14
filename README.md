@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      225 |        5 |     98% |153, 330-331, 465, 481 |
+| src/mcp\_memory/config.py                            |      225 |        4 |     98% |153, 330-331, 465 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      623 |       15 |     98% |298, 411-413, 423-425, 737, 742, 787, 879, 1019-1020, 1317-1318 |
@@ -51,7 +51,7 @@
 | src/mcp\_memory/search/near\_duplicates.py           |       49 |        1 |     98% |        87 |
 | src/mcp\_memory/search/semantic.py                   |      109 |        4 |     96% |55-56, 64, 172 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      722 |       33 |     95% |108-109, 135, 533, 543, 585, 598, 694-696, 700, 805-806, 836-837, 845, 853, 869-870, 958-959, 973-974, 1174-1175, 1323, 1744, 1793-1797, 1801 |
+| src/mcp\_memory/server.py                            |      722 |       34 |     95% |108-109, 135, 533, 543, 585, 598, 694-696, 700, 805-806, 836-837, 845, 853, 869-870, 958-959, 973-974, 1174-1175, 1323, 1743-1744, 1793-1797, 1801 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
