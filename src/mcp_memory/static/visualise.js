@@ -6461,6 +6461,7 @@
   function reveal(done) {
     setLayoutState("revealed");
     setCanvasMode(largeGraph());
+    updateZoomExtent();
     fitView(nodes, 0);
     if (done) {
       refitView = false;

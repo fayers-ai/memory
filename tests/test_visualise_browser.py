@@ -43,6 +43,15 @@ new MutationObserver(records => records.forEach(r => {
   if (state) window.__layoutStates.push(state);
 })).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-layout"] });
 """
+_RECORD_REVEAL_ZOOM = """
+new MutationObserver(records => records.forEach(r => {
+  if (r.target.getAttribute("data-layout") !== "revealed") return;
+  window.__revealTransform = r.target.querySelector("g").getAttribute("transform");
+})).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-layout"] });
+"""
+BIG_GRAPH_NODES = 1500
+BIG_GRAPH_WAIT_MS = 60_000
+REVEAL_ZOOM_TOLERANCE = 0.05
 _NODE_CENTRES = """nodes => Object.fromEntries(nodes.map(n => {
   const box = n.getBoundingClientRect();
   return [n.__data__.name, [box.x + box.width / 2, box.y + box.height / 2]];
@@ -164,6 +173,25 @@ def test_settles_with_finite_positions(page: Page) -> None:
     centres = _centres(page)
     assert set(centres) == set(FOCUS_CLUSTER + OTHER_CLUSTER)
     assert all(math.isfinite(v) for point in centres.values() for v in point)
+
+
+def _scale(transform: str) -> float:
+    match = re.search(r"scale\(([\d.e-]+)\)", transform)
+    assert match, transform
+    return float(match.group(1))
+
+
+def test_a_map_revealed_while_still_cooling_is_fitted_at_the_zoom_it_settles_at(page: Page, store: Storage) -> None:
+    names = [f"n{i}" for i in range(BIG_GRAPH_NODES)]
+    store.entities.create(PROJECT, [{"name": n, "entityType": "pattern", "observations": [n]} for n in names])
+    tree = [Relation(source=names[i // 2], target=names[i], relation_type="related-to") for i in range(1, len(names))]
+    store.relations.create(PROJECT, tree)
+    page.add_init_script(_RECORD_REVEAL_ZOOM)
+    page.goto("#~map")
+    page.wait_for_function("window.__layoutStates.includes('settled')", timeout=BIG_GRAPH_WAIT_MS)
+    page.wait_for_function("!document.getElementById('map').__transition")
+    revealed = _scale(page.evaluate("window.__revealTransform"))
+    assert _scale(_transform(page) or "") == pytest.approx(revealed, rel=REVEAL_ZOOM_TOLERANCE)
 
 
 def test_a_vote_keeps_the_zoom(page: Page) -> None:
