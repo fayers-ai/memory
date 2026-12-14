@@ -51,7 +51,7 @@
 | src/mcp\_memory/search/near\_duplicates.py           |       49 |        1 |     98% |        87 |
 | src/mcp\_memory/search/semantic.py                   |      109 |        4 |     96% |55-56, 64, 172 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      722 |       34 |     95% |108-109, 135, 533, 543, 585, 598, 694-696, 700, 805-806, 836-837, 845, 853, 869-870, 958-959, 973-974, 1174-1175, 1323, 1743-1744, 1793-1797, 1801 |
+| src/mcp\_memory/server.py                            |      722 |       33 |     95% |108-109, 135, 533, 543, 585, 598, 694-696, 700, 805-806, 836-837, 845, 853, 869-870, 958-959, 973-974, 1174-1175, 1323, 1744, 1793-1797, 1801 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -180,7 +180,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22907** |  **578** | **97%** |           |
+| **TOTAL**                                            | **22907** |  **577** | **97%** |           |
 
 
 ## Setup coverage badge
