@@ -86,6 +86,7 @@ from mcp_memory.hooks.plugin_parts.tool_kinds import (
 )
 from mcp_memory.hooks.recall import (
     MAX_SURFACED,
+    action_text,
     observation_hashes,
     recall,
     surface_matches,
@@ -112,6 +113,7 @@ from mcp_memory.hooks.tracker import (
     set_scope,
     should_block as should_block,
     should_warn,
+    take_surfaced,
     tick_turn,
 )
 from mcp_memory.hooks.wrapper_write import memory_write_call
@@ -263,7 +265,25 @@ class MemoryPlugin(HooksPlugin):
         recalled = recall(str(kwargs.get("task_id", "")), kwargs, "pattern")
         if recalled:
             return HookResult(block=recalled)
-        return _with_recalled(self._gate_tool_use(**kwargs), kwargs, "change")
+        result = _with_recalled(self._gate_tool_use(**kwargs), kwargs, "change")
+        if result is not None and result.block:
+            return result
+        return self._with_surfaced(result, kwargs)
+
+    def _with_surfaced(self, result: HookResult | None, kwargs: dict[str, object]) -> HookResult | None:
+        """Add a note naming the memories that match what the call acts on, each shown once per task."""
+        task_id = str(kwargs.get("task_id", ""))
+        text = action_text(kwargs)
+        if not text.strip():
+            return result
+        scope = _task_scope(task_id, _str_list(kwargs.get("workspace_roots", [])))
+        matches = surface_matches(text, [scope, "global"])
+        taken, fresh = take_surfaced(task_id, observation_hashes(matches), MAX_SURFACED)
+        if not (note := surface_note(matches, taken, "the call's input", fresh=fresh)):
+            return result
+        result = result or HookResult()
+        result.notes.append(note)
+        return result
 
     def _gate_tool_use(self, **kwargs: object) -> HookResult | None:
         tool_name = str(kwargs.get("tool_name", ""))

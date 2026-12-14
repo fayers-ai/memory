@@ -324,6 +324,11 @@ def _take_surfaced(state: _ContextState, observed: dict[str, list[str]], limit: 
     return taken, _take_unseen(state, "surfaced_observations", hashes, len(hashes))
 
 
+def take_surfaced(task_id: str, observed: dict[str, list[str]], limit: int) -> tuple[list[str], list[str]]:
+    """Take up to limit surfaced entities and their observation hashes the task has not yet taken."""
+    return _context_store(task_id).update(task_id, lambda state: _take_surfaced(state, observed, limit))
+
+
 def begin_prompt(
     task_id: str, names: tuple[str, ...], observed: dict[str, list[str]], limit: int
 ) -> tuple[list[str], list[str]]:
