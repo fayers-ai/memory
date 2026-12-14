@@ -2719,6 +2719,16 @@ class TestSurfaceRelevant:
         assert "- `task/visualise-rebuild` (proj, status in-progress):\n  - Rebuild the visualiser." in first.notes[0]
         assert repeat is None
 
+    def test_a_matching_command_is_noted_before_it_runs_once_per_task(self, live_plugin: MemoryPlugin) -> None:
+        set_scope("t1", "proj")
+        params = {"command": "visualise rebuild"}
+        first = live_plugin.on_hook("PreToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        repeat = live_plugin.on_hook("PreToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        assert first is not None
+        assert not first.block
+        assert "Rebuild the visualiser." in first.notes[0]
+        assert repeat is None or not any("task/visualise-rebuild" in note for note in repeat.notes)
+
     def test_a_tool_input_gets_no_note_even_with_the_removed_setting_in_the_config(
         self, live_plugin: MemoryPlugin, settings: Callable[..., None]
     ) -> None:

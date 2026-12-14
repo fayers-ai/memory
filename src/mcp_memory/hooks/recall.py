@@ -323,6 +323,12 @@ def surface_matches(message: str, projects: list[str]) -> dict[str, TriggerRow]:
     return {f"{match['project']}:{match['entity']}": match for match in matches}
 
 
+def action_text(event: Mapping[str, object]) -> str:
+    """Return what a tool call acts on, its command or else its file paths, or an empty string."""
+    found = facts(event)
+    return found.command or "\n".join(found.paths)
+
+
 def observation_hashes(matches: dict[str, TriggerRow]) -> dict[str, list[str]]:
     """Return each match's key with the content hashes of its shown observations, none for an older server."""
     return {key: _hashes(row) for key, row in matches.items()}
