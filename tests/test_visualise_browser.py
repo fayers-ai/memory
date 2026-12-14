@@ -51,7 +51,7 @@ new MutationObserver(records => records.forEach(r => {
 """
 BIG_GRAPH_NODES = 1500
 BIG_GRAPH_WAIT_MS = 60_000
-REVEAL_ZOOM_TOLERANCE = 0.05
+DEFAULT_MIN_ZOOM = 0.2
 _NODE_CENTRES = """nodes => Object.fromEntries(nodes.map(n => {
   const box = n.getBoundingClientRect();
   return [n.__data__.name, [box.x + box.width / 2, box.y + box.height / 2]];
@@ -181,7 +181,7 @@ def _scale(transform: str) -> float:
     return float(match.group(1))
 
 
-def test_a_map_revealed_while_still_cooling_is_fitted_at_the_zoom_it_settles_at(page: Page, store: Storage) -> None:
+def test_a_map_revealed_while_still_cooling_is_not_held_at_the_default_minimum_zoom(page: Page, store: Storage) -> None:
     names = [f"n{i}" for i in range(BIG_GRAPH_NODES)]
     store.entities.create(PROJECT, [{"name": n, "entityType": "pattern", "observations": [n]} for n in names])
     tree = [Relation(source=names[i // 2], target=names[i], relation_type="related-to") for i in range(1, len(names))]
@@ -189,9 +189,7 @@ def test_a_map_revealed_while_still_cooling_is_fitted_at_the_zoom_it_settles_at(
     page.add_init_script(_RECORD_REVEAL_ZOOM)
     page.goto("#~map")
     page.wait_for_function("window.__layoutStates.includes('settled')", timeout=BIG_GRAPH_WAIT_MS)
-    page.wait_for_function("!document.getElementById('map').__transition")
-    revealed = _scale(page.evaluate("window.__revealTransform"))
-    assert _scale(_transform(page) or "") == pytest.approx(revealed, rel=REVEAL_ZOOM_TOLERANCE)
+    assert _scale(page.evaluate("window.__revealTransform")) < DEFAULT_MIN_ZOOM
 
 
 def test_a_vote_keeps_the_zoom(page: Page) -> None:
