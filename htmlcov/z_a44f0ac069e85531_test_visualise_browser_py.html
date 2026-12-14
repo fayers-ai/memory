@@ -54,8 +54,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">194 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">190<span class="text"> run</span></button>
+            <span class="text">201 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">197<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">4<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">5<span class="text"> excluded</span></button>
         </h2>
@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_7a6f6d91f4cd3c57_test_descriptions_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-14 00:27 +0000
+            created at 2026-12-14 00:30 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -372,6 +372,15 @@
     <p class="run"><span class="n"><a id="t290" href="#t290">290</a></span><span class="t">    <span class="key">for</span> <span class="nam">card</span> <span class="key">in</span> <span class="op">(</span><span class="str">&quot;usage-trend&quot;</span><span class="op">,</span> <span class="str">&quot;eval&quot;</span><span class="op">,</span> <span class="str">&quot;dream&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t291" href="#t291">291</a></span><span class="t">        <span class="key">assert</span> <span class="str">&quot;drawer&quot;</span> <span class="key">in</span> <span class="nam">rendered</span><span class="op">.</span><span class="nam">ancestors_by_id</span><span class="op">[</span><span class="nam">card</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t292" href="#t292">292</a></span><span class="t">        <span class="key">assert</span> <span class="str">&quot;collapsed&quot;</span> <span class="key">in</span> <span class="nam">rendered</span><span class="op">.</span><span class="nam">classes_by_id</span><span class="op">[</span><span class="nam">card</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t293" href="#t293">293</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t294" href="#t294">294</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t295" href="#t295">295</a></span><span class="t"><span class="key">def</span> <span class="nam">test_the_open_legend_stays_below_the_map_tools</span><span class="op">(</span><span class="nam">page</span><span class="op">:</span> <span class="nam">Page</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t296" href="#t296">296</a></span><span class="t">    <span class="nam">page</span><span class="op">.</span><span class="nam">set_viewport_size</span><span class="op">(</span><span class="op">{</span><span class="str">&quot;width&quot;</span><span class="op">:</span> <span class="num">1200</span><span class="op">,</span> <span class="str">&quot;height&quot;</span><span class="op">:</span> <span class="num">420</span><span class="op">}</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t297" href="#t297">297</a></span><span class="t">    <span class="nam">page</span><span class="op">.</span><span class="nam">goto</span><span class="op">(</span><span class="str">&quot;#~map&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t298" href="#t298">298</a></span><span class="t">    <span class="nam">page</span><span class="op">.</span><span class="nam">click</span><span class="op">(</span><span class="str">&quot;#legend summary&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t299" href="#t299">299</a></span><span class="t">    <span class="nam">legend</span> <span class="op">=</span> <span class="nam">page</span><span class="op">.</span><span class="nam">eval_on_selector</span><span class="op">(</span><span class="str">&quot;#legend&quot;</span><span class="op">,</span> <span class="str">&quot;e =&gt; e.getBoundingClientRect().top&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t300" href="#t300">300</a></span><span class="t">    <span class="nam">tools</span> <span class="op">=</span> <span class="nam">page</span><span class="op">.</span><span class="nam">eval_on_selector</span><span class="op">(</span><span class="str">&quot;#map-tools&quot;</span><span class="op">,</span> <span class="str">&quot;e =&gt; e.getBoundingClientRect().bottom&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t301" href="#t301">301</a></span><span class="t">    <span class="key">assert</span> <span class="nam">legend</span> <span class="op">&gt;=</span> <span class="nam">tools</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -381,7 +390,7 @@
             <a class="nav" href="z_7a6f6d91f4cd3c57_test_descriptions_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-14 00:27 +0000
+            created at 2026-12-14 00:30 +0000
         </p>
     </div>
 </footer>
