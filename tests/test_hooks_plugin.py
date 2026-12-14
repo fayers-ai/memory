@@ -2743,7 +2743,7 @@ class TestSurfaceRelevant:
         assert "  - Rebuild the visualiser.\n  - Second fact.\n  - Third fact.\n  - (1 more observation)" in note
         assert "x" * 300 not in note
 
-    def test_an_observation_shown_under_an_earlier_entity_is_named_by_its_hash(
+    def test_an_observation_shown_under_an_earlier_entity_is_not_shown_again(
         self, live_plugin: MemoryPlugin, surface_store: Storage
     ) -> None:
         fillers = [
@@ -2755,15 +2755,22 @@ class TestSurfaceRelevant:
             "observations": ["Rebuild the visualiser."],
         }
         surface_store.entities.create("proj", [*fillers, copy])
-        digest = surface_store.reads.get_entity("proj", "task/visualise-rebuild").observations[0].content_hash
         set_scope("t1", "proj")
         with patch("mcp_memory.hooks.plugin.should_nudge", return_value=False):
             result = live_plugin.on_hook("UserPromptSubmit", task_id="t1", message="visualise rebuild")
         assert result is not None
         note = result.notes[0]
         assert note.count("Rebuild the visualiser.") == 1
-        assert f"#{digest[:8]} (shown earlier)" in note
-        assert any(line.startswith("- `task/") and line.endswith("(shown earlier)") for line in note.splitlines())
+        assert "task/visualise-rebuild-copy" not in note
+
+    def test_an_entity_whose_observations_were_all_shown_earlier_is_left_out(self) -> None:
+        old = {"project": "proj", "entity": "task/old", "status": "", "content": "Old.", "observations": ["Old."]}
+        new = {"project": "proj", "entity": "task/new", "status": "", "content": "New.", "observations": ["New."]}
+        both = {"proj:task/old": {**old, "hashes": ["a" * 16]}, "proj:task/new": {**new, "hashes": ["b" * 16]}}
+        note = str(surface_note(both, list(both), fresh=["b" * 16]))
+        assert "task/new" in note
+        assert "task/old" not in note
+        assert surface_note(both, list(both), fresh=[]) is None
 
     def test_a_server_that_sends_no_hashes_gets_its_text_shown(self) -> None:
         row = {"project": "proj", "entity": "task/a", "status": "", "content": "Fact.", "observations": ["Fact."]}

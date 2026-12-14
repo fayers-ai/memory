@@ -342,11 +342,12 @@ def surface_note(
 ) -> str | None:
     """Return a note naming the taken entities of these matches, or None when none was taken.
 
-    An observation whose hash is not in fresh was shown earlier, so the note names its hash instead of its text.
+    An observation whose hash is not in fresh was shown earlier, so the note names its hash instead of its text,
+    and an entity with only such observations is left out.
     None for fresh shows every observation.
     """
     entities = _surfaced_lines([matches[key] for key in taken], None if fresh is None else set(fresh))
-    return _SURFACE_NOTE.format(subject=subject, entities=entities) if taken else None
+    return _SURFACE_NOTE.format(subject=subject, entities=entities) if entities else None
 
 
 def _surfaced_lines(rows: list[TriggerRow], fresh: set[str] | None) -> str:
@@ -354,7 +355,7 @@ def _surfaced_lines(rows: list[TriggerRow], fresh: set[str] | None) -> str:
 
     A server older than the `observations` field gives only `content`, its first observation. A server older than
     the `hashes` field gives no hashes, so every observation shows its text. An observation shown earlier, or
-    twice in one note, shows as its hash, and an entity with nothing new is one line.
+    twice in one note, shows as its hash, and an entity with nothing new is left out.
     """
     blocks: list[str] = []
     shown_now: set[str] = set()
@@ -379,9 +380,8 @@ def _surfaced_lines(rows: list[TriggerRow], fresh: set[str] | None) -> str:
             else []
         )
         if lines and all(line.startswith("#") for line in lines) and hashes:
-            blocks.append(f"{header} {', '.join(lines)}".replace(" (shown earlier),", ","))
-        else:
-            blocks.append("\n".join([header, *(f"  - {text}" for text in [*lines, *more])]))
+            continue
+        blocks.append("\n".join([header, *(f"  - {text}" for text in [*lines, *more])]))
     return "\n".join(blocks)
 
 
