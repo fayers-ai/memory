@@ -290,3 +290,12 @@ def test_renders_the_facets_panel_and_cards(page: Page) -> None:
     for card in ("usage-trend", "eval", "dream"):
         assert "drawer" in rendered.ancestors_by_id[card]
         assert "collapsed" in rendered.classes_by_id[card]
+
+
+def test_the_open_legend_stays_below_the_map_tools(page: Page) -> None:
+    page.set_viewport_size({"width": 1200, "height": 420})
+    page.goto("#~map")
+    page.click("#legend summary")
+    legend = page.eval_on_selector("#legend", "e => e.getBoundingClientRect().top")
+    tools = page.eval_on_selector("#map-tools", "e => e.getBoundingClientRect().bottom")
+    assert legend >= tools

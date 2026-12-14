@@ -25,7 +25,7 @@ input:not([type="checkbox"], [type="radio"]) { margin-bottom: 0; }
 #entity-list li { list-style: none; }
 body > main#browse, body > header#topbar { padding-block: 0; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-:root { --facets: 220px; --panel: min(460px, 40vw); --topbar: 48px; --muted: #8b949e; --accent: #58a6ff; --line: #30363d; --surface: #161b22; }
+:root { --facets: 220px; --panel: min(460px, 40vw); --topbar: 48px; --map-tools: 90px; --muted: #8b949e; --accent: #58a6ff; --line: #30363d; --surface: #161b22; }
 :focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
 #entity-list li:focus-visible, .chip:focus-visible { outline-offset: -2px; }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 30; background: var(--surface); padding: 6px 12px; }
@@ -68,7 +68,7 @@ body:not(.detail-open) #map, body:not(.detail-open) #graph-canvas { width: 100vw
 #map.gradual-labels .node.labelled.project-node text:not(.search-badge) { font-weight: 600; fill: #c9d1d9; }
 .node.selected circle { stroke: #f0f6fc !important; stroke-width: 3; }
 .node.orphan circle { stroke: #f85149; stroke-dasharray: 4 2; }
-#legend { position: fixed; bottom: 12px; left: 12px; z-index: 10; background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font-size: 11px; max-height: calc(100vh - 24px); overflow-y: auto; }
+#legend { position: fixed; bottom: 12px; left: 12px; z-index: 10; background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font-size: 11px; max-height: calc(100vh - var(--topbar) - var(--map-tools)); overflow-y: auto; }
 #legend summary { cursor: pointer; color: #8b949e; }
 #legend[open] summary { margin-bottom: 6px; }
 #legend h4 { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
