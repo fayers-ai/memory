@@ -133,7 +133,7 @@
 | tests/eval/test\_size\_baseline.py                   |       41 |        0 |    100% |           |
 | tests/hooks/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
 | tests/hooks/test\_scope\_paths.py                    |       39 |        0 |    100% |           |
-| tests/hooks/test\_wrong\_scope.py                    |       46 |        0 |    100% |           |
+| tests/hooks/test\_wrong\_scope.py                    |       47 |        0 |    100% |           |
 | tests/naming\_check.py                               |      105 |      105 |      0% |    12-162 |
 | tests/service/\_\_init\_\_.py                        |        0 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                |       21 |        0 |    100% |           |
@@ -175,12 +175,12 @@
 | tests/test\_tracker.py                               |      146 |        0 |    100% |           |
 | tests/test\_usefulness.py                            |       86 |        0 |    100% |           |
 | tests/test\_visualise.py                             |      781 |        2 |     99% |  196, 202 |
-| tests/test\_visualise\_browser.py                    |      220 |        4 |     98% |     86-89 |
+| tests/test\_visualise\_browser.py                    |      218 |        4 |     98% |     86-89 |
 | tests/tools/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22908** |  **578** | **97%** |           |
+| **TOTAL**                                            | **22907** |  **578** | **97%** |           |
 
 
 ## Setup coverage badge
