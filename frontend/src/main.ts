@@ -181,7 +181,7 @@ async function loadGraph() {
     currentData = await getJson("/api/graph");
     showGraph();
     if (firstLoad) applyRoute(); else { renderList(); renderHome(); }
-  } catch (e) { document.getElementById("status").textContent = "error: " + (e as Error).message; }
+  } catch (e) { document.getElementById("status").textContent = `error: ${(e as Error).message}`; }
 }
 
 function showGraph() {

@@ -6148,7 +6148,7 @@
         renderHome();
       }
     } catch (e3) {
-      document.getElementById("status").textContent = "error: " + e3.message;
+      document.getElementById("status").textContent = `error: ${e3.message}`;
     }
   }
   function showGraph() {
