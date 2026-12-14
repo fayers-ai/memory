@@ -13,6 +13,7 @@ from mcp_memory import server
 from mcp_memory.hooks.plugin import MemoryPlugin
 from mcp_memory.hooks.tracker import get_scope
 from mcp_memory.models import Relation
+from mcp_memory.util.path_resolver import normalize_path
 
 if TYPE_CHECKING:
     from mcp_memory.storage import Storage
@@ -84,7 +85,7 @@ def test_a_linked_worktree_of_a_registered_checkout_takes_its_project_and_regist
     tmp_path: Path, api: FakeApi
 ) -> None:
     worktree = _worktree(tmp_path)
-    api.results["project-paths"] = {"proj": [str(tmp_path / "repo")]}
+    api.results["project-paths"] = {"proj": [normalize_path(str(tmp_path / "repo"))]}
     MemoryPlugin().on_hook("TaskStart", task_id="t1", workspace_roots=[str(worktree)])
     assert get_scope("t1") == "proj"
     assert "register-workspace" not in [op for op, _args in api.calls]
