@@ -635,10 +635,19 @@ def _validate_and_extract_relations(
                     f"because the entity is not created. {_LINK_RULES.get(str(entity_type), _ANY_LINK)[2]}"
                 )
 
-        if isinstance(relations_raw, list):
-            for rel in relations_raw:
-                if isinstance(rel, dict):
-                    all_relations.append(_relation_from_dict(rel, name))
+        entity_relations = [
+            _relation_from_dict(rel, name)
+            for rel in (relations_raw if isinstance(relations_raw, list) else [])
+            if isinstance(rel, dict)
+        ]
+        if (rule := _LINK_RULES.get(str(entity_type))) and not any(
+            rel.source == name and rel.relation_type == rule[0] and rel.target.startswith(rule[1])
+            for rel in entity_relations
+        ):
+            raise ValueError(
+                f"'{name}' needs a '{rule[0]}' relation to a '{rule[1]}' target, so nothing was created. {rule[2]}"
+            )
+        all_relations.extend(entity_relations)
     return all_relations
 
 
@@ -706,10 +715,8 @@ def _create_entities(
 
         db.relations.create(project, all_relations)
 
-    names = [str(entity_data.get("name", "")) for entity_data in entities]
     return {
         "message": f"Created {len(entities)} entities in project '{project}'.",
-        **_link_note(project, names),
         **_scope_note(project, entities),
     }
 

@@ -217,7 +217,7 @@ class TestValidateEntityTypes:
                     "name": "task/x",
                     "entityType": "task",
                     "observations": ["o"],
-                    "relations": [{"target": "project/proj", "type": "belongs-to"}],
+                    "relations": [{"target": "feature/proj/f", "type": "implements"}],
                 }
             ],
         )
@@ -245,7 +245,7 @@ class TestValidateEntityTypes:
                     "name": "task/",
                     "entityType": "task",
                     "observations": ["o"],
-                    "relations": [{"target": "project/proj", "type": "belongs-to"}],
+                    "relations": [{"target": "feature/proj/f", "type": "implements"}],
                 }
             ],
         )
@@ -290,11 +290,14 @@ class TestRelationTypeValidation:
                     "name": "task/t",
                     "entityType": "task",
                     "observations": ["obs"],
-                    "relations": [{"target": "project/foo", "type": "related_to"}],
+                    "relations": [
+                        {"target": "feature/proj/f", "type": "implements"},
+                        {"target": "project/foo", "type": "related_to"},
+                    ],
                 }
             ],
         )
-        assert result[0].relation_type == "relates-to"
+        assert result[1].relation_type == "relates-to"
 
     def test_collapses_long_tail_relation_type(self) -> None:
         result = _validate_and_extract_relations(
@@ -304,11 +307,14 @@ class TestRelationTypeValidation:
                     "name": "task/t",
                     "entityType": "task",
                     "observations": ["obs"],
-                    "relations": [{"target": "project/foo", "type": "extends"}],
+                    "relations": [
+                        {"target": "feature/proj/f", "type": "implements"},
+                        {"target": "project/foo", "type": "extends"},
+                    ],
                 }
             ],
         )
-        assert result[0].relation_type == "implements"
+        assert result[1].relation_type == "implements"
 
     def test_rejects_unknown_relation_type(self) -> None:
         with pytest.raises(ValueError, match="Invalid relation type"):
@@ -376,21 +382,42 @@ class TestLinkNote:
         assert "implements" in CREATE_ENTITIES_DESC
         assert "part-of" in CREATE_ENTITIES_DESC
 
-    def test_create_entities_notes_a_task_without_a_feature_and_a_feature_without_a_project(
+    @pytest.mark.parametrize(
+        ("entity_type", "name", "relation_type"),
+        [("task", "task/a", "implements"), ("feature", "feature/proj/b", "part-of")],
+    )
+    def test_create_entities_rejects_an_entity_without_its_required_link(
+        self, server_db: Storage, entity_type: str, name: str, relation_type: str
+    ) -> None:
+        relates = {"target": "project/proj", "type": "relates-to"}
+        result = tools.create_entities(
+            "proj", [{"name": name, "entityType": entity_type, "observations": ["x"], "relations": [relates]}]
+        )
+        assert f"type:'{relation_type}'" in str(result["error"])
+        assert not server_db.entities.exists_in(name, "proj")
+
+    def test_create_entities_accepts_a_task_implementing_a_feature_made_in_the_same_call(
         self, server_db: Storage
     ) -> None:
-        root = {"target": "project/proj", "type": "relates-to"}
         result = tools.create_entities(
             "proj",
             [
-                {"name": "task/a", "entityType": "task", "observations": ["x"], "relations": [root]},
-                {"name": "feature/proj/b", "entityType": "feature", "observations": ["x"], "relations": [root]},
+                {
+                    "name": "task/a",
+                    "entityType": "task",
+                    "observations": ["x"],
+                    "relations": [{"target": "feature/proj/b", "type": "implements"}],
+                },
+                {
+                    "name": "feature/proj/b",
+                    "entityType": "feature",
+                    "observations": ["x"],
+                    "relations": [{"target": "project/proj", "type": "part-of"}],
+                },
             ],
         )
-        hint = result["linkHint"]
-        feature_at = hint.index("feature/proj/b: ")
-        positions = [hint.index("task/a: "), hint.index("'implements'"), feature_at, hint.index("part-of", feature_at)]
-        assert positions == sorted(positions)
+        assert "error" not in result
+        assert "linkHint" not in result
 
     def test_create_relations_notes_a_task_until_it_implements_a_feature(self, server_db: Storage) -> None:
         server_db.entities.create(
@@ -454,14 +481,14 @@ class TestInlineRelations:
                     "name": "task/my-task",
                     "entityType": "task",
                     "observations": ["obs"],
-                    "relations": [{"target": "project/foo", "type": "belongs-to"}],
+                    "relations": [{"target": "feature/proj/f", "type": "implements"}],
                 }
             ],
         )
         assert len(result) == 1
         assert result[0].source == "task/my-task"
-        assert result[0].target == "project/foo"
-        assert result[0].relation_type == "belongs-to"
+        assert result[0].target == "feature/proj/f"
+        assert result[0].relation_type == "implements"
 
     def test_explicit_source_preserved(self) -> None:
         result = _validate_and_extract_relations(
@@ -471,11 +498,14 @@ class TestInlineRelations:
                     "name": "task/my-task",
                     "entityType": "task",
                     "observations": ["obs"],
-                    "relations": [{"source": "other/entity", "target": "project/foo", "type": "belongs-to"}],
+                    "relations": [
+                        {"target": "feature/proj/f", "type": "implements"},
+                        {"source": "other/entity", "target": "project/foo", "type": "belongs-to"},
+                    ],
                 }
             ],
         )
-        assert result[0].source == "other/entity"
+        assert result[1].source == "other/entity"
 
     def test_multiple_relations(self) -> None:
         result = _validate_and_extract_relations(
@@ -504,13 +534,13 @@ class TestInlineRelations:
                     "entityType": "task",
                     "observations": ["obs"],
                     "relations": [
-                        {"target": "project/a", "relation_type": "belongs-to"},
+                        {"target": "feature/proj/f", "relation_type": "implements"},
                     ],
                 }
             ],
         )
         assert len(result) == 1
-        assert result[0].relation_type == "belongs-to"
+        assert result[0].relation_type == "implements"
 
     def test_type_key_takes_precedence_over_relation_type(self) -> None:
         result = _validate_and_extract_relations(
@@ -522,7 +552,7 @@ class TestInlineRelations:
                     "observations": ["obs"],
                     "relations": [
                         {
-                            "target": "project/a",
+                            "target": "feature/proj/f",
                             "type": "implements",
                             "relation_type": "belongs-to",
                         },
@@ -556,7 +586,7 @@ class TestCreateEntitiesAtomicity:
                     "name": "task/t",
                     "entityType": "task",
                     "observations": ["obs"],
-                    "relations": [{"target": "feature/missing", "type": "belongs-to"}],
+                    "relations": [{"target": "feature/missing", "type": "implements"}],
                 }
             ],
         )
@@ -616,13 +646,13 @@ class TestCreateEntitiesAtomicity:
                     "name": "task/ok",
                     "entityType": "task",
                     "observations": ["obs"],
-                    "relations": [{"target": "feature/f", "type": "belongs-to"}],
+                    "relations": [{"target": "feature/f", "type": "implements"}],
                 },
                 {
                     "name": "task/bad",
                     "entityType": "task",
                     "observations": ["obs"],
-                    "relations": [{"target": "feature/missing", "type": "belongs-to"}],
+                    "relations": [{"target": "feature/missing", "type": "implements"}],
                 },
             ],
         )
