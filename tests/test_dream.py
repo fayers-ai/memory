@@ -1092,6 +1092,23 @@ class TestRunDreamPass:
         assert "--bare" not in commands[1]
         assert commands[1][commands[1].index("--tools") + 1] == ""
 
+    def test_retries_without_bare_when_managed_settings_require_a_login(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        claude = tmp_path / "claude"
+        claude.write_text(
+            f"#!{sys.executable}\n"
+            "import sys\n"
+            "if '--bare' in sys.argv:\n"
+            '    sys.exit("This machine\'s managed settings require a first-party login")\n'
+            f"print({_dream_payload('- demoted [mcp-memory/task/old]: superseded')!r})\n"
+        )
+        claude.chmod(0o755)
+        monkeypatch.setattr(dream.shutil, "which", lambda _: str(claude))
+        monkeypatch.setattr(dream, "get_dream_model", lambda: _MODEL)
+
+        assert asyncio.run(dream.run_dream_pass()) == "- demoted [mcp-memory/task/old]: superseded"
+
     def test_reports_missing_claude_cli(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(dream.shutil, "which", lambda _: None)
         result = asyncio.run(dream.run_dream_pass())
