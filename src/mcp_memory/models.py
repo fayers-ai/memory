@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import difflib
 import re
-from typing import Literal, get_args
+from typing import Literal, TypedDict, get_args
 
 EntityStatus = Literal["planned", "in-progress", "blocked", "resolved", "archived"]
 
@@ -71,14 +71,40 @@ _PATCH_ID = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?")
 _NESTED_QUANTIFIER = re.compile(r"\([^()]*[+*}][^()]*\)[+*{]")
 
 
-def validate_links(links: object) -> list[str]:
-    """Return links as a list of http(s) URLs without spaces, raising ValueError otherwise."""
-    if not isinstance(links, list) or any(
-        not isinstance(url, str) or not url.startswith(("https://", "http://")) or any(c.isspace() for c in url)
-        for url in links
-    ):
-        raise ValueError(f"Links must be a list of http(s) URLs without spaces: {links!r}")
-    return links
+class LinkRef(TypedDict):
+    """A reference an entity links to, such as a `url`, `branch`, `file` or `ticket`."""
+
+    kind: str
+    ref: str
+
+
+_LINK_KIND = re.compile(r"[a-z][a-z0-9_-]{0,31}")
+
+
+def validate_links(links: object) -> list[LinkRef]:
+    """Return links as `{"kind", "ref"}` dicts, raising ValueError for an invalid one.
+
+    A bare string is a `url` link and must be an http(s) URL without spaces. A dict names a `kind` of lowercase
+    letters, digits, `_` and `-`, and a non-empty `ref` without a newline. A `url` ref follows the URL rule.
+    """
+    if not isinstance(links, list):
+        raise ValueError(f"Links must be a list: {links!r}")  # ruff: ignore[type-check-without-type-error]
+    result: list[LinkRef] = []
+    for link in links:
+        if isinstance(link, str):
+            kind, ref = "url", link
+        elif isinstance(link, dict) and set(link) == {"kind", "ref"}:
+            kind, ref = link["kind"], link["ref"]
+        else:
+            raise ValueError(f"A link must be a URL string or an object with kind and ref: {link!r}")
+        if not isinstance(kind, str) or not _LINK_KIND.fullmatch(kind):
+            raise ValueError(f"A link kind must be lowercase letters, digits, _ or -, up to 32 characters: {kind!r}")
+        if not isinstance(ref, str) or not ref or any(c in ref for c in "\r\n"):
+            raise ValueError(f"A link ref must be a non-empty string without a newline: {ref!r}")
+        if kind == "url" and (not ref.startswith(("https://", "http://")) or any(c.isspace() for c in ref)):
+            raise ValueError(f"A url link must be an http(s) URL without spaces: {ref!r}")
+        result.append({"kind": kind, "ref": ref})
+    return result
 
 
 def validate_triggers(triggers: list[dict[str, str]]) -> list[tuple[str, str, str, str]]:
@@ -206,7 +232,7 @@ class Entity:
     vote_score: int = 0
     observations_omitted: int = 0
     link_count: int = 0
-    links: list[str] = field(default_factory=list)
+    links: list[LinkRef] = field(default_factory=list)
 
 
 @dataclass

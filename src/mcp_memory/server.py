@@ -292,8 +292,9 @@ GET_ENTITY_WITH_RELATIONS_DESC = (
     + _RELATIONS_WIRE_DOC
 )
 SET_ENTITY_LINKS_DESC = (
-    "Add or remove the http(s) URLs an entity is about, such as a GitHub issue or PR, and return its links. "
-    "Prefer this to a URL in an observation. Other reads than get_entity_with_relations show only link_count."
+    "Add or remove the references an entity is about, and return its links. A link is an http(s) URL string or "
+    "{kind, ref}. Prefer this to a reference in an observation. Other reads than get_entity_with_relations show "
+    "only link_count."
 )
 ADD_OBSERVATIONS_DESC = (
     "Append observations to an existing entity (throws if missing), skipping duplicates; returns the added "
@@ -1628,10 +1629,10 @@ def set_entity_status(
 def set_entity_links(
     project: str,
     name: str,
-    add: list[str] | None = None,
-    remove: list[str] | None = None,
+    add: list[str | dict[str, str]] | None = None,
+    remove: list[str | dict[str, str]] | None = None,
 ) -> dict[str, object]:
-    """Add and remove the URLs an entity links to."""
+    """Add and remove the links an entity has."""
     try:
         return {"name": name, "links": _get_db().entities.set_links(project, name, add or [], remove or [])}
     except Exception as e:
