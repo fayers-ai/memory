@@ -45,9 +45,9 @@ new MutationObserver(records => records.forEach(r => {
 """
 _RECORD_REVEAL_ZOOM = """
 new MutationObserver(records => records.forEach(r => {
-  if (r.target.getAttribute("data-layout") !== "revealed") return;
-  window.__revealTransform = r.target.querySelector("g").getAttribute("transform");
-})).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-layout"] });
+  if (r.target.getAttribute("data-layout") !== "revealed" && r.oldValue !== "revealed") return;
+  window.__revealTransform ??= r.target.querySelector("g").getAttribute("transform");
+})).observe(document, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-layout"] });
 """
 BIG_GRAPH_NODES = 1500
 BIG_GRAPH_WAIT_MS = 60_000
