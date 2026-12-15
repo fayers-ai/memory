@@ -184,8 +184,9 @@ _INTERACTIVE_HEAVY_DREAM_PROMPT = (
     "For each open task with no commit or merged PR as evidence, ask me whether it is done before you change it. "
     "For each review_stale_task step, check the work and offer its suggested status."
 )
-# A ``--bare`` run reads Anthropic credentials only from ANTHROPIC_API_KEY.
-_AUTH_FAILURE = re.compile(r"not logged in|invalid api key", re.IGNORECASE)
+# A ``--bare`` run reads Anthropic credentials only from ANTHROPIC_API_KEY, and managed settings that
+# pin sign-ins to an organization refuse it.
+_AUTH_FAILURE = re.compile(r"not logged in|invalid api key|require a first-party login", re.IGNORECASE)
 _MODEL_NOT_FOUND = re.compile(r'Model "[^"]*" not found\. Use --list-models')
 
 DREAM_RITUAL = (
