@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+from cline_hooks.core.plugin import plugins_override
 import pytest
 
 from mcp_memory import server
@@ -16,8 +17,17 @@ from mcp_memory.models import Relation
 from mcp_memory.util.path_resolver import normalize_path
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from mcp_memory.storage import Storage
     from tests.conftest import FakeApi
+
+
+@pytest.fixture(autouse=True)
+def _isolate_plugins() -> Iterator[None]:
+    """Keep every test off real plugin entry-point discovery."""
+    with plugins_override([]):
+        yield
 
 
 def _start(root: Path) -> MemoryPlugin:
