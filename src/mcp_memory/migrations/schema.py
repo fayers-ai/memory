@@ -3,6 +3,7 @@
 Ported from the original TypeScript version (fayers-mcp-memory-sqlite).
 """
 
+# pylint: disable=duplicate-code
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -925,4 +926,24 @@ MIGRATIONS: list[Migration] = [
     Migration(version=38, statements=["ALTER TABLE entity_embeddings ADD COLUMN content_hash TEXT NOT NULL DEFAULT ''"]),
     # The server no longer queues conversation turns. The llm-prompts distill watcher writes memory itself.
     Migration(version=39, statements=["DROP TABLE IF EXISTS capture_queue"]),
+    # An entity link gains a kind. Existing links are URLs, so they keep the kind `url`.
+    Migration(
+        version=40,
+        statements=[
+            """CREATE TABLE entity_links_new (
+                entity_id INTEGER NOT NULL,
+                kind TEXT NOT NULL DEFAULT 'url',
+                ref TEXT NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (entity_id, kind, ref),
+                FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
+            )""",
+            (
+                "INSERT INTO entity_links_new (entity_id, kind, ref, created_at) "
+                "SELECT entity_id, 'url', url, created_at FROM entity_links ORDER BY rowid"
+            ),
+            "DROP TABLE entity_links",
+            "ALTER TABLE entity_links_new RENAME TO entity_links",
+        ],
+    ),
 ]

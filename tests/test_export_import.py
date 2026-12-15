@@ -229,7 +229,7 @@ class TestRoundTrip:
         db = _make_db(tmp_path / "src.db")
         db.entities.vote("proj", "task/t", 2)
         db.observations.vote("proj", "task/t", 3, content="d")
-        db.entities.set_links("proj", "task/t", ["https://example.com/a", "https://example.com/b"], [])
+        db.entities.set_links("proj", "task/t", ["https://example.com/a", {"kind": "branch", "ref": "fix/x"}], [])
         src_task = db.reads.get_entity("proj", "task/t")
         with db.connection.transaction():
             db.connection.write("UPDATE observations SET created_at = ? WHERE content = 'd'", (_OLD_TS,))
@@ -263,8 +263,8 @@ class TestRoundTrip:
         rels = dest.reads.get_entity_with_relations("proj", "task/t")["relations"]
         assert any(r.source == "task/t" and r.target == "feature/f" and r.relation_type == "implements" for r in rels)
         assert dest.reads.get_entity_with_relations("proj", "task/t")["entity"].links == [
-            "https://example.com/a",
-            "https://example.com/b",
+            {"kind": "url", "ref": "https://example.com/a"},
+            {"kind": "branch", "ref": "fix/x"},
         ]
         assert [g for _, g in dest.projects.groups("proj")] == ["tooling"]
         assert dest.projects.paths_for("proj") == []

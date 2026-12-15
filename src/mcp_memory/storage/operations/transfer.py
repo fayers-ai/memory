@@ -142,8 +142,8 @@ class Transfer:
                 else:
                     counts["entities_merged"] += 1
                 self._conn.write_many(
-                    "INSERT OR IGNORE INTO entity_links (entity_id, url) VALUES (?, ?)",
-                    [(entity_id, url) for url in validate_links(entity.get("links", []))],
+                    "INSERT OR IGNORE INTO entity_links (entity_id, kind, ref) VALUES (?, ?, ?)",
+                    [(entity_id, link["kind"], link["ref"]) for link in validate_links(entity.get("links", []))],
                 )
                 new_obs, dup_obs = self._import_observations(entity_id, entity.get("observations", []))
                 counts["observations_new"] += new_obs

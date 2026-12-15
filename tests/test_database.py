@@ -270,6 +270,26 @@ class TestMigrations:
             for statement in v21.statements:
                 store.connection.write(statement)
 
+    def test_link_kind_migration_keeps_existing_links_as_urls(self, store: Storage) -> None:
+        store.entities.create("proj", [{"name": "task/a", "entityType": "task", "observations": ["x"]}])
+        entity_id = store.connection.query_one("SELECT id FROM entities WHERE name = 'task/a'")["id"]
+        with store.connection.transaction():
+            store.connection.write("DROP TABLE entity_links")
+            store.connection.write(
+                "CREATE TABLE entity_links (entity_id INTEGER NOT NULL, url TEXT NOT NULL, "
+                "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (entity_id, url), "
+                "FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE)"
+            )
+            for url in ("https://example.com/b", "https://example.com/a"):
+                store.connection.write("INSERT INTO entity_links (entity_id, url) VALUES (?, ?)", (entity_id, url))
+            for statement in next(m for m in MIGRATIONS if m.version == 40).statements:
+                store.connection.write(statement)
+        rows = store.connection.query_all("SELECT kind, ref FROM entity_links ORDER BY rowid")
+        assert [(row["kind"], row["ref"]) for row in rows] == [
+            ("url", "https://example.com/b"),
+            ("url", "https://example.com/a"),
+        ]
+
     def test_observation_vote_score_column_backfills_to_zero(self, tmp_path: Path) -> None:
         db_path = tmp_path / "memory.db"
         first = open_writable(db_path)

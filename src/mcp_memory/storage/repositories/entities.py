@@ -33,7 +33,7 @@ from mcp_memory.util.path_resolver import normalize_path
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from mcp_memory.models import EntityStatus
+    from mcp_memory.models import EntityStatus, LinkRef
     from mcp_memory.storage.connection import Connection
 
 
@@ -229,18 +229,29 @@ class EntityRepository:
         assert row is not None
         return int(row["n"])
 
-    def set_links(self, project: str, name: str, add: list[str], remove: list[str]) -> list[str]:
-        """Add and remove an entity's http(s) link URLs, and return its links in the order added."""
-        validate_links(add)
+    def set_links(
+        self, project: str, name: str, add: list[str | dict[str, str]], remove: list[str | dict[str, str]]
+    ) -> list[LinkRef]:
+        """Add and remove an entity's links, and return them in the order added.
+
+        A link is an http(s) URL string or a `{"kind", "ref"}` dict.
+        """
+        added, removed = validate_links(add), validate_links(remove)
         project_id = get_or_create_project_id(self._conn, project)
         entity_id = get_entity_id(self._conn, name, project_id)
         if entity_id is None:
             raise entity_not_found(self._conn, name, project, project_id)
         with self._conn.transaction():
-            for url in remove:
-                self._conn.write("DELETE FROM entity_links WHERE entity_id = ? AND url = ?", (entity_id, url))
-            for url in add:
-                self._conn.write("INSERT OR IGNORE INTO entity_links (entity_id, url) VALUES (?, ?)", (entity_id, url))
+            for link in removed:
+                self._conn.write(
+                    "DELETE FROM entity_links WHERE entity_id = ? AND kind = ? AND ref = ?",
+                    (entity_id, link["kind"], link["ref"]),
+                )
+            for link in added:
+                self._conn.write(
+                    "INSERT OR IGNORE INTO entity_links (entity_id, kind, ref) VALUES (?, ?, ?)",
+                    (entity_id, link["kind"], link["ref"]),
+                )
         return entity_links(self._conn, entity_id)
 
     def vote(self, project: str, name: str, vote: int) -> int:
@@ -406,8 +417,8 @@ class EntityRepository:
                 ],
             )
             self._conn.write(
-                "INSERT OR IGNORE INTO entity_links (entity_id, url, created_at) "
-                "SELECT ?, url, created_at FROM entity_links WHERE entity_id = ? ORDER BY rowid",
+                "INSERT OR IGNORE INTO entity_links (entity_id, kind, ref, created_at) "
+                "SELECT ?, kind, ref, created_at FROM entity_links WHERE entity_id = ? ORDER BY rowid",
                 (target_id, source_id),
             )
             outgoing = self._conn.write(

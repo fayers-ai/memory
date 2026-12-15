@@ -760,6 +760,10 @@ class TestSetEntityStatusTool:
         assert "error" in tools.set_entity_status("proj", "nope", "resolved")
 
 
+def _url(ref: str) -> dict[str, str]:
+    return {"kind": "url", "ref": ref}
+
+
 class TestEntityLinksTool:
     ISSUE = "https://github.com/acme/widgets/issues/7"
     PR = "https://github.com/acme/widgets/pull/8"
@@ -772,9 +776,9 @@ class TestEntityLinksTool:
         assert "link_count" not in tools.search_nodes("proj", "needle")["entities"][0]
         assert tools.set_entity_links("proj", "task/a", add=[self.ISSUE, self.PR]) == {
             "name": "task/a",
-            "links": [self.ISSUE, self.PR],
+            "links": [_url(self.ISSUE), _url(self.PR)],
         }
-        assert tools.get_entity_with_relations("proj", "task/a")["entity"]["links"] == [self.ISSUE, self.PR]
+        assert tools.get_entity_with_relations("proj", "task/a")["entity"]["links"] == [_url(self.ISSUE), _url(self.PR)]
         entity = tools.search_nodes("proj", "needle")["entities"][0]
         assert entity["link_count"] == 2
         assert "links" not in entity
@@ -782,7 +786,7 @@ class TestEntityLinksTool:
     def test_remove_and_duplicate_add(self) -> None:
         tools.set_entity_links("proj", "task/a", add=[self.ISSUE, self.PR])
         result = tools.set_entity_links("proj", "task/a", add=[self.PR], remove=[self.ISSUE])
-        assert result["links"] == [self.PR]
+        assert result["links"] == [_url(self.PR)]
 
     def test_non_url_is_rejected(self) -> None:
         assert "error" in tools.set_entity_links("proj", "task/a", add=["see issue 7"])
@@ -793,7 +797,53 @@ class TestEntityLinksTool:
         tools.set_entity_links("proj", "task/a", add=[self.ISSUE, self.PR])
         tools.set_entity_links("proj", "task/b", add=[self.PR])
         tools.merge_entities("proj", "task/a", "task/b")
-        assert tools.get_entity_with_relations("proj", "task/b")["entity"]["links"] == [self.PR, self.ISSUE]
+        assert tools.get_entity_with_relations("proj", "task/b")["entity"]["links"] == [
+            _url(self.PR),
+            _url(self.ISSUE),
+        ]
+
+    def test_links_of_any_kind_show_their_kind(self) -> None:
+        links = [
+            {"kind": "branch", "ref": "fix/login-bug"},
+            {"kind": "file", "ref": "src/app/main.py"},
+            {"kind": "ticket", "ref": "PROJ-123"},
+            self.ISSUE,
+        ]
+        result = tools.set_entity_links("proj", "task/a", add=links)
+        assert result["links"] == [*links[:3], _url(self.ISSUE)]
+        assert tools.get_entity_with_relations("proj", "task/a")["entity"]["links"] == result["links"]
+        entity = tools.search_nodes("proj", "needle")["entities"][0]
+        assert entity["link_count"] == 4
+        assert "links" not in entity
+        assert tools.search_nodes("proj", "fix/login-bug")["entities"] == []
+        assert tools.search_nodes("proj", "PROJ-123")["entities"] == []
+
+    def test_same_ref_of_different_kinds_are_separate_links(self) -> None:
+        links = [{"kind": "branch", "ref": "main"}, {"kind": "file", "ref": "main"}]
+        assert tools.set_entity_links("proj", "task/a", add=links)["links"] == links
+
+    def test_remove_by_kind_and_ref(self) -> None:
+        tools.set_entity_links("proj", "task/a", add=[{"kind": "ticket", "ref": "PROJ-1"}, self.ISSUE])
+        result = tools.set_entity_links("proj", "task/a", remove=[{"kind": "ticket", "ref": "PROJ-1"}, self.ISSUE])
+        assert result["links"] == []
+
+    @pytest.mark.parametrize(
+        "link",
+        [
+            {"kind": "ticket", "ref": ""},
+            {"kind": "ticket", "ref": "PROJ\n1"},
+            {"kind": "Ticket Id", "ref": "PROJ-1"},
+            {"kind": "", "ref": "PROJ-1"},
+            {"kind": "url", "ref": "PROJ-1"},
+            {"kind": "ticket"},
+            {"ref": "PROJ-1"},
+            {"kind": "ticket", "ref": "PROJ-1", "extra": "x"},
+            5,
+        ],
+    )
+    def test_invalid_link_is_rejected(self, link: object) -> None:
+        assert "error" in tools.set_entity_links("proj", "task/a", add=[link])  # type: ignore[list-item]
+        assert "links" not in tools.get_entity_with_relations("proj", "task/a")["entity"]
 
 
 class TestVoteEntityTool:
