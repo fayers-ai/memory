@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   tested-tree:
+    if: github.head_ref != 'release-please--branches--main'
     runs-on: ubuntu-latest
     permissions:
       actions: read
