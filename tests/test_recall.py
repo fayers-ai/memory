@@ -9,6 +9,7 @@ import pytest
 pytest.importorskip("cline_hooks")
 
 from mcp_memory.hooks.recall import Facts, facts, matches, recall, trigger_rows
+from mcp_memory.hooks.wrapper_write import wrapped_write_tool
 from mcp_memory.models import validate_triggers
 
 if TYPE_CHECKING:
@@ -49,6 +50,19 @@ class TestFacts:
     def test_a_codemode_pattern_matches_only_its_tool_call_sites(self, code: str, *, matched: bool) -> None:
         found = facts({"tool_name": "codemode", "parameters": {"code": code}})
         assert bool(matches([_row("pattern", "create_entities", tool="codemode")], found, "pattern")) is matched
+
+
+class TestNamespaceForm:
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "await tools.mcp__memory.add_observations({})",
+            'await tools.mcp__memory["add_observations"]({})',
+            "await tools.mcp__memory__add_observations({})",
+        ],
+    )
+    def test_a_codemode_memory_write_is_seen_in_every_call_form(self, code: str) -> None:
+        assert wrapped_write_tool({"code": code}) == "add_observations"
 
 
 class TestUntooledPattern:

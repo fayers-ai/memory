@@ -37,8 +37,12 @@ _BLAMED_COMMIT = re.compile(r"^([0-9a-f]{40,64}) \d+ \d+", re.MULTILINE)
 _SEARCH_BLOCK = re.compile(r"------- SEARCH\n(.*?)\n=======", re.DOTALL)
 _SURFACE_CANDIDATES = 10
 _HASH_CHARS = 8
-_CODEMODE_CALL = re.compile(r"\btools\s*\.\s*[A-Za-z_$][\w$]*\s*\(")
-_TOOL_NAME = re.compile(r"\btools\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$]+)['\"`]\s*\])")
+_MEMBER = r"(?:\.\s*[A-Za-z_$][\w$]*|\[\s*['\"`][\w$]+['\"`]\s*\])"
+_CODEMODE_CALL = re.compile(rf"\btools\s*\.\s*[A-Za-z_$][\w$]*\s*(?:{_MEMBER}\s*)?\(")
+_TOOL_NAME = re.compile(
+    r"\btools\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$]+)['\"`]\s*\])"
+    r"(?:\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$]+)['\"`]\s*\]))?"
+)
 _TOOLS_DESTRUCTURE = re.compile(r"\{([^{}]*)\}\s*=\s*tools\b")
 _QUOTES = "'\"`"
 _RECALL_BLOCK = (
@@ -156,6 +160,11 @@ def _codemode_calls(code: str) -> str:
     return "\n".join(code[call.start() : _call_end(code, call.end())] for call in _CODEMODE_CALL.finditer(code))
 
 
+def _joined_tool_name(match: re.Match[str]) -> str:
+    """Return `<namespace>__<tool>` for `tools.<namespace>.<tool>`, else the one name."""
+    return "__".join(part for part in (match[1] or match[2], match[3] or match[4]) if part)
+
+
 def codemode_tool_names(code: str) -> str:
     """Return the tool names a codemode script reaches through `tools`, one per line, without their arguments.
 
@@ -166,7 +175,7 @@ def codemode_tool_names(code: str) -> str:
     destructured = (
         key.split(":")[0].strip() for block in _TOOLS_DESTRUCTURE.finditer(code) for key in block[1].split(",")
     )
-    return "\n".join([*(m[1] or m[2] for m in outside), *destructured])
+    return "\n".join([*(_joined_tool_name(m) for m in outside), *destructured])
 
 
 def _turn_text(event: Mapping[str, object]) -> str:
