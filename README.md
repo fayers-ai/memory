@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      225 |        4 |     98% |153, 330-331, 465 |
+| src/mcp\_memory/config.py                            |      225 |        5 |     98% |153, 330-331, 465, 481 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      623 |       15 |     98% |298, 411-413, 423-425, 737, 742, 787, 879, 1019-1020, 1317-1318 |
@@ -35,7 +35,7 @@
 | src/mcp\_memory/hooks/plugin\_parts/notes.py         |       73 |        1 |     99% |        71 |
 | src/mcp\_memory/hooks/plugin\_parts/projects.py      |       52 |        1 |     98% |        98 |
 | src/mcp\_memory/hooks/plugin\_parts/tool\_kinds.py   |      129 |        4 |     97% |166, 168, 219-220 |
-| src/mcp\_memory/hooks/recall.py                      |      255 |        6 |     98% |121, 139, 196, 216, 221, 286 |
+| src/mcp\_memory/hooks/recall.py                      |      258 |        6 |     98% |125, 143, 205, 225, 230, 295 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
 | src/mcp\_memory/hooks/scope.py                       |       44 |        1 |     98% |        17 |
 | src/mcp\_memory/hooks/tracker.py                     |      199 |        0 |    100% |           |
@@ -159,7 +159,7 @@
 | tests/test\_payload.py                               |       69 |        0 |    100% |           |
 | tests/test\_plan\_apply.py                           |      361 |        0 |    100% |           |
 | tests/test\_provenance\_backfill.py                  |       39 |        0 |    100% |           |
-| tests/test\_recall.py                                |       60 |        0 |    100% |           |
+| tests/test\_recall.py                                |       65 |        0 |    100% |           |
 | tests/test\_relocate.py                              |      279 |        0 |    100% |           |
 | tests/test\_review\_tracker.py                       |       44 |        0 |    100% |           |
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
@@ -180,7 +180,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22907** |  **577** | **97%** |           |
+| **TOTAL**                                            | **22915** |  **578** | **97%** |           |
 
 
 ## Setup coverage badge
