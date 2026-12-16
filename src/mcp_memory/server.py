@@ -199,7 +199,8 @@ _LINK_RULES = {
         "feature/",
         (
             "Link a task to the feature it implements: relations:[{target:'feature/<project>/<capability>',"
-            "type:'implements'}]. If no feature fits, create one named for the capability, "
+            "type:'implements'}]. Run search_nodes for the feature first and link a hit. "
+            "Only if none fits, create one named for the capability, "
             "in the task's create_entities call when the task is new. Link the task to a feature, not to the project: "
             "the feature is part-of its project."
         ),
@@ -240,6 +241,8 @@ CREATE_ENTITIES_DESC = (
     "pattern/<short-noun>. "
     "Unless entityType is project, pass non-empty relations inline (types: see create_relations) - without "
     "them nothing is created. A relation to an entity in another project sets target_project. "
+    "A relation target MUST come from a search_nodes hit: "
+    "search_nodes for a feature/ before you link or create one, never guess its name. "
     "Observation wording, provenance and what not to store: see add_observations. "
     "Set `status` via the argument, never a `STATUS:` observation. "
     "Pass `location`, an absolute or ~ path: "
@@ -265,8 +268,9 @@ READ_GRAPH_DESC = (
 )
 CREATE_RELATIONS_DESC = (
     "Create relations between entities in a project, or to another project's via target_project. "
-    "Prefer a specific type over relates-to: task implements feature (none fits: create one in the "
-    "task's create_entities call), task depends-on task, feature part-of project, pattern used-in project."
+    "Prefer a specific type over relates-to: task implements feature (search_nodes for the feature first. "
+    "None fits: create one in the task's create_entities call), "
+    "task depends-on task, feature part-of project, pattern used-in project."
 )
 DELETE_ENTITY_DESC = (
     "Soft-delete an entity, its observations and relations (restore_entity undoes it until purge). Prefer "

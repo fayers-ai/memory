@@ -381,6 +381,9 @@ class TestLinkNote:
 
         assert "implements" in CREATE_ENTITIES_DESC
         assert "part-of" in CREATE_ENTITIES_DESC
+        assert "search_nodes for a feature/" in CREATE_ENTITIES_DESC
+        with pytest.raises(ValueError, match="Run search_nodes for the feature first"):
+            _validate_and_extract_relations("proj", [{"name": "task/b", "entityType": "task", "observations": ["x"]}])
 
     @pytest.mark.parametrize(
         ("entity_type", "name", "relation_type"),

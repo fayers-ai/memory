@@ -14,7 +14,7 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 
 ## Working
 
-- MUST pass `get_entity_with_relations`, `add_observations` or `set_entity_status` only an entity name from a search hit, a tool result, or a name these rules give. MUST NOT build one from a work key, branch or PR title.
+- MUST pass `get_entity_with_relations`, `add_observations` or `set_entity_status` only an entity name, and `create_entities` only a relation target, from a search hit, a tool result, or a name these rules give. MUST NOT build one from a work key, branch or PR title.
 - MUST pass the project of the entity's source (spawn prompt, search hit or tool result), never the cwd note's project. MUST run `search_all_projects` before calling an entity missing.
 - MUST write silently as you go, never batched: discoveries, decisions, feedback, facts. Failures and insights go to `global`.
 - MUST record only what code and git can't show: a decision and why, a gotcha, a preference, where something lives, an external outcome (merge, deploy, close). MUST NOT narrate steps.
