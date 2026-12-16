@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.15.1](https://github.com/fayers-ai/memory/compare/v0.15.0...v0.15.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* bucket telemetry counts without llm-prompts' bucket ([#632](https://github.com/fayers-ai/memory/issues/632)) ([600c382](https://github.com/fayers-ai/memory/commit/600c382142cd51de8e41c82ce97362ba97198108))
+* say a failed create_entities batch created nothing ([#625](https://github.com/fayers-ai/memory/issues/625)) ([c4b25b1](https://github.com/fayers-ai/memory/commit/c4b25b1b8e510deaab914256975040a9a0320206))
+
+#### ci
+
+* measure the benchmark base from the merge ref's first parent ([#633](https://github.com/fayers-ai/memory/issues/633)) ([84e2073](https://github.com/fayers-ai/memory/commit/84e207322502a317db84446637ae03b06ef53890))
+
+
+### Miscellaneous Chores
+
+#### deps
+
+* lock file maintenance ([#588](https://github.com/fayers-ai/memory/issues/588)) ([13a48cc](https://github.com/fayers-ai/memory/commit/13a48cc91845a2470ef3120cf6267c2ccb7d6271))
+
 ## [0.15.0](https://github.com/fayers-ai/memory/compare/v0.14.0...v0.15.0) (2026-12-16)
 
 
