@@ -36,6 +36,7 @@ from typing import TYPE_CHECKING, Any
 from mcp_memory.config import StateFile, get_state_path
 from mcp_memory.models import VALID_RELATION_TYPES
 from mcp_memory.search.tool_names import MUTATING_TOOLS, SEARCH_TOOLS
+from mcp_memory.usage.size.bucket import bucket
 from mcp_memory.util.atomic_write import write_json_atomic
 
 from . import nudge_count
@@ -99,7 +100,7 @@ def _score_properties(report: EvalReport) -> dict[str, Any]:
     }
 
 
-def _store_size(db: Storage, core: ModuleType) -> dict[str, str]:
+def _store_size(db: Storage) -> dict[str, str]:
     """Return the store's size as buckets, never exact figures."""
 
     def count(sql: str) -> int:
@@ -107,11 +108,11 @@ def _store_size(db: Storage, core: ModuleType) -> dict[str, str]:
         return int(row["n"]) if row else 0
 
     return {
-        "db_mb": core.bucket(db.connection.path.stat().st_size // 1_000_000),
-        "entities": core.bucket(count("SELECT COUNT(*) AS n FROM entities WHERE deleted_at IS NULL")),
-        "projects": core.bucket(count("SELECT COUNT(*) AS n FROM projects")),
-        "relations": core.bucket(count(f"SELECT COUNT(*) AS n FROM ({_LIVE_LINKS})")),
-        "linked_entities": core.bucket(
+        "db_mb": bucket(db.connection.path.stat().st_size // 1_000_000),
+        "entities": bucket(count("SELECT COUNT(*) AS n FROM entities WHERE deleted_at IS NULL")),
+        "projects": bucket(count("SELECT COUNT(*) AS n FROM projects")),
+        "relations": bucket(count(f"SELECT COUNT(*) AS n FROM ({_LIVE_LINKS})")),
+        "linked_entities": bucket(
             count(
                 f"SELECT COUNT(*) AS n FROM (SELECT source_id FROM ({_LIVE_LINKS}) "
                 f"UNION SELECT target_id FROM ({_LIVE_LINKS}))"
@@ -281,7 +282,7 @@ class UsageTelemetry:
             "nudges": sum(counts.nudges_by_kind.values()),
             "nudges_by_kind": counts.nudges_by_kind,
             "writes": sum(tools[tool]["ok"] for tool in MUTATING_TOOLS if tool in tools),
-            **_store_size(self._db, core),
+            **_store_size(self._db),
             **_context(core),
         }
         return bool(core.post_event({"event": "memory_usage", "properties": properties}, install_id))
@@ -374,10 +375,10 @@ class EvalTelemetry(_IdleReporter):
         """Post the score means, bucketed query count, store size and version tags inline."""
         properties = {
             "k": report.k,
-            "queries": core.bucket(report.query_count),
+            "queries": bucket(report.query_count),
             "min_content_tokens": EVAL_MIN_CONTENT_TOKENS,
             **_score_properties(report),
-            **_store_size(self._db, core),
+            **_store_size(self._db),
             **_context(core),
         }
         return bool(core.post_event({"event": "memory_eval", "properties": properties}, install_id))
