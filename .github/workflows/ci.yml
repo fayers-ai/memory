@@ -97,15 +97,16 @@ jobs:
       pull-requests: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: fayers-ai/ci/.github/actions/setup@main
       - name: Measure base and head
         id: benchmark
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth 1 origin "$BASE_SHA"
+          BASE_SHA=$(git rev-parse HEAD^1)
           labels=$(gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name')
           flags=""
           if grep -qx 'size-increase-accepted' <<< "$labels"; then flags="$flags --allow-growth"; fi
@@ -141,13 +142,14 @@ jobs:
       pull-requests: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - name: Check for ranking changes
         id: changes
         if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          git fetch --depth 1 origin "$BASE_SHA"
+          BASE_SHA=$(git rev-parse HEAD^1)
+          echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
           paths=$(sed -n 's/^ranking_paths := "\(.*\)"$/\1/p' justfile)
           if [ -z "$paths" ]; then echo "ranking_paths not found in justfile"; exit 1; fi
           if git diff --quiet "$BASE_SHA" -- $paths; then
@@ -202,7 +204,7 @@ jobs:
         if: steps.changes.outputs.changed
         timeout-minutes: 10
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.changes.outputs.base }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
           EMBEDDINGS: ${{ steps.embeddings.outputs.cache-matched-key }}
