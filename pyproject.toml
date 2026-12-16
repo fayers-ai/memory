@@ -32,13 +32,13 @@ build-backend = "hatchling.build"
 packages = ["src/mcp_memory"]
 
 [tool.ruff]
-target-version = "py312"
-src = ["src", "tests"]
-line-length = 120
+target-version = "py312" # repeats the shared config, kept explicit for editors that skip `extend`
+src = ["src", "tests"] # first-party import roots for import sorting
+line-length = 120 # repeats the shared config, kept explicit for editors that skip `extend`
 extend = ".venv/.fayers-configs/ruff/pyproject.toml"
 
 [tool.ruff.lint]
-extend-select = ["C901"]
+extend-select = ["complex-structure"] # cyclomatic complexity: the shared config ignores it, this repo re-enables it
 extend-ignore = [
     "D",                                         # pydocstyle - we use Google docstrings selectively
     "ANN",                                       # flake8-annotations - we use type hints but not on every function
@@ -59,55 +59,55 @@ extend-ignore = [
     "collapsible-if",                            # nested if - readability preferred
     "if-else-block-instead-of-if-exp",           # ternary operator - if/else preferred for clarity
     "FBT",                                       # boolean args - acceptable for keyword-only params like compact=True
-    "docstring-missing-returns",
-    "docstring-missing-exception",
-    "repeated-append",
-    "unused-async",
+    "docstring-missing-returns",                 # docstring returns - not every function documents its return value
+    "docstring-missing-exception",               # docstring raises - not every function documents its exceptions
+    "repeated-append",                           # repeated append - separate appends read clearer than extend
+    "unused-async",                              # async without await - MCP tool handlers and routes must be async
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"scripts/*" = ["implicit-namespace-package"]
+"scripts/*" = ["implicit-namespace-package"] # scripts are standalone files, not a package
 "tests/**" = [
-    "unused-function-argument",
-    "unused-method-argument",
-    "too-many-positional-arguments",
-    "private-member-access",
-    "hardcoded-temp-file",
-    "async-function-with-timeout",
-    "typing-only-third-party-import",
-    "pytest-fixture-autouse",
-    "too-many-locals",
-    "non-empty-init-module",
-    "import-private-name",
+    "unused-function-argument",       # pytest fixtures are requested by argument for side effects
+    "unused-method-argument",         # pytest fixtures are requested by argument for side effects
+    "too-many-positional-arguments",  # tests take many fixtures
+    "private-member-access",          # tests exercise internals
+    "hardcoded-temp-file",            # tests use literal temp paths as inputs
+    "async-function-with-timeout",    # tests use timeouts to bound async waits
+    "typing-only-third-party-import", # tests import at runtime, and the few TYPE_CHECKING blocks are not worth enforcing
+    "pytest-fixture-autouse",         # autouse fixtures isolate global state
+    "too-many-locals",                # tests set up many values
+    "non-empty-init-module",          # test packages share helpers in __init__
+    "import-private-name",            # tests import internals
 ]
-"src/mcp_memory/curation/dream_client.py" = ["private-member-access"]
-"tests/eval/eval_fixture.py" = ["too-many-positional-arguments", "too-many-locals"]
-"tests/eval/regen_baseline.py" = ["print"]
-"tests/eval/compare_baseline.py" = ["print"]
-"tests/eval/beir_bench.py" = ["print"]
-"tests/eval/surface/bench.py" = ["print"]
-"tests/eval/regen_eval_baseline.py" = ["print"]
-"tests/eval/regen_size_baseline.py" = ["print"]
-"src/mcp_memory/migrations/schema.py" = ["line-too-long"]
+"src/mcp_memory/curation/dream_client.py" = ["private-member-access"] # reads private members of its own collaborators
+"tests/eval/eval_fixture.py" = ["too-many-positional-arguments", "too-many-locals"] # fixture builder takes many inputs
+"tests/eval/regen_baseline.py" = ["print"] # CLI script reports on stdout
+"tests/eval/compare_baseline.py" = ["print"] # CLI script reports on stdout
+"tests/eval/beir_bench.py" = ["print"] # CLI script reports on stdout
+"tests/eval/surface/bench.py" = ["print"] # CLI script reports on stdout
+"tests/eval/regen_eval_baseline.py" = ["print"] # CLI script reports on stdout
+"tests/eval/regen_size_baseline.py" = ["print"] # CLI script reports on stdout
+"src/mcp_memory/migrations/schema.py" = ["line-too-long"] # frozen migration history, must stay byte-identical
 "src/mcp_memory/web/visualise.py" = [
-    "line-too-long",
-    "unused-function-argument",
-    "typing-only-third-party-import",
-    "complex-structure",
-    "too-many-statements",
+    "line-too-long",                  # embeds long HTML/JS strings
+    "unused-function-argument",       # route handlers must match the framework signature
+    "typing-only-third-party-import", # imports are needed at runtime by route annotations
+    "complex-structure",              # one large page handler
+    "too-many-statements",            # one large page handler
 ]
 "src/mcp_memory/cli.py" = [
-    "print",
-    "subprocess-without-shell-equals-true",
-    "start-process-with-partial-path",
-    "import-outside-top-level",
+    "print",                                 # CLI output goes to stdout
+    "subprocess-without-shell-equals-true",  # fixed argument lists, no shell needed
+    "start-process-with-partial-path",       # runs tools found on PATH
+    "import-outside-top-level",              # lazy imports keep CLI startup fast
 ]
-"src/mcp_memory/commands/client_pass.py" = ["print", "import-outside-top-level"]
-"src/mcp_memory/web/dream_routes.py" = ["typing-only-third-party-import", "complex-structure"]
+"src/mcp_memory/commands/client_pass.py" = ["print", "import-outside-top-level"] # CLI output on stdout, lazy imports for startup speed
+"src/mcp_memory/web/dream_routes.py" = ["typing-only-third-party-import", "complex-structure"] # runtime-needed route annotations, one large handler
 "src/mcp_memory/curation/dream.py" = [
-    "subprocess-without-shell-equals-true",
-    "start-process-with-partial-path",
-    "async-function-with-timeout",
+    "subprocess-without-shell-equals-true", # fixed argument lists, no shell needed
+    "start-process-with-partial-path",      # runs tools found on PATH
+    "async-function-with-timeout",          # subprocess waits are bounded by explicit timeouts
 ]
 
 [tool.ruff.format]
@@ -129,7 +129,6 @@ testpaths = ["tests"]
 relative_files = true
 
 [tool.uv.sources]
-fayers-configs = { git = "https://github.com/alexfayers/fayers-configs" }
 cline-hooks = { git = "https://github.com/fayers-ai/hooks" }
 llm-prompts = { git = "https://github.com/fayers-ai/prompts" }
 
@@ -140,7 +139,7 @@ dev = [
     "mypy>=1.15",
     "pytest>=8",
     "pytest-cov>=6.1",
-    "fayers-configs",
+    "fayers-configs>=0.2.0",
     "cline-hooks",
     "llm-prompts",
     "vulture>=2.16",

@@ -1,4 +1,4 @@
-"""Point the user's home and the shared root at a throwaway folder and clear mcp-memory settings before any module reads them."""
+"""Point the user home and shared root at a throwaway folder and clear mcp-memory settings before any import."""
 
 import atexit
 import os
