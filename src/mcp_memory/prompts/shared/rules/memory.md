@@ -21,7 +21,7 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 - Each piece of work and user follow-up MUST be its own related `task/` entity, created before code.
   Its first observation MUST state the user's goal (and the why, where given) in short own words, with provenance `user`. MUST NOT quote the user's messages verbatim.
   MUST record an option the user accepts, or a follow-up, in own words as the task's goal, provenance `user`. This is no approval to act.
-- A `task/` MUST link to the `feature/` it changes with `implements`. A `feature/` MUST link to its `project/` with `part-of`. MUST create a missing `feature/` in the same `create_entities` call, with relations inline.
+- A `task/` MUST link to the `feature/` it changes with `implements`. A `feature/` MUST link to its `project/` with `part-of`. MUST `search_nodes` for the `feature/` first. Link an existing hit. Create it in the same `create_entities` call only when no hit exists, with relations inline.
 - E.g. `create_entities {"project":"<project>","entities":[{"name":"task/<TICKET-ID>-<slug>","observations":["<goal>"],"provenance":"user","relations":[{"target":"feature/<project>/<capability>","type":"implements"}]}]}`.
 - E.g. `add_observations {"project":"<project>","provenance":"observed","observations":[{"entityName":"task/<TICKET-ID>-<slug>","contents":["<fact>"]}]}`.
 - A plan of ordered steps MUST be one `task/` per step, each linking to the step it waits on with `depends-on`.
