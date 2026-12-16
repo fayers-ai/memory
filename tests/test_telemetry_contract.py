@@ -21,7 +21,6 @@ PARAMETERS = {
     "resolve_versions": {"body": inspect.Parameter.empty},
     "resolved_versions": {},
     "context": {"schema": inspect.Parameter.empty},
-    "bucket": {"count": inspect.Parameter.empty},
     "scrub": {"message": inspect.Parameter.empty, "config": inspect.Parameter.empty},
     "exception_items": {"exc": inspect.Parameter.empty, "config": inspect.Parameter.empty},
     "reportable": {"exc": inspect.Parameter.empty},
