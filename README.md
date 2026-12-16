@@ -10,7 +10,7 @@
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      225 |        5 |     98% |153, 330-331, 465, 481 |
+| src/mcp\_memory/config.py                            |      225 |        4 |     98% |153, 330-331, 465 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      623 |       15 |     98% |299, 412-414, 424-426, 738, 743, 788, 880, 1020-1021, 1318-1319 |
@@ -133,7 +133,7 @@
 | tests/eval/test\_size\_baseline.py                   |       41 |        0 |    100% |           |
 | tests/hooks/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
 | tests/hooks/test\_scope\_paths.py                    |       39 |        0 |    100% |           |
-| tests/hooks/test\_wrong\_scope.py                    |       47 |        0 |    100% |           |
+| tests/hooks/test\_wrong\_scope.py                    |       52 |        0 |    100% |           |
 | tests/naming\_check.py                               |      105 |      105 |      0% |    12-162 |
 | tests/service/\_\_init\_\_.py                        |        0 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                |       21 |        0 |    100% |           |
@@ -180,7 +180,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22978** |  **578** | **97%** |           |
+| **TOTAL**                                            | **22983** |  **577** | **97%** |           |
 
 
 ## Setup coverage badge
