@@ -35,7 +35,7 @@ export async function renderEgo({ svg, caption, entity, relations, entities, hop
     .attr("x1", d => d.source.x).attr("y1", d => d.source.y).attr("x2", d => d.target.x).attr("y2", d => d.target.y)
     .append("title").text(d => `${d.source.name} ${d.type} ${d.target.name}`);
   const node = root.append("g").selectAll("g").data(nodes).join("g")
-    .attr("class", d => "node" + (d.centre ? " centre" : ""))
+    .attr("class", d => `node${d.centre ? " centre" : ""}`)
     .attr("transform", d => `translate(${d.x},${d.y})`)
     .attr("tabindex", d => d.centre ? null : 0)
     .attr("role", d => d.centre ? null : "link")
@@ -48,10 +48,10 @@ export async function renderEgo({ svg, caption, entity, relations, entities, hop
     .attr("fill", d => TYPE_COLOURS[d.entity?.entity_type] || fallbackColour)
     .style("stroke", d => d.centre ? null : statusColours[d.entity?.status] || null);
   node.append("text").attr("dy", d => (d.centre ? CENTRE_RADIUS : NODE_RADIUS) + 12).attr("text-anchor", "middle")
-    .text(d => d.name.length > LABEL_MAX_CHARS ? d.name.slice(0, LABEL_MAX_CHARS - 1) + "\u2026" : d.name);
+    .text(d => d.name.length > LABEL_MAX_CHARS ? `${d.name.slice(0, LABEL_MAX_CHARS - 1)}\u2026` : d.name);
   node.append("title").text(d => [d.name, d.entity?.entity_type, d.entity?.status].filter(Boolean).join(" \u00b7 "));
   const others = names.length - 1;
   caption.textContent = others
-    ? `${others} neighbour${others === 1 ? "" : "s"} within ${hops} hop${hops === 1 ? "" : "s"}` + (truncated ? " (nearest shown)" : "")
+    ? `${others} neighbour${others === 1 ? "" : "s"} within ${hops} hop${hops === 1 ? "" : "s"}${truncated ? " (nearest shown)" : ""}`
     : "No relations yet";
 }

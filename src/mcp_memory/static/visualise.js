@@ -3507,12 +3507,12 @@
   var filterEntities = (entities, { project = "", types = /* @__PURE__ */ new Set(), statuses = /* @__PURE__ */ new Set() }) => entities.filter((e3) => (!project || e3.project === project) && (!types.size || types.has(e3.entity_type)) && (statuses.size ? statuses.has(e3.status) : e3.status !== "archived"));
   var MAP_PREFIX = "~map";
   var formatRoute = ({ project, name, map: map2 }) => {
-    const path2 = (project ? encodeURIComponent(project) : "") + (name ? "/" + encodeURIComponent(name).replace(/%2F/g, "/") : "");
-    return "#" + (map2 ? MAP_PREFIX + (path2 ? "/" + path2 : "") : path2);
+    const path2 = (project ? encodeURIComponent(project) : "") + (name ? `/${encodeURIComponent(name).replace(/%2F/g, "/")}` : "");
+    return `#${map2 ? MAP_PREFIX + (path2 ? `/${path2}` : "") : path2}`;
   };
   var parseRoute = (hash) => {
     let body = hash.replace(/^#/, "");
-    const map2 = body === MAP_PREFIX || body.startsWith(MAP_PREFIX + "/");
+    const map2 = body === MAP_PREFIX || body.startsWith(`${MAP_PREFIX}/`);
     if (map2) body = body.slice(MAP_PREFIX.length + 1);
     const slash = body.indexOf("/");
     try {
@@ -3527,7 +3527,7 @@
     for (const r3 of relations) {
       const out = r3.project === project && r3.source === name;
       if (!out && !(targetProject(r3) === project && r3.target === name)) continue;
-      const direction = out ? "out" : "in", key = r3.relation_type + "\0" + direction;
+      const direction = out ? "out" : "in", key = `${r3.relation_type}\0${direction}`;
       if (!groups.has(key)) groups.set(key, { type: r3.relation_type, direction, names: [] });
       groups.get(key).names.push(out ? { project: targetProject(r3), name: r3.target } : { project: r3.project, name: r3.source });
     }
@@ -3673,13 +3673,13 @@
         });
         const parts = Object.entries(counts).map(([label, n2]) => `${n2} ${label}`);
         lines.push(`<div class="line">${parts.join(", ")} last pass:</div>`);
-        lines.push('<div id="dream-operations">' + ops.map((op) => {
+        lines.push(`<div id="dream-operations">${ops.map((op) => {
           const { mark } = dreamAction(op);
           const isMerge = mark === "⇒";
           const isObs = ["obs-merge", "obs-demote", "obs-delete"].includes(op.action);
           const hashAttr = op.hash ? ` data-hash="${op.hash.replace(/"/g, "&quot;")}"` : "";
           return `<div class="dm" data-project="${(op.project || "").replace(/"/g, "&quot;")}" data-name="${(op.name || "").replace(/"/g, "&quot;")}"${hashAttr}><span class="v${isMerge ? " merge" : mark !== "-1" ? " edit" : ""}">${mark}</span>` + (isObs ? `<span class="obs-tag">obs</span>` : "") + `<span class="meta"><span class="nm">${(op.name || "").replace(/</g, "&lt;")}</span>` + (op.reason ? `<span class="why">${op.reason.replace(/</g, "&lt;")}</span>` : "") + `</span></div>`;
-        }).join("") + "</div>");
+        }).join("")}</div>`);
       } else if (lp.ok) {
         lines.push(`<div class="line">Nothing changed last pass.</div>`);
       } else {
@@ -5737,7 +5737,7 @@
     const root2 = select(svg2).attr("viewBox", `${minX} ${minY} ${viewW} ${viewH}`);
     root2.selectAll("*").remove();
     root2.append("g").selectAll("line").data(edges).join("line").attr("class", "link").attr("x1", (d2) => d2.source.x).attr("y1", (d2) => d2.source.y).attr("x2", (d2) => d2.target.x).attr("y2", (d2) => d2.target.y).append("title").text((d2) => `${d2.source.name} ${d2.type} ${d2.target.name}`);
-    const node = root2.append("g").selectAll("g").data(nodes2).join("g").attr("class", (d2) => "node" + (d2.centre ? " centre" : "")).attr("transform", (d2) => `translate(${d2.x},${d2.y})`).attr("tabindex", (d2) => d2.centre ? null : 0).attr("role", (d2) => d2.centre ? null : "link").attr("aria-label", (d2) => d2.name).style("cursor", (d2) => d2.centre ? "default" : "pointer").on("click", (_e, d2) => {
+    const node = root2.append("g").selectAll("g").data(nodes2).join("g").attr("class", (d2) => `node${d2.centre ? " centre" : ""}`).attr("transform", (d2) => `translate(${d2.x},${d2.y})`).attr("tabindex", (d2) => d2.centre ? null : 0).attr("role", (d2) => d2.centre ? null : "link").attr("aria-label", (d2) => d2.name).style("cursor", (d2) => d2.centre ? "default" : "pointer").on("click", (_e, d2) => {
       if (!d2.centre) onSelect(d2.name);
     }).on("keydown", (e3, d2) => {
       if (!d2.centre && (e3.key === "Enter" || e3.key === " ")) {
@@ -5746,10 +5746,10 @@
       }
     });
     node.append("circle").attr("r", (d2) => d2.centre ? CENTRE_RADIUS : NODE_RADIUS).attr("fill", (d2) => TYPE_COLOURS[d2.entity?.entity_type] || fallbackColour).style("stroke", (d2) => d2.centre ? null : statusColours[d2.entity?.status] || null);
-    node.append("text").attr("dy", (d2) => (d2.centre ? CENTRE_RADIUS : NODE_RADIUS) + 12).attr("text-anchor", "middle").text((d2) => d2.name.length > LABEL_MAX_CHARS ? d2.name.slice(0, LABEL_MAX_CHARS - 1) + "…" : d2.name);
+    node.append("text").attr("dy", (d2) => (d2.centre ? CENTRE_RADIUS : NODE_RADIUS) + 12).attr("text-anchor", "middle").text((d2) => d2.name.length > LABEL_MAX_CHARS ? `${d2.name.slice(0, LABEL_MAX_CHARS - 1)}…` : d2.name);
     node.append("title").text((d2) => [d2.name, d2.entity?.entity_type, d2.entity?.status].filter(Boolean).join(" · "));
     const others = names.length - 1;
-    caption.textContent = others ? `${others} neighbour${others === 1 ? "" : "s"} within ${hops} hop${hops === 1 ? "" : "s"}` + (truncated ? " (nearest shown)" : "") : "No relations yet";
+    caption.textContent = others ? `${others} neighbour${others === 1 ? "" : "s"} within ${hops} hop${hops === 1 ? "" : "s"}${truncated ? " (nearest shown)" : ""}` : "No relations yet";
   }
 
   // frontend/src/panels/DetailPanel.tsx
@@ -5978,7 +5978,7 @@
   var labelOrder = [];
   var labelledIds = /* @__PURE__ */ new Set();
   var heldLabels = /* @__PURE__ */ new Set();
-  var nodeClass = (d2) => "node" + (orphans.has(d2.id) ? " orphan" : "") + (d2.id === selectedNode ? " selected" : "") + (d2.entity_type === "project" ? " project-node" : "") + (labelledIds.has(d2.id) ? " labelled" : "");
+  var nodeClass = (d2) => `node${orphans.has(d2.id) ? " orphan" : ""}${d2.id === selectedNode ? " selected" : ""}${d2.entity_type === "project" ? " project-node" : ""}${labelledIds.has(d2.id) ? " labelled" : ""}`;
   var nodeAt = (x4, y3) => {
     let d2 = null, best = Infinity;
     for (const n2 of nodes) {
@@ -6030,7 +6030,7 @@
   var nodes = [];
   var links = [];
   var relCount = /* @__PURE__ */ new Map();
-  var nodeKey = (project, name) => project + "\0" + name;
+  var nodeKey = (project, name) => `${project}\0${name}`;
   var connectedIds = (relations) => new Set(relations.flatMap((r3) => [nodeKey(r3.project, r3.source), nodeKey(targetProject(r3), r3.target)]));
   var mapView = false;
   var routeTo = (project, name = "") => formatRoute({ project, name, map: mapView });
@@ -6148,7 +6148,7 @@
         renderHome();
       }
     } catch (e3) {
-      document.getElementById("status").textContent = "error: " + e3.message;
+      document.getElementById("status").textContent = `error: ${e3.message}`;
     }
   }
   function showGraph() {
@@ -6176,8 +6176,8 @@
       if (relCount.has(target)) relCount.set(target, relCount.get(target) + 1);
     });
     const oldNodeIds = new Set(nodes.map((n2) => n2.id));
-    const oldLinkKeys = new Set(links.map((d2) => (d2.source.id || d2.source) + "-" + (d2.target.id || d2.target) + "-" + d2.type));
-    const newLinkKeys = new Set(newLinks.map((d2) => d2.source + "-" + d2.target + "-" + d2.type));
+    const oldLinkKeys = new Set(links.map((d2) => `${d2.source.id || d2.source}-${d2.target.id || d2.target}-${d2.type}`));
+    const newLinkKeys = new Set(newLinks.map((d2) => `${d2.source}-${d2.target}-${d2.type}`));
     const topologyChanged = incoming.length !== oldNodeIds.size || incoming.some((n2) => !oldNodeIds.has(n2.id)) || newLinkKeys.size !== oldLinkKeys.size || [...newLinkKeys].some((k4) => !oldLinkKeys.has(k4));
     const oldMap = new Map(nodes.map((n2) => [n2.id, n2]));
     nodes = incoming.map((n2) => {
@@ -6192,8 +6192,8 @@
       const byId = new Map(nodes.map((n2) => [n2.id, n2]));
       links = newLinks.map((l3) => ({ ...l3, source: byId.get(l3.source), target: byId.get(l3.target) }));
     }
-    linkSel = linkLayer.selectAll(".link").data(links, (d2) => d2.source.id || d2.source + "-" + (d2.target.id || d2.target) + "-" + d2.type).join("line").attr("class", "link").attr("stroke", LINK_COLOUR).attr("stroke-opacity", LINK_OPACITY);
-    labelSel = labelLayer.selectAll(".link-label").data(links, (d2) => d2.source.id || d2.source + "-" + (d2.target.id || d2.target) + "-" + d2.type).join("text").attr("class", "link-label").text((d2) => d2.type);
+    linkSel = linkLayer.selectAll(".link").data(links, (d2) => d2.source.id || `${d2.source}-${d2.target.id || d2.target}-${d2.type}`).join("line").attr("class", "link").attr("stroke", LINK_COLOUR).attr("stroke-opacity", LINK_OPACITY);
+    labelSel = labelLayer.selectAll(".link-label").data(links, (d2) => d2.source.id || `${d2.source}-${d2.target.id || d2.target}-${d2.type}`).join("text").attr("class", "link-label").text((d2) => d2.type);
     nodeSel = nodeLayer.selectAll(".node").data(nodes, (d2) => d2.id).join(
       (enter) => {
         const grp = enter.append("g");
@@ -6206,7 +6206,7 @@
     );
     nodeSel.attr("class", nodeClass).on("click", (_e, d2) => selectNode(d2));
     nodeSel.select("circle").attr("r", nodeRadius).attr("fill", (d2) => TYPE_COLOURS[d2.entity_type] || fallbackColour).attr("stroke", (d2) => d2.status ? statusColours[d2.status] || "#30363d" : "#30363d");
-    nodeSel.select("text").attr("dx", (d2) => 3 + nodeRadius(d2)).attr("dy", 4).text((d2) => d2.name.length > 40 ? d2.name.slice(0, 37) + "..." : d2.name);
+    nodeSel.select("text").attr("dx", (d2) => 3 + nodeRadius(d2)).attr("dy", 4).text((d2) => d2.name.length > 40 ? `${d2.name.slice(0, 37)}...` : d2.name);
     if (!layoutActive) {
       layoutActive = true;
       setLayoutState("laying-out");
@@ -6274,7 +6274,7 @@
   function renderHome() {
     if (!currentData || panelDatum) return;
     const groups = openWork(currentData.entities, shownProject);
-    document.getElementById("home").innerHTML = `<h2>Open work</h2>` + (groups.length ? groups.map((g4) => `<h4>${escapeHtml(g4.project)}</h4>` + g4.entities.map((e3) => `<div class="work"><a href="${escapeHtml(routeTo(e3.project, e3.name))}">${escapeHtml(e3.name)}</a><span class="sub">${escapeHtml(e3.status)} · updated ${escapeHtml((e3.updated_at || "").slice(0, 10))}</span></div>`).join("")).join("") : `<p class="work">Nothing in progress or blocked.</p>`);
+    document.getElementById("home").innerHTML = `<h2>Open work</h2>${groups.length ? groups.map((g4) => `<h4>${escapeHtml(g4.project)}</h4>${g4.entities.map((e3) => `<div class="work"><a href="${escapeHtml(routeTo(e3.project, e3.name))}">${escapeHtml(e3.name)}</a><span class="sub">${escapeHtml(e3.status)} · updated ${escapeHtml((e3.updated_at || "").slice(0, 10))}</span></div>`).join("")}`).join("") : `<p class="work">Nothing in progress or blocked.</p>`}`;
   }
   var SLOW_DRAW_MS = 20;
   var SLOW_DRAW_SKIP = 2;
@@ -6300,7 +6300,7 @@
   }
   function labelledNodes(outcode) {
     const t5 = Math.max(0, Math.log(viewTransform.k / ZOOM_MIN)) / Math.log(ZOOM_MAX / ZOOM_MIN);
-    const limit = Math.round(NODE_LABELS_MIN * Math.pow(NODE_LABELS_MAX / NODE_LABELS_MIN, t5));
+    const limit = Math.round(NODE_LABELS_MIN * (NODE_LABELS_MAX / NODE_LABELS_MIN) ** t5);
     const k4 = viewTransform.k, scale = Math.max(k4, 1), cellW = LABEL_CELL_WIDTHS * 10 * scale / k4, cellH = LABEL_CELL_HEIGHTS * 10 * scale / k4;
     const u3 = 10 / Math.min(k4, 1), placed = /* @__PURE__ */ new Map(), bucket = (x4, y3) => Math.floor(x4 / cellW) * 65536 + Math.floor(y3 / cellH);
     const labelWidth = (d2) => nodeRadius(d2) + 3 + Math.min(d2.name.length, 40) * LABEL_CHAR_EM * u3;
@@ -6418,7 +6418,7 @@
       const project = d2.entity_type === "project";
       ctx.font = `${project ? "600 " : ""}${10 / Math.min(t5.k, 1)}px ${CANVAS_FONT}`;
       ctx.fillStyle = project ? "#c9d1d9" : "#8b949e";
-      ctx.fillText(d2.name.length > 40 ? d2.name.slice(0, 37) + "..." : d2.name, d2.x + 3 + nodeRadius(d2), d2.y + 4);
+      ctx.fillText(d2.name.length > 40 ? `${d2.name.slice(0, 37)}...` : d2.name, d2.x + 3 + nodeRadius(d2), d2.y + 4);
     });
     drawCanvasPulses();
     ctx.font = `bold 9px ${CANVAS_FONT}`;
@@ -6749,7 +6749,7 @@
     if (shownProject) params.set("project", shownProject);
     if (document.getElementById("search-all").checked) params.set("match_all", "true");
     try {
-      const { entities } = await getJson("/api/search?" + params);
+      const { entities } = await getJson(`/api/search?${params}`);
       if (seq === searchSeq) renderResults(entities);
     } catch {
     }
@@ -6833,6 +6833,6 @@
     }
   });
   loadProjects().catch((e3) => {
-    document.getElementById("status").textContent = "error: " + e3.message;
+    document.getElementById("status").textContent = `error: ${e3.message}`;
   });
 })();

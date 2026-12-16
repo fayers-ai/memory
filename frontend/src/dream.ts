@@ -71,7 +71,7 @@ function renderDream(d) {
       ops.forEach(op => { const label = dreamAction(op).label; counts[label] = (counts[label] || 0) + 1; });
       const parts = Object.entries(counts).map(([label, n]) => `${n} ${label}`);
       lines.push(`<div class="line">${parts.join(", ")} last pass:</div>`);
-      lines.push('<div id="dream-operations">' + ops.map(op => {
+      lines.push(`<div id="dream-operations">${ops.map(op => {
         const { mark } = dreamAction(op);
         const isMerge = mark === "\u21d2";
         const isObs = ["obs-merge", "obs-demote", "obs-delete"].includes(op.action);
@@ -82,7 +82,7 @@ function renderDream(d) {
           + `<span class="meta"><span class="nm">${(op.name || "").replace(/</g, "&lt;")}</span>`
           + (op.reason ? `<span class="why">${op.reason.replace(/</g, "&lt;")}</span>` : "")
           + `</span></div>`;
-      }).join("") + '</div>');
+      }).join("")}</div>`);
     } else if (lp.ok) {
       lines.push(`<div class="line">Nothing changed last pass.</div>`);
     } else {
