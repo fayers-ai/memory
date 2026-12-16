@@ -6,7 +6,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 authors = [{ name = "Alex Fayers" }]
-dependencies = ["mcp>=2.3,<3", "httpx", "better-profanity", "pydantic>=2.14.1", "pydantic-settings>=2.9", "cline-hooks", "tomlkit"]
+dependencies = ["mcp>=2.3,<3", "httpx", "better-profanity", "pydantic>=2.14.1", "pydantic-settings>=2.9", "cline-hooks", "fai-core>=0.4", "tomlkit"]
 
 [project.optional-dependencies]
 semantic = ["fastembed", "numpy"]
@@ -131,6 +131,7 @@ relative_files = true
 [tool.uv.sources]
 cline-hooks = { git = "https://github.com/fayers-ai/hooks" }
 llm-prompts = { git = "https://github.com/fayers-ai/prompts" }
+fai-core = { git = "https://github.com/fayers-ai/core.git" }
 
 [dependency-groups]
 dev = [
