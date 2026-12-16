@@ -588,8 +588,8 @@ wheels = [
 
 [[package]]
 name = "fai-core"
-version = "0.1.0"
-source = { git = "https://github.com/fayers-ai/core.git#b8e5b50ba7ac75489a202d5e43d7e6be7877e3b2" }
+version = "0.4.0"
+source = { git = "https://github.com/fayers-ai/core.git#210358f0c1132060920418aa8cb1405c0284dd2b" }
 
 [[package]]
 name = "fastembed"
@@ -1246,6 +1246,7 @@ source = { editable = "." }
 dependencies = [
     { name = "better-profanity" },
     { name = "cline-hooks" },
+    { name = "fai-core" },
     { name = "httpx" },
     { name = "mcp" },
     { name = "pydantic" },
@@ -1279,6 +1280,7 @@ dev = [
 requires-dist = [
     { name = "better-profanity" },
     { name = "cline-hooks", git = "https://github.com/fayers-ai/hooks" },
+    { name = "fai-core", git = "https://github.com/fayers-ai/core.git" },
     { name = "fastembed", marker = "extra == 'semantic'" },
     { name = "httpx" },
     { name = "mcp", specifier = ">=2.3,<3" },

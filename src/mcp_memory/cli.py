@@ -30,7 +30,9 @@ import urllib.parse
 import urllib.request
 
 from cline_hooks.core.user_install import resolve_user_binary, user_path
+from fai_core.kinds.frontend.enums import FileFormat
 
+from .commands import frontends
 from .commands.client_pass import run_client_pass
 from .commands.parser import build_parser
 from .config import (
@@ -1235,6 +1237,17 @@ def _cmd_install_opencode() -> None:
         sys.exit(1)
 
 
+def _add_core_teardown_steps(steps: dict[str, list[tuple[object, Callable[[], bool]]]], name: tuple[str, ...]) -> None:
+    """Add a teardown step for each JSON-config frontend that core lists and `steps` lacks."""
+    for frontend in frontends.mcp_frontends():
+        mcp = frontend.mcp_config
+        path = frontend.mcp_config_path(Path.home(), os.environ)
+        if frontend.name not in steps and mcp and mcp.format is FileFormat.JSON and path:
+            steps[frontend.name] = [
+                (path, functools.partial(_remove_mcp_servers, path, mcp.servers_key, name, _is_own_entry))
+            ]
+
+
 def _cmd_teardown(args: argparse.Namespace) -> None:
     """Undo setup-service and install: remove the service and the memory server entries, keeping the database."""
     name = ("memory",)
@@ -1254,12 +1267,11 @@ def _cmd_teardown(args: argparse.Namespace) -> None:
     if codex_bin := shutil.which("codex"):
         steps["codex"].append(("Codex", functools.partial(_remove_codex_servers, codex_bin, name, _is_own_listing)))
     for agent, path, key in [
-        ("antigravity", _antigravity_mcp_config_path(), ("mcpServers",)),
-        ("pi", _pi_mcp_config_path(), ("mcpServers",)),
         ("copilot", _default_copilot_mcp_config_path(), ("servers",)),
         ("opencode", _opencode_config_dir() / "opencode.json", ("mcp", "servers")),
     ]:
         steps[agent] = [(path, functools.partial(_remove_mcp_servers, path, key, name, _is_own_entry))]
+    _add_core_teardown_steps(steps, name)
     agents = args.agent or steps
     if "kiro" in (args.agent or ()) and not args.kiro_agent_config:
         print("warning: --agent kiro needs --kiro-agent-config, skipped Kiro", file=sys.stderr)

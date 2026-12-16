@@ -6,12 +6,11 @@ import argparse
 from importlib.metadata import version
 from typing import TYPE_CHECKING
 
+from mcp_memory.commands import frontends
 from mcp_memory.config import _DEFAULT_PORT, get_db_path, get_surfaced_retention_days, resolve_port
 
 if TYPE_CHECKING:
     from collections.abc import Collection
-
-_TEARDOWN_AGENTS = ("antigravity", "claude-code", "codex", "copilot", "kiro", "opencode", "pi")
 
 
 def _list_public_commands(sub: argparse._SubParsersAction[argparse.ArgumentParser], hidden: Collection[str]) -> None:
@@ -202,7 +201,7 @@ def build_parser(prog: str = "fai-memory") -> argparse.ArgumentParser:
     teardown.add_argument(
         "--agent",
         action="append",
-        choices=_TEARDOWN_AGENTS,
+        choices=sorted({"copilot", *(frontend.name for frontend in frontends.mcp_frontends())}),
         help="Only remove the server from this agent's config. Repeat for several. Default: every agent.",
     )
     teardown.add_argument("--keep-service", action="store_true", help="Leave the background service installed.")
