@@ -98,7 +98,7 @@ class EntityRepository:
                     raise ValueError(
                         f"Entity '{name}' already exists in project '{project}'. "
                         "create_entities only creates new entities - use add_observations to "
-                        "append, or another update method to modify it."
+                        "append. Nothing was created. Drop it from entities and keep relations to it."
                     )
 
                 entity_type_id = get_or_create_entity_type_id(self._conn, str(entity_type))

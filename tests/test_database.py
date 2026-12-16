@@ -47,7 +47,7 @@ class TestCreateEntities:
 
     def test_create_existing_entity_raises(self, store: Storage) -> None:
         store.entities.create("proj", [{"name": "e1", "entityType": "task", "observations": ["old"]}])
-        with pytest.raises(ValueError, match="already exists"):
+        with pytest.raises(ValueError, match=r"Nothing was created\. Drop it from entities and keep relations to it"):
             store.entities.create("proj", [{"name": "e1", "entityType": "task", "observations": ["new"]}])
         assert obs_contents(store.reads.get_entity("proj", "e1")) == ["old"]
 
