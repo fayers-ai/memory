@@ -1555,7 +1555,7 @@ def rename_entity(
     project: str,
     old_name: str,
     new_name: str,
-    ctx: Context | None = None,  # ruff: ignore[unused-function-argument] - _track reads it to guard user tombstones
+    ctx: Context | None = None,  # ruff: ignore[unused-function-parameter] - _track reads it to guard user tombstones
 ) -> dict[str, str]:
     """Rename a single entity in place, preserving its relations and observations."""
     try:
