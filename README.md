@@ -86,7 +86,9 @@
 | src/mcp\_memory/usage/metrics.py                     |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                     |       12 |        0 |    100% |           |
-| src/mcp\_memory/usage/telemetry.py                   |      191 |        6 |     97% |66-67, 147-148, 174-175 |
+| src/mcp\_memory/usage/size/\_\_init\_\_.py           |        0 |        0 |    100% |           |
+| src/mcp\_memory/usage/size/bucket.py                 |        6 |        0 |    100% |           |
+| src/mcp\_memory/usage/telemetry.py                   |      192 |        6 |     97% |67-68, 148-149, 175-176 |
 | src/mcp\_memory/usage/usefulness.py                  |       64 |        3 |     95% |53-54, 117 |
 | src/mcp\_memory/util/\_\_init\_\_.py                 |        0 |        0 |    100% |           |
 | src/mcp\_memory/util/atomic\_write.py                |       35 |        3 |     91% |     34-36 |
@@ -180,7 +182,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **22983** |  **577** | **97%** |           |
+| **TOTAL**                                            | **22990** |  **577** | **97%** |           |
 
 
 ## Setup coverage badge
