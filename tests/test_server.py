@@ -954,6 +954,27 @@ class TestAddObservationsTool:
         assert {o["content"]: o.get("from") for o in observations} == {"a": None, "b3": "observed"}
         assert "error" in tools.add_observations("proj", "e1", ["c"], provenance="guess")
 
+    def test_create_entities_call_provenance_is_the_default_for_each_entity(self, server_db: Storage) -> None:
+        link = [{"target": "project/proj", "type": "relates-to"}]
+        entities = [
+            {"name": "pattern/e1", "entityType": "pattern", "relations": link, "observations": ["a"]},
+            {
+                "name": "pattern/e2",
+                "entityType": "pattern",
+                "relations": link,
+                "observations": ["b"],
+                "provenance": "observed",
+            },
+        ]
+        assert "error" not in tools.create_entities("proj", entities, provenance="user")
+        origins = {
+            name: [o.get("from") for o in tools.get_entity_with_relations("proj", name)["entity"]["observations"]]
+            for name in ("pattern/e1", "pattern/e2")
+        }
+        assert origins == {"pattern/e1": ["user"], "pattern/e2": ["observed"]}
+        bad = [{"name": "pattern/e3", "entityType": "pattern", "relations": link, "observations": ["c"]}]
+        assert "error" in tools.create_entities("proj", bad, provenance="guess")
+
     def test_triggers_are_stored_replaced_and_validated(self, server_db: Storage) -> None:
         server_db.entities.create("proj", [{"name": "e1", "entityType": "task", "observations": ["a"]}])
         tools.add_observations("proj", "e1", ["b"], triggers=[{"kind": "pattern", "value": "push"}])

@@ -244,6 +244,7 @@ CREATE_ENTITIES_DESC = (
     "A relation target MUST come from a search_nodes hit: "
     "search_nodes for a feature/ before you link or create one, never guess its name. "
     "Observation wording, provenance and what not to store: see add_observations. "
+    "A call-level `provenance` is the default for each entity without its own. "
     "Set `status` via the argument, never a `STATUS:` observation. "
     "Pass `location`, an absolute or ~ path: "
     "a path in another project adds a `scopeWarning` but "
@@ -750,10 +751,16 @@ def _create_dream_entities(project: str, entities: _ENTITY_INPUTS) -> dict[str, 
 def create_entities(
     project: str,
     entities: _ENTITY_INPUTS,
+    provenance: str | None = None,
     ctx: Context | None = None,
 ) -> dict[str, str]:
-    """Create entities, enforcing relation requirements; a dream's copies take provenance from their source."""
+    """Create entities, enforcing relation requirements; a dream's copies take provenance from their source.
+
+    A call-level provenance is the default for each entity that has none.
+    """
     try:
+        if provenance is not None:
+            entities = [{"provenance": provenance, **e} if e.get("provenance") is None else e for e in entities]
         if not dream.is_dream_request(ctx):
             return _create_entities(project, with_prefix_types(entities))
         return _create_dream_entities(project, with_prefix_types(entities))
