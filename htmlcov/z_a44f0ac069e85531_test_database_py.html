@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_a44f0ac069e85531_test_db_access_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 02:32 +0000
+            created at 2026-12-16 03:38 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -129,7 +129,7 @@
     <p class="pln"><span class="n"><a id="t47" href="#t47">47</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">    <span class="key">def</span> <span class="nam">test_create_existing_entity_raises</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">store</span><span class="op">:</span> <span class="nam">Storage</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t49" href="#t49">49</a></span><span class="t">        <span class="nam">store</span><span class="op">.</span><span class="nam">entities</span><span class="op">.</span><span class="nam">create</span><span class="op">(</span><span class="str">&quot;proj&quot;</span><span class="op">,</span> <span class="op">[</span><span class="op">{</span><span class="str">&quot;name&quot;</span><span class="op">:</span> <span class="str">&quot;e1&quot;</span><span class="op">,</span> <span class="str">&quot;entityType&quot;</span><span class="op">:</span> <span class="str">&quot;task&quot;</span><span class="op">,</span> <span class="str">&quot;observations&quot;</span><span class="op">:</span> <span class="op">[</span><span class="str">&quot;old&quot;</span><span class="op">]</span><span class="op">}</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t50" href="#t50">50</a></span><span class="t">        <span class="key">with</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">raises</span><span class="op">(</span><span class="nam">ValueError</span><span class="op">,</span> <span class="nam">match</span><span class="op">=</span><span class="str">&quot;already exists&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t50" href="#t50">50</a></span><span class="t">        <span class="key">with</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">raises</span><span class="op">(</span><span class="nam">ValueError</span><span class="op">,</span> <span class="nam">match</span><span class="op">=</span><span class="str">r&quot;Nothing was created\. Drop it from entities and keep relations to it&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t51" href="#t51">51</a></span><span class="t">            <span class="nam">store</span><span class="op">.</span><span class="nam">entities</span><span class="op">.</span><span class="nam">create</span><span class="op">(</span><span class="str">&quot;proj&quot;</span><span class="op">,</span> <span class="op">[</span><span class="op">{</span><span class="str">&quot;name&quot;</span><span class="op">:</span> <span class="str">&quot;e1&quot;</span><span class="op">,</span> <span class="str">&quot;entityType&quot;</span><span class="op">:</span> <span class="str">&quot;task&quot;</span><span class="op">,</span> <span class="str">&quot;observations&quot;</span><span class="op">:</span> <span class="op">[</span><span class="str">&quot;new&quot;</span><span class="op">]</span><span class="op">}</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t52" href="#t52">52</a></span><span class="t">        <span class="key">assert</span> <span class="nam">obs_contents</span><span class="op">(</span><span class="nam">store</span><span class="op">.</span><span class="nam">reads</span><span class="op">.</span><span class="nam">get_entity</span><span class="op">(</span><span class="str">&quot;proj&quot;</span><span class="op">,</span> <span class="str">&quot;e1&quot;</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="op">[</span><span class="str">&quot;old&quot;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t53" href="#t53">53</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -3912,7 +3912,7 @@
             <a class="nav" href="z_a44f0ac069e85531_test_db_access_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-16 02:32 +0000
+            created at 2026-12-16 03:38 +0000
         </p>
     </div>
 </footer>
