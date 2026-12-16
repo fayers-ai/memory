@@ -40,7 +40,7 @@ const updateLinkPx = () => svg.style("--link-px", `${linkPx()}px`);
 const largeGraph = () => nodes.length > LARGE_GRAPH_NODES;
 const linkLabelsHidden = () => largeGraph() && viewTransform.k < LINK_LABEL_MIN_ZOOM;
 let labelOrder = [], labelledIds = new Set(), heldLabels = new Set();
-const nodeClass = d => "node" + (orphans.has(d.id) ? " orphan" : "") + (d.id === selectedNode ? " selected" : "") + (d.entity_type === "project" ? " project-node" : "") + (labelledIds.has(d.id) ? " labelled" : "");
+const nodeClass = d => `node${orphans.has(d.id) ? " orphan" : ""}${d.id === selectedNode ? " selected" : ""}${d.entity_type === "project" ? " project-node" : ""}${labelledIds.has(d.id) ? " labelled" : ""}`;
 const nodeAt = (x, y) => {
   let d = null, best = Infinity;
   for (const n of nodes) { const dist = Math.hypot(n.x - x, n.y - y); if (dist < best) { d = n; best = dist; } }
@@ -75,7 +75,7 @@ const mapLayout = createLayoutClient<any>(new Worker("/visualise/worker.js"));
 let layoutActive = false, linkSel: any, nodeSel: any, labelSel: any, currentData = null, selectedNode = null, panelDatum = null, orphans = new Set();
 let mergeSource = null;
 let nodes = [], links = [], relCount = new Map();
-const nodeKey = (project, name) => project + "\u0000" + name;
+const nodeKey = (project, name) => `${project}\u0000${name}`;
 const connectedIds = relations => new Set(relations.flatMap(r => [nodeKey(r.project, r.source), nodeKey(targetProject(r), r.target)]));
 
 let mapView = false;
@@ -181,7 +181,7 @@ async function loadGraph() {
     currentData = await getJson("/api/graph");
     showGraph();
     if (firstLoad) applyRoute(); else { renderList(); renderHome(); }
-  } catch (e) { document.getElementById("status").textContent = "error: " + (e as Error).message; }
+  } catch (e) { document.getElementById("status").textContent = `error: ${(e as Error).message}`; }
 }
 
 function showGraph() {
@@ -217,8 +217,8 @@ function render(data) {
   });
 
   const oldNodeIds = new Set(nodes.map(n => n.id));
-  const oldLinkKeys = new Set<string>(links.map(d => (d.source.id || d.source) + "-" + (d.target.id || d.target) + "-" + d.type));
-  const newLinkKeys = new Set<string>(newLinks.map(d => d.source + "-" + d.target + "-" + d.type));
+  const oldLinkKeys = new Set<string>(links.map(d => `${d.source.id || d.source}-${d.target.id || d.target}-${d.type}`));
+  const newLinkKeys = new Set<string>(newLinks.map(d => `${d.source}-${d.target}-${d.type}`));
   const topologyChanged = incoming.length !== oldNodeIds.size
     || incoming.some(n => !oldNodeIds.has(n.id))
     || newLinkKeys.size !== oldLinkKeys.size
@@ -235,10 +235,10 @@ function render(data) {
     links = newLinks.map(l => ({ ...l, source: byId.get(l.source), target: byId.get(l.target) }));
   }
 
-  linkSel = linkLayer.selectAll(".link").data<any>(links, d => d.source.id || d.source + "-" + (d.target.id || d.target) + "-" + d.type)
+  linkSel = linkLayer.selectAll(".link").data<any>(links, d => d.source.id || `${d.source}-${d.target.id || d.target}-${d.type}`)
     .join("line").attr("class", "link").attr("stroke", LINK_COLOUR).attr("stroke-opacity", LINK_OPACITY);
 
-  labelSel = labelLayer.selectAll(".link-label").data<any>(links, d => d.source.id || d.source + "-" + (d.target.id || d.target) + "-" + d.type)
+  labelSel = labelLayer.selectAll(".link-label").data<any>(links, d => d.source.id || `${d.source}-${d.target.id || d.target}-${d.type}`)
     .join("text").attr("class", "link-label").text(d => d.type);
 
   nodeSel = nodeLayer.selectAll(".node").data<any>(nodes, d => d.id).join(
@@ -262,7 +262,7 @@ function render(data) {
     .attr("stroke", d => d.status ? statusColours[d.status] || "#30363d" : "#30363d");
 
   nodeSel.select("text").attr("dx", d => 3 + nodeRadius(d)).attr("dy", 4)
-    .text(d => d.name.length > 40 ? d.name.slice(0, 37) + "..." : d.name);
+    .text(d => d.name.length > 40 ? `${d.name.slice(0, 37)}...` : d.name);
 
   if (!layoutActive) {
     layoutActive = true;
@@ -319,11 +319,11 @@ function closePanel() {
 function renderHome() {
   if (!currentData || panelDatum) return;
   const groups = openWork(currentData.entities, shownProject);
-  document.getElementById("home").innerHTML = `<h2>Open work</h2>` + (groups.length ? groups.map(g =>
-    `<h4>${escapeHtml(g.project)}</h4>` + g.entities.map(e =>
+  document.getElementById("home").innerHTML = `<h2>Open work</h2>${groups.length ? groups.map(g =>
+    `<h4>${escapeHtml(g.project)}</h4>${g.entities.map(e =>
       `<div class="work"><a href="${escapeHtml(routeTo(e.project, e.name))}">${escapeHtml(e.name)}</a>`
-      + `<span class="sub">${escapeHtml(e.status)} \u00b7 updated ${escapeHtml((e.updated_at || "").slice(0, 10))}</span></div>`).join("")).join("")
-    : `<p class="work">Nothing in progress or blocked.</p>`);
+      + `<span class="sub">${escapeHtml(e.status)} \u00b7 updated ${escapeHtml((e.updated_at || "").slice(0, 10))}</span></div>`).join("")}`).join("")
+    : `<p class="work">Nothing in progress or blocked.</p>`}`;
 }
 
 const SLOW_DRAW_MS = 20, SLOW_DRAW_SKIP = 2;
@@ -345,7 +345,7 @@ function viewOutcode() {
 
 function labelledNodes(outcode) {
   const t = Math.max(0, Math.log(viewTransform.k / ZOOM_MIN)) / Math.log(ZOOM_MAX / ZOOM_MIN);
-  const limit = Math.round(NODE_LABELS_MIN * Math.pow(NODE_LABELS_MAX / NODE_LABELS_MIN, t));
+  const limit = Math.round(NODE_LABELS_MIN * (NODE_LABELS_MAX / NODE_LABELS_MIN) ** t);
   const k = viewTransform.k, scale = Math.max(k, 1), cellW = LABEL_CELL_WIDTHS * 10 * scale / k, cellH = LABEL_CELL_HEIGHTS * 10 * scale / k;
   const u = 10 / Math.min(k, 1), placed = new Map(), bucket = (x, y) => Math.floor(x / cellW) * 65536 + Math.floor(y / cellH);
   const labelWidth = d => nodeRadius(d) + 3 + Math.min(d.name.length, 40) * LABEL_CHAR_EM * u;
@@ -450,7 +450,7 @@ function drawCanvas() {
   labelledNodes(outcode).forEach(d => {
     const project = d.entity_type === "project";
     ctx.font = `${project ? "600 " : ""}${10 / Math.min(t.k, 1)}px ${CANVAS_FONT}`; ctx.fillStyle = project ? "#c9d1d9" : "#8b949e";
-    ctx.fillText(d.name.length > 40 ? d.name.slice(0, 37) + "..." : d.name, d.x + 3 + nodeRadius(d), d.y + 4);
+    ctx.fillText(d.name.length > 40 ? `${d.name.slice(0, 37)}...` : d.name, d.x + 3 + nodeRadius(d), d.y + 4);
   });
   drawCanvasPulses();
   ctx.font = `bold 9px ${CANVAS_FONT}`; ctx.fillStyle = "#58a6ff";
@@ -745,7 +745,7 @@ async function runSearch() {
   if (shownProject) params.set("project", shownProject);
   if ((document.getElementById("search-all") as HTMLInputElement).checked) params.set("match_all", "true");
   try {
-    const { entities } = await getJson("/api/search?" + params);
+    const { entities } = await getJson(`/api/search?${params}`);
     if (seq === searchSeq) renderResults(entities);
   } catch { /* transient; keep previous results */ }
 }
@@ -814,4 +814,4 @@ initDream({
   onSelect: (project, name) => { location.hash = routeTo(project, name); },
 });
 
-loadProjects().catch(e => { document.getElementById("status").textContent = "error: " + (e as Error).message; });
+loadProjects().catch(e => { document.getElementById("status").textContent = `error: ${(e as Error).message}`; });

@@ -171,9 +171,9 @@ class Settings(BaseSettings):
         cls,
         settings_cls: type[BaseSettings],
         init_settings: PydanticBaseSettingsSource,
-        env_settings: PydanticBaseSettingsSource,  # ruff: ignore[unused-class-method-argument]
-        dotenv_settings: PydanticBaseSettingsSource,  # ruff: ignore[unused-class-method-argument]
-        file_secret_settings: PydanticBaseSettingsSource,  # ruff: ignore[unused-class-method-argument]
+        env_settings: PydanticBaseSettingsSource,  # ruff: ignore[unused-class-method-parameter]
+        dotenv_settings: PydanticBaseSettingsSource,  # ruff: ignore[unused-class-method-parameter]
+        file_secret_settings: PydanticBaseSettingsSource,  # ruff: ignore[unused-class-method-parameter]
     ) -> tuple[PydanticBaseSettingsSource, ...]:
         return init_settings, _KeptEnvSource(settings_cls), TomlConfigSettingsSource(settings_cls, get_config_path())
 

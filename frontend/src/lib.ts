@@ -19,13 +19,13 @@ export const filterEntities = <T extends Entity>(entities: T[], { project = "", 
 const MAP_PREFIX = "~map";
 
 export const formatRoute = ({ project, name, map }: Partial<Route>): string => {
-  const path = (project ? encodeURIComponent(project) : "") + (name ? "/" + encodeURIComponent(name).replace(/%2F/g, "/") : "");
-  return "#" + (map ? MAP_PREFIX + (path ? "/" + path : "") : path);
+  const path = (project ? encodeURIComponent(project) : "") + (name ? `/${encodeURIComponent(name).replace(/%2F/g, "/")}` : "");
+  return `#${map ? MAP_PREFIX + (path ? `/${path}` : "") : path}`;
 };
 
 export const parseRoute = (hash: string): Route => {
   let body = hash.replace(/^#/, "");
-  const map = body === MAP_PREFIX || body.startsWith(MAP_PREFIX + "/");
+  const map = body === MAP_PREFIX || body.startsWith(`${MAP_PREFIX}/`);
   if (map) body = body.slice(MAP_PREFIX.length + 1);
   const slash = body.indexOf("/");
   try {
@@ -43,7 +43,7 @@ export const neighbourhood = (relations: Relation[], project: string, name: stri
   for (const r of relations) {
     const out = r.project === project && r.source === name;
     if (!out && !(targetProject(r) === project && r.target === name)) continue;
-    const direction = out ? "out" : "in", key = r.relation_type + "\u0000" + direction;
+    const direction = out ? "out" : "in", key = `${r.relation_type}\u0000${direction}`;
     if (!groups.has(key)) groups.set(key, { type: r.relation_type, direction, names: [] });
     groups.get(key)!.names.push(out ? { project: targetProject(r), name: r.target } : { project: r.project, name: r.source });
   }
