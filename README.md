@@ -52,7 +52,7 @@
 | src/mcp\_memory/search/near\_duplicates.py           |       49 |        1 |     98% |        87 |
 | src/mcp\_memory/search/semantic.py                   |      109 |        4 |     96% |55-56, 64, 172 |
 | src/mcp\_memory/search/tool\_names.py                |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                            |      721 |       34 |     95% |108-109, 135, 538, 548, 590, 603, 708-710, 714, 817-818, 848-849, 857, 865, 881-882, 970-971, 985-986, 1186-1187, 1335, 1755-1756, 1805-1809, 1813 |
+| src/mcp\_memory/server.py                            |      723 |       34 |     95% |108-109, 135, 539, 549, 591, 604, 709-711, 715, 824-825, 855-856, 864, 872, 888-889, 977-978, 992-993, 1193-1194, 1342, 1762-1763, 1812-1816, 1820 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
@@ -169,7 +169,7 @@
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
 | tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
 | tests/test\_semantic.py                              |      113 |        0 |    100% |           |
-| tests/test\_server.py                                |     1373 |        1 |     99% |      2248 |
+| tests/test\_server.py                                |     1381 |        1 |     99% |      2269 |
 | tests/test\_server\_http.py                          |      139 |        0 |    100% |           |
 | tests/test\_shared\_tool\_paths.py                   |       66 |        0 |    100% |           |
 | tests/test\_telemetry.py                             |      470 |        1 |     99% |       810 |
@@ -184,7 +184,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **23030** |  **577** | **97%** |           |
+| **TOTAL**                                            | **23040** |  **577** | **97%** |           |
 
 
 ## Setup coverage badge
