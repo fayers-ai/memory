@@ -21,10 +21,10 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 - Each piece of work and user follow-up MUST be its own related `task/` entity, created before code.
   Its first observation MUST state the user's goal (and the why, where given) in short own words, with provenance `user`. MUST NOT quote the user's messages verbatim.
   MUST record an option the user accepts, or a follow-up, in own words as the task's goal, provenance `user`. This is no approval to act.
-- A `task/` MUST link to the `feature/` it changes with `implements`. A `feature/` MUST link to its `project/` with `part-of`. MUST `search_nodes` for the `feature/` first. Link an existing hit. Create it in the same `create_entities` call only when no hit exists, with relations inline.
+- A `task/` MUST link to the `feature/` it changes with `implements`. A `feature/` MUST link to its `project/` with `part-of`. MUST `search_nodes` for the `feature/` first. Link a hit, else create it in the same `create_entities` call with relations inline.
 - E.g. `create_entities {"project":"<project>","entities":[{"name":"task/<TICKET-ID>-<slug>","observations":["<goal>"],"provenance":"user","relations":[{"target":"feature/<project>/<capability>","type":"implements"}]}]}`.
 - E.g. `add_observations {"project":"<project>","provenance":"observed","observations":[{"entityName":"task/<TICKET-ID>-<slug>","contents":["<fact>"]}]}`.
-- A plan of ordered steps MUST be one `task/` per step, each linking to the step it waits on with `depends-on`.
+- A plan of ordered steps MUST be one `task/` per step, each linking to the step it waits on with `depends-on` and to its `feature/` with `implements`.
 - New information that replaces or contradicts an observation: MUST `search_nodes` for it first, then `edit_observation` it in place, or delete it, in the same step.
 - MUST record a confirmed external change (merge, deploy, close) in the same response. Plans MUST include memory updates.
 - A subagent MAY append (`add_observations` without `triggers`, `vote`) after a `search_nodes` for duplicates. Its `add_observations` MUST pass provenance `observed` or `inferred`. Its reply MUST name what it wrote. Every other write is main's, after a fresh read, unless `allow_subagent_writes` is set.
