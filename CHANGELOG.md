@@ -13,7 +13,10 @@
 ### Bug Fixes
 
 * keep the implements link on plan step tasks ([#642](https://github.com/fayers-ai/memory/issues/642)) ([ae171dd](https://github.com/fayers-ai/memory/commit/ae171dda2bcf746d8b255d93e5edf90eb8104643))
-* **telemetry:** resolve versions without llm-prompts' resolved_versions ([#641](https://github.com/fayers-ai/memory/issues/641)) ([dd444ab](https://github.com/fayers-ai/memory/commit/dd444abd029fc4357089fcf3f1016c3654496109))
+
+#### telemetry
+
+* resolve versions without llm-prompts' resolved_versions ([#641](https://github.com/fayers-ai/memory/issues/641)) ([dd444ab](https://github.com/fayers-ai/memory/commit/dd444abd029fc4357089fcf3f1016c3654496109))
 
 ## [0.15.1](https://github.com/fayers-ai/memory/compare/v0.15.0...v0.15.1) (2026-12-16)
 
