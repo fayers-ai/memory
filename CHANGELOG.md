@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.16.0](https://github.com/fayers-ai/memory/compare/v0.15.1...v0.16.0) (2026-12-17)
+
+
+### Features
+
+* let create_entities take a call-level provenance ([#637](https://github.com/fayers-ai/memory/issues/637)) ([323c3da](https://github.com/fayers-ai/memory/commit/323c3daaa54552704a26fdd3abf76eab5e736741))
+* read install targets and the generic install from core ([#638](https://github.com/fayers-ai/memory/issues/638)) ([700abfd](https://github.com/fayers-ai/memory/commit/700abfde4f959e57327a3c0f349af71f4a7ae61c))
+* read teardown frontends and MCP config paths from core ([#635](https://github.com/fayers-ai/memory/issues/635)) ([5c742d4](https://github.com/fayers-ai/memory/commit/5c742d44b52e8d87f9d63c167036fd5116da48eb))
+
+
+### Bug Fixes
+
+* keep the implements link on plan step tasks ([#642](https://github.com/fayers-ai/memory/issues/642)) ([ae171dd](https://github.com/fayers-ai/memory/commit/ae171dda2bcf746d8b255d93e5edf90eb8104643))
+
+#### telemetry
+
+* resolve versions without llm-prompts' resolved_versions ([#641](https://github.com/fayers-ai/memory/issues/641)) ([dd444ab](https://github.com/fayers-ai/memory/commit/dd444abd029fc4357089fcf3f1016c3654496109))
+
 ## [0.15.1](https://github.com/fayers-ai/memory/compare/v0.15.0...v0.15.1) (2026-12-16)
 
 
