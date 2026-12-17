@@ -18,6 +18,7 @@ excludeAgent: "cloud-agent"
 - Read `AGENTS.md` at the repository root, or `CONTRIBUTING.md` where it has no `AGENTS.md`. Flag a change that breaks a rule there.
 - In llm-prompts, the rules below summarise the shared rules in `src/llm_prompts/prompts/shared/rules/`. Where they differ, the shared rule wins. MUST NOT flag the drift in any PR.
 - Where the repo has design docs or ADRs, such as under `docs/design/` or an `adr/` folder, check the change against them. Flag a break and name the principle or ADR. Where the repo has none, skip this. A change that replaces a recorded decision must add or update the ADR in the same PR.
+- Also read `.github/AGENTS.shared.md` and the design docs it links, including the [fai design README](https://github.com/fayers-ai/prompts/blob/main/docs/design/fai/README.md) and its ADRs in fayers-ai/prompts. Check each added enum member, capability and setting against them, even where the repo under review has no design docs. Flag a break and name the principle or ADR.
 - Review instructions are synced from fayers-ai/ci. Do not require a same-PR edit of the synced copy. Skip the sync PRs.
 
 ## Scope
@@ -108,6 +109,7 @@ excludeAgent: "cloud-agent"
 - Flag a test that copies the code's logic or a production table instead of calling the live code.
 - Flag a test tied to live external state, such as dates, registries or service status.
 - Flag one test per item of a repeated case. One representative test covers the behaviour.
+- Do not ask for a parametrized or looped test that only checks each declared value, such as each frontend, option or config entry. Ask for one only where the behaviour differs per item.
 - Flag new tests in a pure refactor. A refactor relies on the existing tests.
 - Flag a tautological test as a finding to fix. It asserts a constant, restates the literal values or structure the code declares, or asserts only what a mock returns, so it cannot fail unless someone edits that value.
 - Flag a tautological comment or docstring as a finding to fix. It only restates the code, its name or its declared values.
