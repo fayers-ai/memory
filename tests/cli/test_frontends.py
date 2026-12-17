@@ -39,3 +39,16 @@ def test_teardown_handles_a_frontend_added_in_core_without_an_edit(
     cli._cmd_teardown(cli_parser.build_parser().parse_args(["teardown", "--agent", "newcomer"]))
 
     assert json.loads(config.read_text()) == {"servers": {}}
+
+
+def test_install_handles_a_frontend_added_in_core_without_an_edit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli.Path, "home", classmethod(lambda _cls: tmp_path))
+    monkeypatch.setattr(cli, "_remove_legacy_agent_service", lambda: None)
+    monkeypatch.setattr(frontends, "mcp_frontends", lambda: (_Newcomer,))
+
+    cli._cmd_install(cli_parser.build_parser().parse_args(["install", "newcomer"]), cli_parser.build_parser())
+
+    config = json.loads((tmp_path / ".newcomer" / "mcp.json").read_text())
+    assert "memory" in config["servers"]

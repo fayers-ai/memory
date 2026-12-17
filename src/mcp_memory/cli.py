@@ -47,7 +47,6 @@ from .config import (
     get_db_path,
     get_default_db_path,
     get_memory_url,
-    get_pi_agent_dir,
     get_state_dir,
     is_server_reachable,
     load_settings,
@@ -1132,11 +1131,6 @@ def _cmd_uninstall_copilot(args: argparse.Namespace) -> None:
         sys.exit(1)
 
 
-def _pi_mcp_config_path() -> Path:
-    """Return pi's global MCP config, in the pi agent folder."""
-    return get_pi_agent_dir() / "mcp.json"
-
-
 def _register_mcp_server(
     path: Path, servers_path: tuple[str, ...], name: str, entry: dict[str, object], label: str
 ) -> None:
@@ -1189,12 +1183,17 @@ def _add_mcp_server(
     return True
 
 
-def _cmd_install_pi() -> None:
-    """Register memory servers in pi's global MCP config."""
-    mcp_path = _pi_mcp_config_path()
+def _cmd_install_core(name: str) -> None:
+    """Register the memory server in the JSON MCP config that core lists for the frontend `name`."""
+    frontend = next(frontend for frontend in frontends.mcp_frontends() if frontend.name == name)
+    mcp = frontend.mcp_config
+    mcp_path = frontend.mcp_config_path(Path.home(), os.environ)
+    if mcp is None or mcp_path is None or mcp.format is not FileFormat.JSON:
+        print(f"error: install does not support {name}", file=sys.stderr)
+        sys.exit(1)
     try:
-        _remove_mcp_servers(mcp_path, ("mcpServers",))
-        _register_mcp_server(mcp_path, ("mcpServers",), "memory", {"url": get_memory_url()}, "Pi")
+        _remove_mcp_servers(mcp_path, mcp.servers_key)
+        _register_mcp_server(mcp_path, mcp.servers_key, "memory", {"url": get_memory_url()}, name)
     except _CONFIG_ERRORS as exc:
         print(f"error: failed to update {mcp_path}: {exc}", file=sys.stderr)
         sys.exit(1)
@@ -1301,14 +1300,14 @@ def _cmd_install(args: argparse.Namespace, parser: argparse.ArgumentParser) -> N
         _cmd_install_codex()
     elif args.target == "antigravity":
         _cmd_install_antigravity()
-    elif args.target == "pi":
-        _cmd_install_pi()
     elif args.target == "opencode":
         _cmd_install_opencode()
-    else:
+    elif args.target == "kiro":
         if not args.agent_config:
             parser.error("agent_config is required for kiro")
         _cmd_install_kiro(args)
+    else:
+        _cmd_install_core(args.target)
 
 
 def _cmd_utils(args: argparse.Namespace) -> None:

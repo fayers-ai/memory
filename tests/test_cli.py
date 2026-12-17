@@ -14,6 +14,7 @@ from pathlib import Path
 import socket
 from types import SimpleNamespace
 
+from fai_core.definitions.frontends.pi import Pi
 import pytest
 
 from mcp_memory import cli, config
@@ -132,7 +133,7 @@ class TestNoService:
     @pytest.mark.parametrize("system", ["Darwin", "Linux"])
     def test_install_keeps_the_retired_service(self, monkeypatch: pytest.MonkeyPatch, system: str) -> None:
         monkeypatch.setattr(cli.platform, "system", lambda: system)
-        monkeypatch.setattr(cli, "_cmd_install_pi", lambda: None)
+        monkeypatch.setattr(cli, "_cmd_install_core", lambda _name: None)
         monkeypatch.setattr(cli.sys, "argv", ["mcp-memory", "install", "pi"])
 
         cli.main()
@@ -663,10 +664,6 @@ class TestRegisterPiServer:
         assert data["settings"] == existing["settings"]
         assert data["mcpServers"]["memory"] == {"url": "http://custom/mcp"}
 
-    def test_config_path_honours_agent_dir_override(self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv("PI_CODING_AGENT_DIR", str(tmp_path / "pi"))
-        assert cli._pi_mcp_config_path() == tmp_path / "pi" / "mcp.json"
-
 
 class TestInstallPiRemovesRetiredAgent:
     def test_drops_only_memory_agent_servers_when_memory_exists(
@@ -683,7 +680,7 @@ class TestInstallPiRemovesRetiredAgent:
         mcp_path = tmp_path / "mcp.json"
         mcp_path.write_text(json.dumps({"settings": {"a": 1}, "mcpServers": servers}), encoding="utf-8")
 
-        cli._cmd_install_pi()
+        cli._cmd_install_core(Pi.name)
         data = json.loads(mcp_path.read_text(encoding="utf-8"))
 
         assert data["settings"] == {"a": 1}
@@ -695,9 +692,9 @@ class TestInstallPiRemovesRetiredAgent:
         mcp_path = tmp_path / "mcp.json"
         mcp_path.write_text('{"mcpServers": {"memory": {"url": "u"}, "memory_agent": {"url": "x"}}}', encoding="utf-8")
 
-        cli._cmd_install_pi()
+        cli._cmd_install_core(Pi.name)
         after_first = mcp_path.read_text(encoding="utf-8")
-        cli._cmd_install_pi()
+        cli._cmd_install_core(Pi.name)
 
         assert mcp_path.read_text(encoding="utf-8") == after_first
 
@@ -887,7 +884,7 @@ class TestInstallUsesConfiguredUrl:
         mcp_path = tmp_path / "mcp.json"
         mcp_path.write_text("{}", encoding="utf-8")
 
-        cli._cmd_install_pi()
+        cli._cmd_install_core(Pi.name)
 
         assert json.loads(mcp_path.read_text(encoding="utf-8"))["mcpServers"]["memory"]["url"] == "http://example:9/mcp"
 
@@ -941,7 +938,7 @@ class TestInstallConfigFiles:
         return tmp_path / ".claude" / "settings.json"
 
     def _install_pi(self, tmp_path: Path) -> Path:
-        cli._cmd_install_pi()
+        cli._cmd_install_core(Pi.name)
         return tmp_path / "pi" / "mcp.json"
 
     def test_commented_kiro_agent_keeps_its_keys(self, tmp_path: Path) -> None:

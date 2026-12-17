@@ -1,8 +1,7 @@
 {
   "src/mcp_memory/cli.py": 16,
-  "src/mcp_memory/commands/parser.py": 6,
   "src/mcp_memory/curation/dream.py": 1,
-  "tests/test_cli.py": 31,
+  "tests/test_cli.py": 29,
   "tests/test_dream.py": 4,
   "tests/test_telemetry.py": 2
 }
