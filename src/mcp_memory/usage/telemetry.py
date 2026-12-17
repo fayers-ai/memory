@@ -37,6 +37,7 @@ from mcp_memory.config import StateFile, get_state_path
 from mcp_memory.models import VALID_RELATION_TYPES
 from mcp_memory.search.tool_names import MUTATING_TOOLS, SEARCH_TOOLS
 from mcp_memory.usage.size.bucket import bucket
+from mcp_memory.usage.version.resolved import resolved_versions
 from mcp_memory.util.atomic_write import write_json_atomic
 
 from . import nudge_count
@@ -86,7 +87,7 @@ def _install_id() -> str | None:
 
 def tool_versions() -> dict[str, Any]:
     """Return the version entry of every tracked tool and overlay, resolved once per process."""
-    return _core.resolved_versions() if _core is not None else {}
+    return resolved_versions(_core) if _core is not None else {}
 
 
 def _score_properties(report: EvalReport) -> dict[str, Any]:
@@ -122,7 +123,7 @@ def _store_size(db: Storage) -> dict[str, str]:
 
 
 def _context(core: ModuleType) -> dict[str, Any]:
-    return {**core.resolved_versions(), **core.context(_SCHEMA)}
+    return {**resolved_versions(core), **core.context(_SCHEMA)}
 
 
 def _exception_event(core: ModuleType, exc: BaseException, where: str) -> dict[str, Any] | None:
