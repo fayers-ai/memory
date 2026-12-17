@@ -19,7 +19,7 @@ PARAMETERS = {
     "versions": {"config": inspect.Parameter.empty, "found": None},
     "overlay_versions": {"config": inspect.Parameter.empty},
     "resolve_versions": {"body": inspect.Parameter.empty},
-    "resolved_versions": {},
+    "read_config": {},
     "context": {"schema": inspect.Parameter.empty},
     "scrub": {"message": inspect.Parameter.empty, "config": inspect.Parameter.empty},
     "exception_items": {"exc": inspect.Parameter.empty, "config": inspect.Parameter.empty},

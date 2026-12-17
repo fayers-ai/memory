@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter
-import functools
 import json
 import sqlite3
 import statistics
@@ -23,6 +22,7 @@ from mcp_memory.models import Relation
 from mcp_memory.usage import metrics, nudge_count, telemetry
 from mcp_memory.usage.eval import clear_cache
 from mcp_memory.usage.nudge_count import NudgeKind
+from mcp_memory.usage.version.resolved import clear_versions
 from mcp_memory.web import activity
 
 from . import SeedEntity, seed_store, soft_delete_store
@@ -46,7 +46,7 @@ def sent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(telemetry, "_reported_failures", set())
     monkeypatch.setattr(telemetry, "_errors", Counter())
-    monkeypatch.setattr(core, "resolved_versions", functools.cache(core.resolved_versions.__wrapped__))
+    clear_versions()
     monkeypatch.setenv("HOME", str(tmp_path))
     _write_state()
     events: list[dict[str, Any]] = []
