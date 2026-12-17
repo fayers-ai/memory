@@ -252,3 +252,20 @@ jobs:
     with:
       repo: mcp-memory
       macos-test: playwright-install test js-test
+      macos-paths: |
+        src/**
+        scripts/**
+        tests/**
+        frontend/**
+        conftest.py
+        pyproject.toml
+        uv.lock
+        package.json
+        pnpm-lock.yaml
+        pnpm-workspace.yaml
+        biome.json
+        tsconfig.json
+        justfile
+        .node-version
+        .github/workflows/ci.yml
+        .github/actions/**
