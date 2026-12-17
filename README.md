@@ -6,7 +6,7 @@
 |----------------------------------------------------- | -------: | -------: | ------: | --------: |
 | conftest.py                                          |       20 |        3 |     85% |14, 16, 27 |
 | src/mcp\_memory/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
-| src/mcp\_memory/cli.py                               |      790 |       75 |     91% |203, 210-213, 232-237, 259, 264, 272-281, 314, 326, 379-381, 621, 647, 654-655, 670-672, 691-692, 699-700, 704-706, 789-791, 877-878, 902, 1014-1015, 1020-1022, 1049-1050, 1114-1121, 1130-1132, 1184-1185, 1299, 1301, 1303, 1309-1311, 1365-1367 |
+| src/mcp\_memory/cli.py                               |      793 |       77 |     90% |202, 209-212, 231-236, 258, 263, 271-280, 313, 325, 378-380, 620, 646, 653-654, 669-671, 690-691, 698-699, 703-705, 788-790, 876-877, 901, 1013-1014, 1019-1021, 1048-1049, 1113-1120, 1129-1131, 1178-1179, 1192-1193, 1298, 1300, 1302, 1306-1308, 1364-1366 |
 | src/mcp\_memory/commands/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/frontends.py                |        6 |        0 |    100% |           |
@@ -83,14 +83,16 @@
 | src/mcp\_memory/tool\_paths.py                       |       26 |        0 |    100% |           |
 | src/mcp\_memory/tool\_schema.py                      |       44 |        1 |     98% |        86 |
 | src/mcp\_memory/usage/\_\_init\_\_.py                |        0 |        0 |    100% |           |
-| src/mcp\_memory/usage/eval.py                        |      135 |        0 |    100% |           |
+| src/mcp\_memory/usage/eval.py                        |      135 |        1 |     99% |       292 |
 | src/mcp\_memory/usage/metrics.py                     |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                     |       12 |        0 |    100% |           |
 | src/mcp\_memory/usage/size/\_\_init\_\_.py           |        0 |        0 |    100% |           |
 | src/mcp\_memory/usage/size/bucket.py                 |        6 |        0 |    100% |           |
-| src/mcp\_memory/usage/telemetry.py                   |      192 |        6 |     97% |67-68, 148-149, 175-176 |
+| src/mcp\_memory/usage/telemetry.py                   |      193 |        6 |     97% |68-69, 149-150, 176-177 |
 | src/mcp\_memory/usage/usefulness.py                  |       64 |        3 |     95% |53-54, 117 |
+| src/mcp\_memory/usage/version/\_\_init\_\_.py        |        0 |        0 |    100% |           |
+| src/mcp\_memory/usage/version/resolved.py            |       14 |        0 |    100% |           |
 | src/mcp\_memory/util/\_\_init\_\_.py                 |        0 |        0 |    100% |           |
 | src/mcp\_memory/util/atomic\_write.py                |       35 |        3 |     91% |     34-36 |
 | src/mcp\_memory/util/git\_read.py                    |       19 |        2 |     89% |    27, 42 |
@@ -105,7 +107,7 @@
 | tests/\_\_init\_\_.py                                |       43 |        1 |     98% |        85 |
 | tests/cli/\_\_init\_\_.py                            |        0 |        0 |    100% |           |
 | tests/cli/test\_command\_names.py                    |       44 |        0 |    100% |           |
-| tests/cli/test\_frontends.py                         |       22 |        0 |    100% |           |
+| tests/cli/test\_frontends.py                         |       29 |        0 |    100% |           |
 | tests/conftest.py                                    |      116 |        4 |     97% |     35-38 |
 | tests/eval/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | tests/eval/badge\_endpoints.py                       |       27 |        1 |     96% |        48 |
@@ -146,7 +148,7 @@
 | tests/test\_atomic\_write.py                         |       14 |        1 |     93% |        21 |
 | tests/test\_audit.py                                 |      404 |        0 |    100% |           |
 | tests/test\_backup.py                                |      141 |        0 |    100% |           |
-| tests/test\_cli.py                                   |     1204 |        1 |     99% |      1735 |
+| tests/test\_cli.py                                   |     1202 |        1 |     99% |      1732 |
 | tests/test\_config.py                                |      170 |        0 |    100% |           |
 | tests/test\_database.py                              |     2273 |        1 |     99% |       685 |
 | tests/test\_db\_access.py                            |       13 |        0 |    100% |           |
@@ -184,7 +186,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **23040** |  **577** | **97%** |           |
+| **TOTAL**                                            | **23063** |  **580** | **97%** |           |
 
 
 ## Setup coverage badge
