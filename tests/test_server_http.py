@@ -108,18 +108,16 @@ def test_a_mixed_up_entity_name_argument_is_an_error_naming_the_right_one(tool: 
 
 
 @pytest.mark.usefixtures("server_db")
-def test_a_top_level_provenance_is_an_error_saying_it_goes_on_each_entity() -> None:
+def test_a_top_level_status_is_an_error_saying_it_goes_on_each_entity() -> None:
     entity = {"name": "knowledge/x", "entityType": "knowledge", "observations": ["o"]}
 
     async def scenario() -> CallToolResult:
         async with _serving() as url, Client(url) as client:
-            return await client.call_tool(
-                "create_entities", {"project": "p", "entities": [entity], "provenance": "observed"}
-            )
+            return await client.call_tool("create_entities", {"project": "p", "entities": [entity], "status": "active"})
 
     result = asyncio.run(scenario())
     assert result.is_error
-    assert "Unknown field 'provenance': it goes on each item of 'entities'." in _text(result)
+    assert "Unknown field 'status': it goes on each item of 'entities'." in _text(result)
 
 
 @pytest.mark.usefixtures("server_db")
