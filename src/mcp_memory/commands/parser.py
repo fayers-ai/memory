@@ -181,7 +181,7 @@ def build_parser(prog: str = "fai-memory") -> argparse.ArgumentParser:
     install = sub.add_parser("install", help="Patch agent config with memory MCP server")
     install.add_argument(
         "target",
-        choices=["kiro", "claude-code", "codex", "antigravity", "pi", "opencode"],
+        choices=sorted(frontend.name for frontend in frontends.mcp_frontends()),
         help="Agent to install for.",
     )
     install.add_argument(
