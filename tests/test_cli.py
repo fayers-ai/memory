@@ -14,7 +14,7 @@ from pathlib import Path
 import socket
 from types import SimpleNamespace
 
-from fai_core.definitions.frontends.pi import Pi
+from fai_core.definitions.ai.frontends.pi import Pi
 import pytest
 
 from mcp_memory import cli, config
