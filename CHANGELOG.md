@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.17.0](https://github.com/fayers-ai/memory/compare/v0.16.0...v0.17.0) (2026-12-18)
+
+
+### Features
+
+* **ci:** add the retired commit scopes file ([#654](https://github.com/fayers-ai/memory/issues/654)) ([1acbad4](https://github.com/fayers-ai/memory/commit/1acbad4a0feb00c768aa99f0de57fa075cdabfa3))
+
+
+### Bug Fixes
+
+* **hooks:** shorten the tool-call memory note and skip it for delegates ([#650](https://github.com/fayers-ai/memory/issues/650)) ([0494fa3](https://github.com/fayers-ai/memory/commit/0494fa345b8ef91705c4d002be8d2e2446bb8efd))
+* tell search results when observations were cut and how to read them ([#649](https://github.com/fayers-ai/memory/issues/649)) ([656e380](https://github.com/fayers-ai/memory/commit/656e3800daeceb984dc9249a1820e39ef8904742))
+
+
+### Miscellaneous Chores
+
+* import fai_core frontends from the new definitions.ai path ([#653](https://github.com/fayers-ai/memory/issues/653)) ([06e3fa2](https://github.com/fayers-ai/memory/commit/06e3fa2c07cae88c5a86993796c3c476e03b358c))
+* update fai-core and llm-prompts (+1 more) ([#651](https://github.com/fayers-ai/memory/issues/651)) ([593581a](https://github.com/fayers-ai/memory/commit/593581a78d00e493a1735bf0d5885290414c8f72))
+
 ## [0.16.0](https://github.com/fayers-ai/memory/compare/v0.15.1...v0.16.0) (2026-12-17)
 
 
