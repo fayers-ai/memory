@@ -2015,6 +2015,11 @@ class TestSearchToolsObservationBudget:
         assert obs_contents(entity) == ["aaa"]
         assert entity["omitted"] == 2
 
+    def test_omitted_entity_says_how_to_read_it_in_full(self, server_db: Storage) -> None:
+        self._seed(server_db)
+        entity = tools.search_nodes("proj", "foo", max_observation_chars=0)["entities"][0]
+        assert "max_observation_chars:-1" in entity["omitted_note"]
+
     def test_uninformative_fields_are_omitted(self, server_db: Storage) -> None:
         self._seed(server_db)
         entity = tools.search_nodes("proj", "foo", max_observation_chars=-1)["entities"][0]

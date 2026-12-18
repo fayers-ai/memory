@@ -228,6 +228,7 @@ _TARGET_MAX_OBSERVATION_CHARS_DOC = (
     "max_observation_chars: <0 full detail for the named entity only (related ones keep the default), "
     "0 top observation only, >0 custom budget."
 )
+_OMITTED_NOTE = "Observations were cut. Repeat the call with max_observation_chars:-1 to read all of them."
 _RELATIONS_WIRE_DOC = ' Relations: "source relation-type target" strings, a foreign endpoint as "<project>:<name>".'
 CREATE_ENTITIES_DESC = (
     "Create entities with observations in a project. Raises on an existing name - use "
@@ -491,6 +492,7 @@ def _wire_entity(entity: Entity) -> dict[str, object]:
         ]
     if entity.observations_omitted:
         wired["omitted"] = entity.observations_omitted
+        wired["omitted_note"] = _OMITTED_NOTE
     for field in ("status", "project_name"):
         value = getattr(entity, field)
         if value is not None:
