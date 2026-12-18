@@ -588,8 +588,8 @@ wheels = [
 
 [[package]]
 name = "fai-core"
-version = "0.4.0"
-source = { git = "https://github.com/fayers-ai/core.git#210358f0c1132060920418aa8cb1405c0284dd2b" }
+version = "0.5.0"
+source = { git = "https://github.com/fayers-ai/core.git#0cbdfd6782661d72e87017919fbb86890421e695" }
 
 [[package]]
 name = "fastembed"
@@ -1050,9 +1050,10 @@ wheels = [
 
 [[package]]
 name = "llm-prompts"
-version = "0.26.0"
-source = { git = "https://github.com/fayers-ai/prompts#90b1536ac1abc5af776ecc2cede9103ae2ecde79" }
+version = "0.27.0"
+source = { git = "https://github.com/fayers-ai/prompts#02a89c5db64026f3a7a736023126a4c232e3900d" }
 dependencies = [
+    { name = "bashlex" },
     { name = "cline-hooks" },
     { name = "fai-core" },
     { name = "jinja2" },
