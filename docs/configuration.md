@@ -34,7 +34,7 @@ State files and the server log are in `$XDG_STATE_HOME/mcp-memory` (default `~/.
 | `port` | HTTP port |
 | `url` | URL that dream passes, the hook plugin and the CLI use to reach the server. Overrides `port` and the installed service's port |
 | `no_service` | When true, `setup-service` and `install` leave launchd and systemd alone. They install no service and remove no retired one |
-| `max_observation_chars` | Per-entity observation character budget for reads, highest-voted first. Negative means unlimited. `0` keeps only the highest-voted observation and notes that the rest were left out |
+| `max_observation_chars` | Per-entity observation character budget for reads, highest-voted first. Negative means unlimited. `0` keeps only the highest-voted observation and notes that the rest were left out. An entity with cut observations carries `omitted` (the count) and `omitted_note`. To read them all, repeat the read with `max_observation_chars: -1`, for example `search_nodes(project, query, max_observation_chars=-1)` |
 | `dedupe_turns` | Tool calls for which a read shows observations it already returned in the same context window as hashes in `seen`. `0` disables |
 | `strict_policy` | Reject project-scoped `user-preferences` and direct `task -> project` relations |
 | `sweep_interval_seconds` | How often the maintenance sweep runs. It also runs once at startup |
