@@ -36,7 +36,7 @@
 | src/mcp\_memory/hooks/plugin\_parts/notes.py         |       73 |        1 |     99% |        71 |
 | src/mcp\_memory/hooks/plugin\_parts/projects.py      |       52 |        1 |     98% |        98 |
 | src/mcp\_memory/hooks/plugin\_parts/tool\_kinds.py   |      129 |        4 |     97% |166, 168, 219-220 |
-| src/mcp\_memory/hooks/recall.py                      |      258 |        6 |     98% |125, 143, 205, 225, 230, 295 |
+| src/mcp\_memory/hooks/recall.py                      |      272 |        7 |     97% |127, 145, 207, 227, 232, 297, 380 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
 | src/mcp\_memory/hooks/scope.py                       |       44 |        1 |     98% |        17 |
 | src/mcp\_memory/hooks/tracker.py                     |      199 |        0 |    100% |           |
@@ -157,7 +157,7 @@
 | tests/test\_dream\_status.py                         |      262 |        0 |    100% |           |
 | tests/test\_export\_import.py                        |      369 |        0 |    100% |           |
 | tests/test\_git\_read.py                             |       17 |        0 |    100% |           |
-| tests/test\_hooks\_plugin.py                         |     1476 |       66 |     96% |1989-1994, 1999-2002, 2007-2015, 2026-2029, 2058-2061, 2103-2106, 2110-2113, 2117-2121, 2125-2127, 2132-2134, 2139-2144, 2148-2149, 2153-2155, 2160-2168 |
+| tests/test\_hooks\_plugin.py                         |     1490 |       66 |     96% |1989-1994, 1999-2002, 2007-2015, 2026-2029, 2058-2061, 2103-2106, 2110-2113, 2117-2121, 2125-2127, 2132-2134, 2139-2144, 2148-2149, 2153-2155, 2160-2168 |
 | tests/test\_metrics.py                               |      184 |        0 |    100% |           |
 | tests/test\_models.py                                |       13 |        0 |    100% |           |
 | tests/test\_nudge\_count.py                          |       12 |        0 |    100% |           |
@@ -186,7 +186,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **23063** |  **578** | **97%** |           |
+| **TOTAL**                                            | **23091** |  **579** | **97%** |           |
 
 
 ## Setup coverage badge
