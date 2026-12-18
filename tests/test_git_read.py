@@ -2,16 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import shutil
 import subprocess
-from typing import TYPE_CHECKING
 
 import pytest
 
 from mcp_memory.util.git_read import GitReader
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def _latin1_blob(tmp_path: Path) -> str:
@@ -29,3 +26,12 @@ def test_replaces_undecodable_output(tmp_path: Path) -> None:
 def test_strict_raises_for_undecodable_output(tmp_path: Path) -> None:
     with pytest.raises(UnicodeDecodeError):
         GitReader(10, strict=True)(tmp_path, "cat-file", "blob", _latin1_blob(tmp_path))
+
+
+def test_finds_git_on_the_path_at_call_time(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    reader = GitReader(10)
+    git = str(shutil.which("git"))
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert reader(tmp_path, "--version") == ""
+    monkeypatch.setenv("PATH", str(Path(git).parent))
+    assert reader(tmp_path, "--version").startswith("git version")

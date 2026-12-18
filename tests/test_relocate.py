@@ -313,7 +313,7 @@ class TestMigrateDbCommand:
         (unit if system == "Linux" else plist).write_text(f"MCP_MEMORY_DB_PATH={old}\n", encoding="utf-8")
         calls: list[list[str]] = []
         monkeypatch.setattr(cli, "_SYSTEMD_UNIT", unit)
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", plist)
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: plist)
         monkeypatch.setattr(cli, "_detect_service_db_path", lambda: str(old))
         monkeypatch.setattr(cli.platform, "system", lambda: system)
         monkeypatch.setattr(cli.os, "geteuid", lambda: euid)
@@ -341,7 +341,7 @@ class TestMigrateDbCommand:
     ) -> None:
         plist = tmp_path / "com.mcp-memory.plist"
         plist.write_text("<plist/>", encoding="utf-8")
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", plist)
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: plist)
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         status = {"bootout": stop_status, "print": print_status}
         monkeypatch.setattr(cli.subprocess, "run", lambda argv, **_: subprocess.CompletedProcess(argv, status[argv[1]]))

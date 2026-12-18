@@ -29,7 +29,7 @@ def test_teardown_handles_a_frontend_added_in_core_without_an_edit(
 ) -> None:
     monkeypatch.setattr(cli.Path, "home", classmethod(lambda _cls: tmp_path))
     monkeypatch.setattr(cli.shutil, "which", lambda _name: None)
-    monkeypatch.setattr(cli, "_LAUNCHD_PLIST", tmp_path / "plist")
+    monkeypatch.setattr(cli, "_launchd_plist", lambda: tmp_path / "plist")
     monkeypatch.setattr(cli, "_SYSTEMD_UNIT", tmp_path / "unit")
     monkeypatch.setattr(frontends, "mcp_frontends", lambda: (_Newcomer,))
     config = tmp_path / ".newcomer" / "mcp.json"
