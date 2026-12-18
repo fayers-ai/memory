@@ -56,6 +56,8 @@ _SURFACE_NOTE = (
     " Calls: search_nodes(project, query), get_entity_with_relations(project, name),"
     " set_entity_status(project, name, status).\n{entities}"
 )
+_CALL_NOTE = "RELEVANT MEMORY (matches the call's input):\n{entities}"
+_CALL_OBSERVATION_CHARS = 100
 
 
 @dataclass(frozen=True)
@@ -354,15 +356,31 @@ def surface_note(
     subject: str = "the user's message",
     *,
     fresh: list[str] | None = None,
+    brief: bool = False,
 ) -> str | None:
     """Return a note naming the taken entities of these matches, or None when none was taken.
 
     An observation whose hash is not in fresh was shown earlier, so the note names its hash instead of its text,
     and an entity with only such observations is left out.
-    None for fresh shows every observation.
+    None for fresh shows every observation. A brief note keeps one short observation per entity.
     """
     entities = _surfaced_lines([matches[key] for key in taken], None if fresh is None else set(fresh))
+    if brief:
+        return _CALL_NOTE.format(entities=_brief(entities)) if entities else None
     return _SURFACE_NOTE.format(subject=subject, entities=entities) if entities else None
+
+
+def _brief(entities: str) -> str:
+    """Keep each entity's header and its first observation, cut short."""
+    kept: list[str] = []
+    for line in entities.splitlines():
+        if not line.startswith("  - "):
+            kept.append(line)
+        elif not kept[-1].startswith("  - ") and len(line) > _CALL_OBSERVATION_CHARS:
+            kept.append(line[: _CALL_OBSERVATION_CHARS - 3] + "...")
+        elif not kept[-1].startswith("  - "):
+            kept.append(line)
+    return "\n".join(kept)
 
 
 def _surfaced_lines(rows: list[TriggerRow], fresh: set[str] | None) -> str:
