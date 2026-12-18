@@ -5,13 +5,18 @@
 
 ### Features
 
-* **ci:** add the retired commit scopes file ([#654](https://github.com/fayers-ai/memory/issues/654)) ([1acbad4](https://github.com/fayers-ai/memory/commit/1acbad4a0feb00c768aa99f0de57fa075cdabfa3))
+#### ci
+
+* add the retired commit scopes file ([#654](https://github.com/fayers-ai/memory/issues/654)) ([1acbad4](https://github.com/fayers-ai/memory/commit/1acbad4a0feb00c768aa99f0de57fa075cdabfa3))
 
 
 ### Bug Fixes
 
-* **hooks:** shorten the tool-call memory note and skip it for delegates ([#650](https://github.com/fayers-ai/memory/issues/650)) ([0494fa3](https://github.com/fayers-ai/memory/commit/0494fa345b8ef91705c4d002be8d2e2446bb8efd))
 * tell search results when observations were cut and how to read them ([#649](https://github.com/fayers-ai/memory/issues/649)) ([656e380](https://github.com/fayers-ai/memory/commit/656e3800daeceb984dc9249a1820e39ef8904742))
+
+#### hooks
+
+* shorten the tool-call memory note and skip it for delegates ([#650](https://github.com/fayers-ai/memory/issues/650)) ([0494fa3](https://github.com/fayers-ai/memory/commit/0494fa345b8ef91705c4d002be8d2e2446bb8efd))
 
 
 ### Miscellaneous Chores
