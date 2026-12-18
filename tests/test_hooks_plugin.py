@@ -2729,6 +2729,30 @@ class TestSurfaceRelevant:
         assert "Rebuild the visualiser." in first.notes[0]
         assert repeat is None or not any("task/visualise-rebuild" in note for note in repeat.notes)
 
+    def test_a_call_note_is_short_and_a_delegate_gets_none(
+        self, live_plugin: MemoryPlugin, surface_store: Storage
+    ) -> None:
+        surface_store.observations.add("proj", "task/visualise-rebuild", ["Second fact.", "y" * 400])
+        set_scope("t1", "proj")
+        params = {"command": "visualise rebuild"}
+        delegate = live_plugin.on_hook(
+            "PreToolUse",
+            task_id="t1",
+            tool_name="execute_command",
+            parameters=params,
+            agent_type="general-purpose",
+            agent_id="a1",
+        )
+        assert delegate is None or not delegate.notes
+        main = live_plugin.on_hook("PreToolUse", task_id="t1", tool_name="execute_command", parameters=params)
+        assert main is not None
+        note = main.notes[0]
+        assert "Rebuild the visualiser." in note
+        assert "Second fact." not in note
+        assert "y" * 150 not in note
+        assert "search_nodes(project, query)" not in note
+        assert len(note) < 300
+
     def test_a_tool_input_gets_no_note_even_with_the_removed_setting_in_the_config(
         self, live_plugin: MemoryPlugin, settings: Callable[..., None]
     ) -> None:

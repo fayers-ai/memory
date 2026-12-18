@@ -274,12 +274,12 @@ class MemoryPlugin(HooksPlugin):
         """Add a note naming the memories that match what the call acts on, each shown once per task."""
         task_id = str(kwargs.get("task_id", ""))
         text = action_text(kwargs)
-        if not text.strip():
+        if is_subagent(kwargs) or not text.strip():
             return result
         scope = _task_scope(task_id, _str_list(kwargs.get("workspace_roots", [])))
         matches = surface_matches(text, [scope, "global"])
         taken, fresh = take_surfaced(task_id, observation_hashes(matches), MAX_SURFACED)
-        if not (note := surface_note(matches, taken, "the call's input", fresh=fresh)):
+        if not (note := surface_note(matches, taken, fresh=fresh, brief=True)):
             return result
         result = result or HookResult()
         result.notes.append(note)
