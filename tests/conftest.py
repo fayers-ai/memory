@@ -108,7 +108,7 @@ def settings() -> Callable[..., None]:
 def _isolate_service_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Point the installed-service files at a per-test directory, so no test reads or stops the real service."""
     for module in (cli, config):
-        monkeypatch.setattr(module, "_LAUNCHD_PLIST", tmp_path / "service" / "com.mcp-memory.plist")
+        monkeypatch.setattr(module, "_launchd_plist", lambda: tmp_path / "service" / "com.mcp-memory.plist")
         monkeypatch.setattr(module, "_SYSTEMD_UNIT", tmp_path / "service" / "mcp-memory.service")
 
 

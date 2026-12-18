@@ -206,15 +206,20 @@ def load_settings() -> Settings:
 
 
 _LAUNCHD_LABEL = "com.mcp-memory"
-_LAUNCHD_PLIST = Path.home() / "Library" / "LaunchAgents" / f"{_LAUNCHD_LABEL}.plist"
 _SYSTEMD_UNIT = Path("/etc/systemd/system/mcp-memory.service")
 _PLIST_PORT_RE = re.compile(r"<key>MCP_MEMORY_PORT</key>\s*<string>(\d+)</string>")
 
 
+def _launchd_plist() -> Path:
+    """Return the launchd plist path under the current HOME."""
+    return Path.home() / "Library" / "LaunchAgents" / f"{_LAUNCHD_LABEL}.plist"
+
+
 def detect_service_port() -> str | None:
     """Return the port of an installed mcp-memory service, or None if none is installed."""
-    if _LAUNCHD_PLIST.exists():
-        match = _PLIST_PORT_RE.search(_LAUNCHD_PLIST.read_text(encoding="utf-8"))
+    plist = _launchd_plist()
+    if plist.exists():
+        match = _PLIST_PORT_RE.search(plist.read_text(encoding="utf-8"))
         if match:
             return match.group(1)
     if _SYSTEMD_UNIT.exists():

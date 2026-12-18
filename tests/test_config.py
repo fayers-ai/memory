@@ -117,21 +117,30 @@ class TestDetectServicePort:
     def test_reads_launchd_plist(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         plist = tmp_path / "com.mcp-memory.plist"
         plist.write_text("<key>MCP_MEMORY_PORT</key>\n<string>3000</string>", encoding="utf-8")
-        monkeypatch.setattr(config, "_LAUNCHD_PLIST", plist)
+        monkeypatch.setattr(config, "_launchd_plist", lambda: plist)
         monkeypatch.setattr(config, "_SYSTEMD_UNIT", tmp_path / "absent.service")
         assert config.detect_service_port() == "3000"
 
     def test_reads_systemd_unit(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         unit = tmp_path / "mcp-memory.service"
         unit.write_text("Environment=MCP_MEMORY_PORT=4200\n", encoding="utf-8")
-        monkeypatch.setattr(config, "_LAUNCHD_PLIST", tmp_path / "absent.plist")
+        monkeypatch.setattr(config, "_launchd_plist", lambda: tmp_path / "absent.plist")
         monkeypatch.setattr(config, "_SYSTEMD_UNIT", unit)
         assert config.detect_service_port() == "4200"
 
     def test_none_when_no_service(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setattr(config, "_LAUNCHD_PLIST", tmp_path / "absent.plist")
+        monkeypatch.setattr(config, "_launchd_plist", lambda: tmp_path / "absent.plist")
         monkeypatch.setattr(config, "_SYSTEMD_UNIT", tmp_path / "absent.service")
         assert config.detect_service_port() is None
+
+    def test_reads_the_plist_under_the_home_at_call_time(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        plist = tmp_path / "Library" / "LaunchAgents" / "com.mcp-memory.plist"
+        plist.parent.mkdir(parents=True)
+        plist.write_text("<key>MCP_MEMORY_PORT</key>\n<string>3100</string>", encoding="utf-8")
+        monkeypatch.undo()
+        monkeypatch.setattr(config, "_SYSTEMD_UNIT", tmp_path / "absent.service")
+        monkeypatch.setenv("HOME", str(tmp_path))
+        assert config.detect_service_port() == "3100"
 
 
 class TestSettingsFile:

@@ -37,9 +37,9 @@ from .commands.client_pass import run_client_pass
 from .commands.parser import build_parser
 from .config import (
     _LAUNCHD_LABEL,
-    _LAUNCHD_PLIST,
     _SYSTEMD_UNIT,
     LOG_NAME,
+    _launchd_plist,
     api_base,
     detect_service_port,
     get_backup_dir,
@@ -75,7 +75,13 @@ _TIMEOUT_EXIT_CODE = 124
 __all__ = ["Path", "argparse", "subprocess"]
 
 _LEGACY_AGENT_LABEL = "com.memory-agent"
-_LEGACY_AGENT_PLIST = Path.home() / "Library" / "LaunchAgents" / f"{_LEGACY_AGENT_LABEL}.plist"
+
+
+def _legacy_agent_plist() -> Path:
+    """Return the retired agent's launchd plist path under the current HOME."""
+    return Path.home() / "Library" / "LaunchAgents" / f"{_LEGACY_AGENT_LABEL}.plist"
+
+
 _LEGACY_AGENT_UNIT = Path("/etc/systemd/system/memory-agent.service")
 _LEGACY_AGENT_SERVERS = ("memory-agent", "memory_agent")
 _OWN_SERVER_URL_RE = re.compile(r"http://(?:localhost|127\.0\.0\.1):\d+/mcp(?![\w/.-])")
@@ -116,7 +122,7 @@ def _memory_spec(port: str, db_path: Path) -> _ServiceSpec:
         port=port,
         env=env,
         log_path=get_state_dir() / LOG_NAME,
-        plist_path=_LAUNCHD_PLIST,
+        plist_path=_launchd_plist(),
         systemd_unit=_SYSTEMD_UNIT,
     )
 
@@ -307,7 +313,7 @@ def _parse_systemd_kept_env(content: str) -> dict[str, str]:
 def _kept_env_files(system: str) -> tuple[Path, Path, Callable[[str], dict[str, str]]] | None:
     """Return the retired-agent file, the mcp-memory service file and the kept-env parser for a platform."""
     if system == "Darwin":
-        return _LEGACY_AGENT_PLIST, _LAUNCHD_PLIST, _parse_plist_kept_env
+        return _legacy_agent_plist(), _launchd_plist(), _parse_plist_kept_env
     if system == "Linux":
         return _LEGACY_AGENT_UNIT, _SYSTEMD_UNIT, _parse_systemd_kept_env
     return None
@@ -348,14 +354,14 @@ def _remove_legacy_agent_service() -> None:
     if load_settings().no_service:
         return
     system = platform.system()
-    if system == "Darwin" and _LEGACY_AGENT_PLIST.exists():
+    if system == "Darwin" and _legacy_agent_plist().exists():
         subprocess.run(
-            ["launchctl", "bootout", f"gui/{os.getuid()}", str(_LEGACY_AGENT_PLIST)],
+            ["launchctl", "bootout", f"gui/{os.getuid()}", str(_legacy_agent_plist())],
             capture_output=True,
             check=False,
         )
-        _LEGACY_AGENT_PLIST.unlink()
-        print(f"Removed retired memory-agent launchd service: {_LEGACY_AGENT_PLIST}")
+        _legacy_agent_plist().unlink()
+        print(f"Removed retired memory-agent launchd service: {_legacy_agent_plist()}")
     elif system == "Linux" and _LEGACY_AGENT_UNIT.exists():
         subprocess.run(["sudo", "systemctl", "disable", "--now", _LEGACY_AGENT_UNIT.name], check=False)
         subprocess.run(["sudo", "rm", str(_LEGACY_AGENT_UNIT)], check=True)
@@ -375,14 +381,14 @@ def _cmd_setup_service(args: argparse.Namespace) -> None:
 
 def _detect_service_db_path() -> str | None:
     """Read the configured DB path from an installed service config, if any."""
-    if _LAUNCHD_PLIST.exists():
-        return parse_db_path_from_plist(_LAUNCHD_PLIST.read_text(encoding="utf-8"))
+    if _launchd_plist().exists():
+        return parse_db_path_from_plist(_launchd_plist().read_text(encoding="utf-8"))
     return parse_db_path_from_systemd(_SYSTEMD_UNIT.read_text(encoding="utf-8")) if _SYSTEMD_UNIT.exists() else None
 
 
 def _stop_service() -> bool:
     """Stop the running service if installed. Returns True if a service was found. Exits if the stop fails."""
-    if platform.system() == "Darwin" and _LAUNCHD_PLIST.exists():
+    if platform.system() == "Darwin" and _launchd_plist().exists():
         stop, loaded = (["launchctl", verb, f"gui/{os.getuid()}/{_LAUNCHD_LABEL}"] for verb in ("bootout", "print"))
     elif platform.system() == "Linux" and _SYSTEMD_UNIT.exists():
         sudo = [] if os.geteuid() == 0 else ["sudo"] if sys.stdin.isatty() else ["sudo", "-n"]
@@ -400,8 +406,8 @@ def _remove_service() -> bool:
     if not _stop_service():
         return False
     if platform.system() == "Darwin":
-        _LAUNCHD_PLIST.unlink()
-        print(f"Removed launchd service: {_LAUNCHD_PLIST}")
+        _launchd_plist().unlink()
+        print(f"Removed launchd service: {_launchd_plist()}")
     else:
         subprocess.run(["sudo", "systemctl", "disable", _SYSTEMD_UNIT.name], check=False)
         subprocess.run(["sudo", "rm", str(_SYSTEMD_UNIT)], check=True)
@@ -412,7 +418,7 @@ def _remove_service() -> bool:
 
 def _cmd_restart() -> None:
     """Restart the running mcp-memory service, or report that none is installed."""
-    if platform.system() == "Darwin" and _LAUNCHD_PLIST.exists():
+    if platform.system() == "Darwin" and _launchd_plist().exists():
         returncode = subprocess.run(
             ["launchctl", "kickstart", "-k", f"gui/{os.getuid()}/{_LAUNCHD_LABEL}"], check=False
         ).returncode

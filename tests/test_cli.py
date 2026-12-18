@@ -33,6 +33,15 @@ def _eval_since_help() -> str:
     return str(action.help)
 
 
+class TestServiceFilesFollowTheCallerHome:
+    def test_retired_agent_plist_is_under_the_home_at_call_time(
+        self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.undo()
+        monkeypatch.setenv("HOME", str(tmp_path))
+        assert cli._legacy_agent_plist() == tmp_path / "Library" / "LaunchAgents" / "com.memory-agent.plist"
+
+
 class TestVersion:
     def test_prints_the_installed_version(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -83,7 +92,7 @@ class TestEvalSinceHelp:
 
 class TestSetupServiceDispatch:
     def test_uses_memory_spec(self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", tmp_path / "absent.plist")
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: tmp_path / "absent.plist")
         monkeypatch.setattr(cli, "_SYSTEMD_UNIT", tmp_path / "absent.service")
         captured: dict[str, cli._ServiceSpec] = {}
         monkeypatch.setattr(cli, "_setup_service_from_spec", lambda spec: captured.update(spec=spec))
@@ -107,10 +116,10 @@ class TestNoService:
         request: pytest.FixtureRequest,
         settings: Callable[..., None],
     ) -> None:
-        for name in ("_LAUNCHD_PLIST", "_SYSTEMD_UNIT", "_LEGACY_AGENT_PLIST", "_LEGACY_AGENT_UNIT"):
+        for name in ("_launchd_plist", "_SYSTEMD_UNIT", "_legacy_agent_plist", "_LEGACY_AGENT_UNIT"):
             path = tmp_path / name
             path.write_text("[Service]\nEnvironment=MCP_DREAM_ENABLED=true\n")
-            monkeypatch.setattr(cli, name, path)
+            monkeypatch.setattr(cli, name, (lambda path=path: path) if name.endswith("_plist") else path)
         if request.param == "file":
             settings(no_service=True)
         else:
@@ -127,7 +136,7 @@ class TestNoService:
         cli.main()
 
         assert "no_service" in capsys.readouterr().err
-        assert cli._LEGACY_AGENT_PLIST.exists()
+        assert cli._legacy_agent_plist().exists()
         assert cli._LEGACY_AGENT_UNIT.exists()
 
     @pytest.mark.parametrize("system", ["Darwin", "Linux"])
@@ -138,7 +147,7 @@ class TestNoService:
 
         cli.main()
 
-        assert cli._LEGACY_AGENT_PLIST.exists()
+        assert cli._legacy_agent_plist().exists()
         assert cli._LEGACY_AGENT_UNIT.exists()
 
 
@@ -147,9 +156,9 @@ class TestSetupServiceKeepsInstalledEnv:
     def _isolate(self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch) -> None:
         for name in [k for k in os.environ if k in cli._TELEMETRY_OPT_OUT_ENV]:
             monkeypatch.delenv(name)
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", tmp_path / "com.mcp-memory.plist")
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: tmp_path / "com.mcp-memory.plist")
         monkeypatch.setattr(cli, "_SYSTEMD_UNIT", tmp_path / "mcp-memory.service")
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST", tmp_path / "com.memory-agent.plist")
+        monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: tmp_path / "com.memory-agent.plist")
         monkeypatch.setattr(cli, "_LEGACY_AGENT_UNIT", tmp_path / "memory-agent.service")
         monkeypatch.setattr(cli, "_remove_legacy_agent_service", lambda: None)
 
@@ -160,7 +169,7 @@ class TestSetupServiceKeepsInstalledEnv:
         monkeypatch.setattr(cli.platform, "system", lambda: system)
         if installed is not None:
             darwin = system == "Darwin"
-            path = cli._LAUNCHD_PLIST if darwin else cli._SYSTEMD_UNIT
+            path = cli._launchd_plist() if darwin else cli._SYSTEMD_UNIT
             render = cli._render_plist if darwin else functools.partial(cli._render_systemd, user="u")
             path.write_text(render(_agent_spec(installed), binary="/bin/mcp-memory"))
         captured: dict[str, cli._ServiceSpec] = {}
@@ -182,7 +191,7 @@ class TestSetupServiceKeepsInstalledEnv:
         assert config.get_dream_idle_seconds() == 900.0
 
         render = cli._render_plist if system == "Darwin" else functools.partial(cli._render_systemd, user="u")
-        (cli._LAUNCHD_PLIST if system == "Darwin" else cli._SYSTEMD_UNIT).write_text(render(spec, binary="/bin/m"))
+        (cli._launchd_plist() if system == "Darwin" else cli._SYSTEMD_UNIT).write_text(render(spec, binary="/bin/m"))
         assert self._setup(monkeypatch, system).env == spec.env
 
     @pytest.mark.parametrize("system", ["Darwin", "Linux"])
@@ -280,7 +289,7 @@ class TestRemoveLegacyAgentService:
     ) -> None:
         plist = tmp_path / "com.memory-agent.plist"
         plist.write_text("<plist/>")
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST", plist)
+        monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: plist)
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         calls: list[list[str]] = []
         monkeypatch.setattr(cli.subprocess, "run", lambda cmd, **_kw: calls.append(cmd))
@@ -306,7 +315,7 @@ class TestRemoveLegacyAgentService:
     def test_does_nothing_when_no_legacy_service_is_installed(
         self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST", tmp_path / "missing.plist")
+        monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: tmp_path / "missing.plist")
         monkeypatch.setattr(cli, "_LEGACY_AGENT_UNIT", tmp_path / "missing.service")
         calls: list[list[str]] = []
         monkeypatch.setattr(cli.subprocess, "run", lambda cmd, **_kw: calls.append(cmd))
@@ -329,8 +338,14 @@ class TestRetiredAgentDreamEnvMigration:
         legacy.write_text(render(_agent_spec(legacy_env), binary="/bin/memory-agent"))
         main.write_text(render(_agent_spec({"MCP_DREAM_IDLE_SECONDS": "60"}), binary="/bin/mcp-memory"))
         before = main.read_bytes()
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST" if darwin else "_LEGACY_AGENT_UNIT", legacy)
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST" if darwin else "_SYSTEMD_UNIT", main)
+        if darwin:
+            monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: legacy)
+        else:
+            monkeypatch.setattr(cli, "_LEGACY_AGENT_UNIT", legacy)
+        if darwin:
+            monkeypatch.setattr(cli, "_launchd_plist", lambda: main)
+        else:
+            monkeypatch.setattr(cli, "_SYSTEMD_UNIT", main)
         monkeypatch.setattr(cli.platform, "system", lambda: system)
 
         cli._adopt_env_settings()
@@ -351,8 +366,14 @@ class TestRetiredAgentDreamEnvMigration:
         legacy.write_text(render(_agent_spec(legacy_env), binary="/bin/memory-agent"))
         main.write_text(render(cli._memory_spec("3000", tmp_path / "m.db"), binary="/bin/mcp-memory"))
         before = main.read_bytes()
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST" if darwin else "_LEGACY_AGENT_UNIT", legacy)
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST" if darwin else "_SYSTEMD_UNIT", main)
+        if darwin:
+            monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: legacy)
+        else:
+            monkeypatch.setattr(cli, "_LEGACY_AGENT_UNIT", legacy)
+        if darwin:
+            monkeypatch.setattr(cli, "_launchd_plist", lambda: main)
+        else:
+            monkeypatch.setattr(cli, "_SYSTEMD_UNIT", main)
         monkeypatch.setattr(cli.platform, "system", lambda: system)
         calls: list[list[str]] = []
         monkeypatch.setattr(cli.subprocess, "run", lambda cmd, **_kw: calls.append(cmd))
@@ -420,7 +441,7 @@ class TestTeardown:
         monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
         monkeypatch.delenv("OPENCODE_CONFIG_DIR", raising=False)
         monkeypatch.delenv("WSL_DISTRO_NAME", raising=False)
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", tmp_path / "com.mcp-memory.plist")
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: tmp_path / "com.mcp-memory.plist")
         monkeypatch.setattr(cli, "_SYSTEMD_UNIT", tmp_path / "mcp-memory.service")
         monkeypatch.setattr(cli.platform, "system", lambda: "Linux")
         monkeypatch.setattr(cli.shutil, "which", lambda _name: None)
@@ -726,7 +747,7 @@ class TestInstallOpencode:
         servers = {"memory": {"type": "remote", "url": "http://custom/mcp"}}
         (config_dir / name).write_text(json.dumps({"mcp": {"servers": servers} if native else servers}))
         before = {p.name: p.read_bytes() for p in config_dir.iterdir()}
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST", config_dir / "absent.plist")
+        monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: config_dir / "absent.plist")
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         monkeypatch.setattr(cli.subprocess, "run", lambda *_a, **_kw: None)
 
@@ -748,7 +769,7 @@ class TestInstallOpencode:
     ) -> None:
         monkeypatch.delenv("OPENCODE_CONFIG_DIR", raising=False)
         monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST", tmp_path / "absent.plist")
+        monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: tmp_path / "absent.plist")
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         monkeypatch.setattr(cli.subprocess, "run", lambda *_a, **_kw: None)
         monkeypatch.setattr(cli, "resolve_port", lambda: "8000")
@@ -765,7 +786,7 @@ class TestInstallRemovesRetiredAgentService:
     ) -> None:
         plist = tmp_path / "com.memory-agent.plist"
         plist.write_text("<plist/>")
-        monkeypatch.setattr(cli, "_LEGACY_AGENT_PLIST", plist)
+        monkeypatch.setattr(cli, "_legacy_agent_plist", lambda: plist)
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         monkeypatch.setattr(cli.subprocess, "run", lambda *_a, **_kw: None)
         monkeypatch.setenv("PI_CODING_AGENT_DIR", str(tmp_path))
@@ -1200,7 +1221,7 @@ class TestSetupLaunchd:
         self, tmp_path: cli.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         plist = tmp_path / "com.mcp-memory.plist"
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", plist)
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: plist)
         calls: list[list[str]] = []
 
         def fake_run(cmd: list[str], **_kw: object) -> object:
@@ -1697,7 +1718,7 @@ class TestCmdRestart:
     ) -> None:
         plist = tmp_path / "com.mcp-memory.plist"
         plist.write_text("", encoding="utf-8")
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", plist)
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: plist)
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         calls: list[list[str]] = []
 
@@ -1806,7 +1827,7 @@ class TestCmdRestart:
         monkeypatch: pytest.MonkeyPatch,
         capsys: pytest.CaptureFixture[str],
     ) -> None:
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", tmp_path / "absent.plist")
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: tmp_path / "absent.plist")
         monkeypatch.setattr(cli, "_SYSTEMD_UNIT", tmp_path / "absent.service")
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
 
@@ -1819,7 +1840,7 @@ class TestCmdRestart:
     ) -> None:
         plist = tmp_path / "com.mcp-memory.plist"
         plist.write_text("", encoding="utf-8")
-        monkeypatch.setattr(cli, "_LAUNCHD_PLIST", plist)
+        monkeypatch.setattr(cli, "_launchd_plist", lambda: plist)
         monkeypatch.setattr(cli.platform, "system", lambda: "Darwin")
         monkeypatch.setattr(cli.subprocess, "run", lambda *_a, **_kw: type("R", (), {"returncode": 3})())
 

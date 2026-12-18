@@ -18,16 +18,16 @@ class GitReader:
     """
 
     def __init__(self, timeout: float, *, strict: bool = False) -> None:
-        self._git = shutil.which("git")
         self._timeout = timeout
         self._strict = strict
 
     def __call__(self, directory: Path | str, *args: str, stdin: str | None = None) -> str:
-        if self._git is None:
+        git = shutil.which("git")
+        if git is None:
             return ""
         try:
             run = subprocess.run(
-                [self._git, *args],
+                [git, *args],
                 check=False,
                 cwd=directory,
                 input=stdin,
