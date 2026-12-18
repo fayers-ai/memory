@@ -37,6 +37,7 @@ State files and the server log are in `$XDG_STATE_HOME/mcp-memory` (default `~/.
 | `max_observation_chars` | Per-entity observation character budget for reads, highest-voted first. Negative means unlimited. `0` keeps only the highest-voted observation and notes that the rest were left out. An entity with cut observations carries `omitted` (the count) and `omitted_note`. To read them all, repeat the read with `max_observation_chars: -1`, for example `search_nodes(project, query, max_observation_chars=-1)` |
 | `dedupe_turns` | Tool calls for which a read shows observations it already returned in the same context window as hashes in `seen`. `0` disables |
 | `strict_policy` | Reject project-scoped `user-preferences` and direct `task -> project` relations |
+| `surface_call_note` | Hook plugin: add a note of the memories that match a tool call to its result. On by default. `false` turns it off |
 | `sweep_interval_seconds` | How often the maintenance sweep runs. It also runs once at startup |
 | `archive_enabled` | Sweep: archive resolved entities left untouched for a long time, unless they were surfaced and then acted on. It never archives a planned `task/` |
 | `gc_enabled` | Sweep: soft-delete strongly downvoted orphan entities with no live incoming relation |

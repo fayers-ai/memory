@@ -70,6 +70,7 @@ _FILE_SETTINGS = [
     ("get_archive_enabled", "archive_enabled", True, False),
     ("get_gc_enabled", "gc_enabled", False, True),
     ("get_strict_policy_enabled", "strict_policy", False, True),
+    ("get_surface_call_note_enabled", "surface_call_note", True, False),
 ]
 
 

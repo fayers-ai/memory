@@ -13,6 +13,7 @@ from cline_hooks.plugins.startup_blocks import StartupBlock
 
 from mcp_memory.config import (
     get_dream_heavy_enabled as get_dream_heavy_enabled,
+    get_surface_call_note_enabled,
 )
 from mcp_memory.hooks.memory_args import parse_mcp_arguments as _parse_mcp_arguments  # ruff: ignore[unused-import]
 from mcp_memory.hooks.plugin_parts.constants import (
@@ -274,7 +275,7 @@ class MemoryPlugin(HooksPlugin):
         """Add a note naming the memories that match what the call acts on, each shown once per task."""
         task_id = str(kwargs.get("task_id", ""))
         text = action_text(kwargs)
-        if is_subagent(kwargs) or not text.strip():
+        if is_subagent(kwargs) or not text.strip() or not get_surface_call_note_enabled():
             return result
         scope = _task_scope(task_id, _str_list(kwargs.get("workspace_roots", [])))
         matches = surface_matches(text, [scope, "global"])

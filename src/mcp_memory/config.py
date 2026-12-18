@@ -118,6 +118,9 @@ class Settings(BaseSettings):
     strict_policy: bool = Field(
         default=False, description="Reject project-scoped user-preferences and direct task -> project relations"
     )
+    surface_call_note: bool = Field(
+        default=True, description="Hook plugin: add a note of matching memories to tool calls. False turns it off"
+    )
     sweep_interval_seconds: float = Field(default=43200, description="How often the maintenance sweep runs")
     archive_enabled: bool = Field(
         default=True, description="Sweep: archive resolved entities left untouched for a long time"
@@ -523,6 +526,11 @@ def get_gc_enabled() -> bool:
     the sole path to permanent removal.
     """
     return load_settings().gc_enabled
+
+
+def get_surface_call_note_enabled() -> bool:
+    """Return whether the hook plugin adds the RELEVANT MEMORY note to tool calls."""
+    return load_settings().surface_call_note
 
 
 def get_strict_policy_enabled() -> bool:
