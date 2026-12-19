@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/fayers-ai/memory/compare/v0.17.0...v0.17.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* resolve the caller's HOME and PATH when used, not at import ([#659](https://github.com/fayers-ai/memory/issues/659)) ([d637411](https://github.com/fayers-ai/memory/commit/d6374113576e25e6a82c762f357c1fae2953597c))
+
 ## [0.17.0](https://github.com/fayers-ai/memory/compare/v0.16.0...v0.17.0) (2026-12-18)
 
 
