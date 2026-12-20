@@ -5,13 +5,17 @@
 
 ### Features
 
-* **create_entities:** suggest features by keyword for a missing relation target ([#666](https://github.com/fayers-ai/memory/issues/666)) ([49e61b5](https://github.com/fayers-ai/memory/commit/49e61b52a89164bd16b5b1be5421e6135805d97c))
+#### create_entities
+
+* suggest features by keyword for a missing relation target ([#666](https://github.com/fayers-ai/memory/issues/666)) ([49e61b5](https://github.com/fayers-ai/memory/commit/49e61b52a89164bd16b5b1be5421e6135805d97c))
 
 
 ### Miscellaneous Chores
 
-* **deps:** update all non-major dependencies ([#663](https://github.com/fayers-ai/memory/issues/663)) ([76245bb](https://github.com/fayers-ai/memory/commit/76245bb082d44ce6769dc7677427fd28e69e19a4))
-* **deps:** update all non-major dependencies ([#668](https://github.com/fayers-ai/memory/issues/668)) ([b653b64](https://github.com/fayers-ai/memory/commit/b653b6411d45e3eefd7e24abd2968acce27556e9))
+#### deps
+
+* update all non-major dependencies ([#663](https://github.com/fayers-ai/memory/issues/663)) ([76245bb](https://github.com/fayers-ai/memory/commit/76245bb082d44ce6769dc7677427fd28e69e19a4))
+* update all non-major dependencies ([#668](https://github.com/fayers-ai/memory/issues/668)) ([b653b64](https://github.com/fayers-ai/memory/commit/b653b6411d45e3eefd7e24abd2968acce27556e9))
 
 ## [0.17.1](https://github.com/fayers-ai/memory/compare/v0.17.0...v0.17.1) (2026-12-19)
 
