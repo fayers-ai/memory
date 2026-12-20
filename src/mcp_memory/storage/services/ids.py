@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -104,10 +105,42 @@ def entity_not_found(
     search = "" if deleted else "run search_nodes (include_archived=true) with keywords from the name."
     if search and label == "Entity":
         search += " To make a new entity, use create_entities."
+    if not deleted and label == "Target entity":
+        ranked = _feature_keyword_matches(connection, name, project, project_id)
+        if ranked:
+            suggestions = [n for n in suggestions if n not in ranked]
+            message += ". Features sharing a keyword with it: " + ", ".join(repr(n) for n in ranked)
     if not suggestions:
         return ValueError(f"{message}. {search.capitalize()}" if search else message)
     did_you_mean = f"{message}. Did you mean: {', '.join(repr(n) for n in suggestions)}?"
     return ValueError(f"{did_you_mean} Else {search}" if search else did_you_mean)
+
+
+def _words(text: str, skip: set[str]) -> set[str]:
+    return {word for word in re.split(r"[^a-z0-9]+", text.lower()) if word and word not in skip}
+
+
+def _feature_keyword_matches(connection: Connection, name: str, project: str, project_id: int) -> list[str]:
+    """Return up to three of the project's features that share a keyword with a missing ``feature/`` name, best first.
+
+    The words of the project name and the ``feature`` prefix are ignored, as every feature name holds them.
+    """
+    if not name.startswith("feature/"):
+        return []
+    skip = {"feature"} | _words(project, set())
+    wanted = _words(name, skip)
+    if not wanted:
+        return []
+    scored = []
+    for row in connection.query_all(
+        "SELECT name FROM entities WHERE project_id = ? AND deleted_at IS NULL AND name LIKE 'feature/%' ORDER BY name",
+        (project_id,),
+    ):
+        feature = str(row["name"])
+        shared = len(wanted & _words(feature, skip))
+        if shared:
+            scored.append((-shared, feature))
+    return [feature for _, feature in sorted(scored)[:_MAX_SUGGESTIONS]]
 
 
 def exists_elsewhere_hint(
