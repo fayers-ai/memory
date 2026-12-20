@@ -250,7 +250,7 @@ jobs:
     uses: fayers-ai/ci/.github/workflows/upgrade-smoke.yml@main
     with:
       repo: mcp-memory
-      macos-test: playwright-install test js-test
+      macos-test: test-platform
       macos-paths: |
         src/**
         scripts/**

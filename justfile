@@ -53,6 +53,10 @@ naming-check-final:
 test *args:
     {{uv_run}} pytest {{ if args =~ '--pdb' { "-p no:xdist" } else { "-n " + test_cores + " --dist worksteal" } }} {{args}}
 
+# Only the tests marked platform, which call real OS behaviour that differs by platform. The macOS smoke job runs this.
+test-platform:
+    just sibling_llm_prompts={{sibling_llm_prompts}} test -m platform
+
 playwright-install:
     {{uv_run}} playwright install chromium
 

@@ -124,6 +124,9 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "platform: calls the real OS behaviour that differs by platform (file locks, file system case rules, SQLite files). The macOS CI job runs only these, so mark each new test of this kind.",
+]
 
 [tool.coverage.run]
 relative_files = true
