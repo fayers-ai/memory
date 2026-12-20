@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 
 class _Newcomer(Frontend):
     name = "newcomer"
+    display_name = "Newcomer"
+    rules_label = "Newcomer rules"
     base_path = ".newcomer"
     mcp_config: ClassVar[McpConfig | None] = McpConfig("mcp.json", FileFormat.JSON, ("servers",))
 
