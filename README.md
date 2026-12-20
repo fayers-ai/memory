@@ -83,7 +83,7 @@
 | src/mcp\_memory/tool\_paths.py                       |       26 |        0 |    100% |           |
 | src/mcp\_memory/tool\_schema.py                      |       44 |        1 |     98% |        86 |
 | src/mcp\_memory/usage/\_\_init\_\_.py                |        0 |        0 |    100% |           |
-| src/mcp\_memory/usage/eval.py                        |      135 |        0 |    100% |           |
+| src/mcp\_memory/usage/eval.py                        |      135 |        1 |     99% |       292 |
 | src/mcp\_memory/usage/metrics.py                     |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                     |       12 |        0 |    100% |           |
@@ -140,12 +140,14 @@
 | tests/hooks/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
 | tests/hooks/test\_scope\_paths.py                    |       39 |        0 |    100% |           |
 | tests/hooks/test\_wrong\_scope.py                    |       52 |        0 |    100% |           |
+| tests/marker/\_\_init\_\_.py                         |        0 |        0 |    100% |           |
+| tests/marker/test\_platform.py                       |        8 |        0 |    100% |           |
 | tests/naming\_check.py                               |      105 |      105 |      0% |    12-162 |
 | tests/service/\_\_init\_\_.py                        |        0 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                |       21 |        0 |    100% |           |
 | tests/test\_activity.py                              |      157 |        0 |    100% |           |
 | tests/test\_api\_client.py                           |       92 |        0 |    100% |           |
-| tests/test\_atomic\_write.py                         |       14 |        1 |     93% |        21 |
+| tests/test\_atomic\_write.py                         |       15 |        1 |     93% |        22 |
 | tests/test\_audit.py                                 |      404 |        0 |    100% |           |
 | tests/test\_backup.py                                |      141 |        0 |    100% |           |
 | tests/test\_cli.py                                   |     1215 |        1 |     99% |      1753 |
@@ -161,12 +163,12 @@
 | tests/test\_metrics.py                               |      184 |        0 |    100% |           |
 | tests/test\_models.py                                |       13 |        0 |    100% |           |
 | tests/test\_nudge\_count.py                          |       12 |        0 |    100% |           |
-| tests/test\_path\_resolver.py                        |       41 |        2 |     95% |     56-57 |
+| tests/test\_path\_resolver.py                        |       43 |        2 |     95% |     57-58 |
 | tests/test\_payload.py                               |       69 |        0 |    100% |           |
 | tests/test\_plan\_apply.py                           |      361 |        0 |    100% |           |
 | tests/test\_provenance\_backfill.py                  |       39 |        0 |    100% |           |
 | tests/test\_recall.py                                |       65 |        0 |    100% |           |
-| tests/test\_relocate.py                              |      279 |        0 |    100% |           |
+| tests/test\_relocate.py                              |      281 |        0 |    100% |           |
 | tests/test\_review\_tracker.py                       |       44 |        0 |    100% |           |
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
 | tests/test\_search\_ranking.py                       |        7 |        0 |    100% |           |
@@ -186,7 +188,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **23180** |  **580** | **97%** |           |
+| **TOTAL**                                            | **23193** |  **581** | **97%** |           |
 
 
 ## Setup coverage badge
