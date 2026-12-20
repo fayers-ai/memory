@@ -86,6 +86,27 @@ class TestValidationUnchanged:
         assert "in the same create_entities call" in error
         assert "type prefix" in error
 
+    def test_a_missing_feature_target_lists_features_sharing_a_keyword(self) -> None:
+        feature = {"name": "feature/p/pi-hooks", "entityType": "feature", "observations": ["a"]}
+        feature["relations"] = [{"target": "project/p", "type": "part-of"}]
+        server.create_entities("p", [feature])
+        entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
+        entity["relations"] = [{"target": "feature/p/extensions-for-pi", "type": "relates-to"}]
+        error = server.create_entities("p", [entity]).content[0].text
+        assert "Features sharing a keyword with it: 'feature/p/pi-hooks'" in error
+
+    def test_a_feature_matching_more_keywords_is_ranked_and_not_left_in_the_spelling_list(self) -> None:
+        for name in ("pi-tool-use", "guides-for-pi-and-extensions"):
+            feature = {"name": f"feature/p/{name}", "entityType": "feature", "observations": ["a"]}
+            feature["relations"] = [{"target": "project/p", "type": "part-of"}]
+            server.create_entities("p", [feature])
+        entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
+        entity["relations"] = [{"target": "feature/p/pi-extensions", "type": "relates-to"}]
+        error = server.create_entities("p", [entity]).content[0].text
+        ranked = "'feature/p/guides-for-pi-and-extensions', 'feature/p/pi-tool-use'"
+        assert f"Features sharing a keyword with it: {ranked}" in error
+        assert error.count("guides-for-pi-and-extensions") == 1
+
     def test_a_missing_relation_target_in_another_project_says_to_create_it_there(self) -> None:
         entity = {"name": "pattern/x", "entityType": "pattern", "observations": ["a"]}
         entity["relations"] = [{"target": "feature/q/missing", "type": "relates-to", "target_project": "q"}]
