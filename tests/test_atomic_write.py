@@ -9,6 +9,7 @@ import pytest
 from mcp_memory.util.atomic_write import locked
 
 
+@pytest.mark.platform
 def test_lock_file_is_private_and_a_linked_lock_path_is_refused(tmp_path: Path) -> None:
     lock_path = tmp_path / "state" / "x.lock"
     with locked(lock_path):

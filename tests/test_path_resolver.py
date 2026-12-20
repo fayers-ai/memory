@@ -51,11 +51,13 @@ class TestMatchProjectForPath:
         mappings = [("platform", normalize_path("/a/b"))]
         assert match_project_for_path("/a/b/src/foo.py", mappings) == "platform"
 
+    @pytest.mark.platform
     @pytest.mark.skipif(sys.platform not in {"darwin", "win32"}, reason="case-insensitive FS only")
     def test_case_insensitive_match_on_case_insensitive_fs(self) -> None:
         mappings = [("platform", normalize_path("/Users/X/Work"))]
         assert match_project_for_path("/users/x/work/proj", mappings) == "platform"
 
+    @pytest.mark.platform
     @pytest.mark.skipif(sys.platform in {"darwin", "win32"}, reason="case-sensitive FS only")
     def test_case_sensitive_no_match_on_linux(self) -> None:
         mappings = [("platform", normalize_path("/srv/Work"))]

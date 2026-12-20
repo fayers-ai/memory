@@ -113,6 +113,7 @@ class TestRelocateDb:
         open_writable(dst).connection.close()
         assert relocate_db(src, dst) == 2
 
+    @pytest.mark.platform
     def test_survives_open_connection_on_source(self, tmp_path: Path) -> None:
         src = tmp_path / "src.db"
         _make_db(src, 2)
@@ -127,6 +128,7 @@ class TestRelocateDb:
         assert moved == 2
         assert open_writable(tmp_path / "dst.db").projects.names() == ["proj"]
 
+    @pytest.mark.platform
     def test_moves_wal_sidecars_when_present(self, tmp_path: Path) -> None:
         src = tmp_path / "src.db"
         _make_db(src, 1)
