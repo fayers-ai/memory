@@ -37,14 +37,15 @@ _BLAMED_COMMIT = re.compile(r"^([0-9a-f]{40,64}) \d+ \d+", re.MULTILINE)
 _SEARCH_BLOCK = re.compile(r"------- SEARCH\n(.*?)\n=======", re.DOTALL)
 _SURFACE_CANDIDATES = 10
 _HASH_CHARS = 8
-_MEMBER = r"(?:\.\s*[A-Za-z_$][\w$]*|\[\s*['\"`][\w$]+['\"`]\s*\])"
-_CODEMODE_CALL = re.compile(rf"\btools\s*\.\s*[A-Za-z_$][\w$]*\s*(?:{_MEMBER}\s*)?\(")
+_MEMBER = r"(?:\.\s*[A-Za-z_$][\w$]*|\[\s*['\"`][\w$-]+['\"`]\s*\])"
+_CODEMODE_CALL = re.compile(rf"\btools\s*{_MEMBER}\s*(?:{_MEMBER}\s*)?\(")
 _TOOL_NAME = re.compile(
-    r"\btools\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$]+)['\"`]\s*\])"
-    r"(?:\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$]+)['\"`]\s*\]))?"
+    r"\btools\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$-]+)['\"`]\s*\])"
+    r"(?:\s*(?:\.\s*([A-Za-z_$][\w$]*)|\[\s*['\"`]([\w$-]+)['\"`]\s*\]))?"
 )
 _TOOLS_DESTRUCTURE = re.compile(r"\{([^{}]*)\}\s*=\s*tools\b")
 _QUOTES = "'\"`"
+_STRING = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`", re.DOTALL)
 _RECALL_BLOCK = (
     "RECALLED MEMORY: this call matches a recall trigger. Check the call against these observations,"
     " then run it again if it still holds. The repeat call runs:\n{observations}"
@@ -156,10 +157,15 @@ def _empty_strings(code: str) -> str:
 def _codemode_calls(code: str) -> str:
     """Return a codemode script's `tools.<name>(...)` call sites, one per line, without the rest of its code.
 
-    Each string literal is emptied first, so text a script only passes as data matches nothing.
+    A call named inside a string literal is no call site. Each string literal in a call's arguments is emptied,
+    so text a script only passes as data matches nothing.
     """
-    code = _empty_strings(code)
-    return "\n".join(code[call.start() : _call_end(code, call.end())] for call in _CODEMODE_CALL.finditer(code))
+    strings = [string.span() for string in _STRING.finditer(code)]
+    return "\n".join(
+        code[call.start() : call.end()] + _empty_strings(code[call.end() : _call_end(code, call.end())])
+        for call in _CODEMODE_CALL.finditer(code)
+        if not any(start < call.start() < end for start, end in strings)
+    )
 
 
 def _joined_tool_name(match: re.Match[str]) -> str:
