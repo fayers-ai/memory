@@ -36,7 +36,7 @@
 | src/mcp\_memory/hooks/plugin\_parts/notes.py         |       73 |        1 |     99% |        71 |
 | src/mcp\_memory/hooks/plugin\_parts/projects.py      |       52 |        1 |     98% |        98 |
 | src/mcp\_memory/hooks/plugin\_parts/tool\_kinds.py   |      129 |        4 |     97% |166, 168, 219-220 |
-| src/mcp\_memory/hooks/recall.py                      |      272 |        7 |     97% |127, 145, 207, 227, 232, 297, 380 |
+| src/mcp\_memory/hooks/recall.py                      |      273 |        7 |     97% |128, 146, 213, 233, 238, 303, 386 |
 | src/mcp\_memory/hooks/review\_tracker.py             |       33 |        0 |    100% |           |
 | src/mcp\_memory/hooks/scope.py                       |       44 |        1 |     98% |        17 |
 | src/mcp\_memory/hooks/tracker.py                     |      199 |        0 |    100% |           |
@@ -159,7 +159,7 @@
 | tests/test\_dream\_status.py                         |      262 |        0 |    100% |           |
 | tests/test\_export\_import.py                        |      369 |        0 |    100% |           |
 | tests/test\_git\_read.py                             |       24 |        0 |    100% |           |
-| tests/test\_hooks\_plugin.py                         |     1496 |       66 |     96% |1989-1994, 1999-2002, 2007-2015, 2026-2029, 2058-2061, 2103-2106, 2110-2113, 2117-2121, 2125-2127, 2132-2134, 2139-2144, 2148-2149, 2153-2155, 2160-2168 |
+| tests/test\_hooks\_plugin.py                         |     1489 |       66 |     96% |1977-1982, 1987-1990, 1995-2003, 2014-2017, 2046-2049, 2091-2094, 2098-2101, 2105-2109, 2113-2115, 2120-2122, 2127-2132, 2136-2137, 2141-2143, 2148-2156 |
 | tests/test\_metrics.py                               |      184 |        0 |    100% |           |
 | tests/test\_models.py                                |       13 |        0 |    100% |           |
 | tests/test\_nudge\_count.py                          |       12 |        0 |    100% |           |
@@ -167,7 +167,7 @@
 | tests/test\_payload.py                               |       69 |        0 |    100% |           |
 | tests/test\_plan\_apply.py                           |      361 |        0 |    100% |           |
 | tests/test\_provenance\_backfill.py                  |       39 |        0 |    100% |           |
-| tests/test\_recall.py                                |       65 |        0 |    100% |           |
+| tests/test\_recall.py                                |       72 |        0 |    100% |           |
 | tests/test\_relocate.py                              |      281 |        0 |    100% |           |
 | tests/test\_review\_tracker.py                       |       44 |        0 |    100% |           |
 | tests/test\_search\_plan.py                          |       10 |        0 |    100% |           |
@@ -188,7 +188,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **23193** |  **580** | **97%** |           |
+| **TOTAL**                                            | **23194** |  **580** | **97%** |           |
 
 
 ## Setup coverage badge
