@@ -9,7 +9,7 @@ from cline_hooks.core.protocol import get_protocol
 from cline_hooks.core.vocabulary import (
     CanonicalHook,
 )
-from cline_hooks.plugins.startup_blocks import StartupBlock
+from cline_hooks.plugin_api import StartupBlock
 
 from mcp_memory.config import (
     get_dream_heavy_enabled as get_dream_heavy_enabled,

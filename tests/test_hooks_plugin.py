@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Iterator
 from contextlib import AbstractContextManager
-from dataclasses import replace
 from datetime import UTC, datetime
 import json
 from pathlib import Path
@@ -19,12 +18,11 @@ import pytest
 
 pytest.importorskip("cline_hooks")
 
-from cline_hooks.core.plugin import HooksPlugin, collect_hook_results, hookimpl, load_plugins, plugins_override
+from cline_hooks.core.plugin import HooksPlugin, hookimpl, plugins_override
 from cline_hooks.core.state import PluginStateStore, set_hook_context
 from cline_hooks.core.vocabulary import BOOKKEEPING_TOOLS, FILE_EDIT_TOOLS, MESSAGE_TOOLS, SKILL_TOOLS
 from cline_hooks.frontends.antigravity.protocol import AntigravityProtocol
 from cline_hooks.frontends.claude_code.protocol import ClaudeCodeProtocol
-from cline_hooks.plugins.startup_blocks import RESERVE_CHARS, StartupBlocksPlugin
 
 from mcp_memory import server
 from mcp_memory.hooks.plugin import (
@@ -840,14 +838,6 @@ class TestResolvedProjectSet:
         assert _resolved_project_set([str(repo)]) == ["global", "acme"]
 
 
-def _task_start_notes(*plugins: HooksPlugin, roots: list[str], **kwargs: object) -> list[str]:
-    with (
-        plugins_override([_real_plugin(), *plugins]),
-        patch("cline_hooks.core.protocol._active_protocol", ClaudeCodeProtocol()),
-    ):
-        return collect_hook_results(load_plugins(), "TaskStart", task_id="t1", workspace_roots=roots, **kwargs).notes
-
-
 class TestRecentMemoryStartupBlock:
     @pytest.fixture(autouse=True)
     def _serve_recent_memory(self, api: FakeApi, store: Storage) -> None:
@@ -863,8 +853,9 @@ class TestRecentMemoryStartupBlock:
         db = store
         db.entities.create("global", [{"name": "p/one", "entityType": "pattern", "observations": ["first fact"]}])
         db.entities.create("acme", [{"name": "task/two", "entityType": "task", "observations": ["second fact"]}])
-        notes = _task_start_notes(StartupBlocksPlugin(), roots=[str(tmp_path / "acme")])
-        assert any("- p/one (pattern): first fact\n\n## acme\n- task/two (task): second" in n for n in notes)
+        (block,) = _real_plugin().startup_blocks([str(tmp_path / "acme")])
+        assert block.title == "recent memory"
+        assert "- p/one (pattern): first fact\n\n## acme\n- task/two (task): second" in block.body(None)
 
     @pytest.mark.parametrize("predecessor_status", ["resolved", "archived"])
     def test_next_section_lists_only_the_link_without_an_open_predecessor(
@@ -882,23 +873,20 @@ class TestRecentMemoryStartupBlock:
             ],
         )
         store.entities.set_status("acme", "task/one", predecessor_status)
-        notes = _task_start_notes(StartupBlocksPlugin(), roots=[str(tmp_path / "acme")])
-        (note,) = (n for n in notes if n.startswith("Startup block"))
-        assert note.split("## next\n")[1].strip().splitlines() == ["- task/two (task, planned): x"]
+        (block,) = _real_plugin().startup_blocks([str(tmp_path / "acme")])
+        assert block.body(None).split("## next\n")[1].strip().splitlines() == ["- task/two (task, planned): x"]
 
     def test_budget_keeps_names(self, tmp_path: Path, store: Storage) -> None:
         names = [f"task/{number}" for number in range(5)]
         entities = [{"name": name, "entityType": "task", "observations": ["x" * 70]} for name in names]
         store.entities.create("acme", entities)
-        spec = replace(ClaudeCodeProtocol.frontend_spec, max_context_chars=RESERVE_CHARS + 400)
-        with patch.object(ClaudeCodeProtocol, "frontend_spec", spec):
-            notes = _task_start_notes(StartupBlocksPlugin(), roots=[str(tmp_path / "acme")])
-        (note,) = (n for n in notes if n.startswith("Startup block"))
-        assert all(f"- {name} (task)" in note for name in names)
-        assert note.count("x" * 70) < len(names)
+        (block,) = _real_plugin().startup_blocks([str(tmp_path / "acme")])
+        body = block.body(400)
+        assert all(f"- {name} (task)" in body for name in names)
+        assert body.count("x" * 70) < len(names)
 
     def test_no_workspace_gives_no_block(self) -> None:
-        assert not any(note.startswith("Startup block") for note in _task_start_notes(StartupBlocksPlugin(), roots=[]))
+        assert _real_plugin().startup_blocks([]) == []
 
 
 class TestBuildTaskStartContext:
