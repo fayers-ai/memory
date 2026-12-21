@@ -1,12 +1,12 @@
 ---
-description: Guide {{agent}} on using mcp-memory for persistent memory.
+description: Guide the agent on using mcp-memory for persistent memory.
 ---
 
 # mcp-memory
 
 - `global`: preferences, patterns, cross-project knowledge - never project summaries, repos, paths, configs. `<repo-name>`: the rest. MUST match an entity's scope to its subject before appending.
 - Locating a repo or file: MUST check `list_metadata(kind="paths")` and memory before `find`/`grep`/`ls`. MUST register an unmapped repo or worktree with `set_metadata(kind="paths", add=[...])`.
-- Server down: MUST run `mcp-memory restart`. In pi, then call the memory tool again. Elsewhere, ask the user to reload MCP.
+- Server down: MUST run `fai-memory restart`, then call the memory tool again. If that fails, ask the user to reload MCP.
 
 ## Start
 
@@ -36,7 +36,7 @@ Unless a `Startup block: recent memory` is present, `read_graph`. Then `search_n
 - Observation text MUST NOT contain a date, a time, or a `User`/`Observed`/`Inferred` prefix. The `provenance` field and server timestamp carry them.
 - Recording a do-not-run gotcha (a command that must not run, or only under a condition): MUST pass `triggers: [{kind: "pattern", value: "<regex over the call input>"}]` so the hook blocks the first matching call.
 - MUST render a presented `vote_score` as stars (e.g. ★3). MUST vote +3/-3 on a memory the user directly instructed, +1/-1 otherwise.
-- Before you {{TOOL_COMPLETE}}: MUST record lasting facts only. MUST record reusable lessons in `global`. MUST set the task `resolved`.
+- Before you mark the task as complete: MUST record lasting facts only. MUST record reusable lessons in `global`. MUST set the task `resolved`.
 
 ## Recommending
 
