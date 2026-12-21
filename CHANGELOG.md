@@ -5,14 +5,21 @@
 
 ### Bug Fixes
 
-* **hooks:** import StartupBlock from cline_hooks.plugin_api ([732f342](https://github.com/fayers-ai/memory/commit/732f34249910e934cb1d58bc7e4db55607747375))
-* **hooks:** match quoted code-mode tool names that hold a hyphen ([732f342](https://github.com/fayers-ai/memory/commit/732f34249910e934cb1d58bc7e4db55607747375))
-* **rules:** drop vars.json variables and frontend names from the memory rules ([732f342](https://github.com/fayers-ai/memory/commit/732f34249910e934cb1d58bc7e4db55607747375))
+#### hooks
+
+* import StartupBlock from cline_hooks.plugin_api ([732f342](https://github.com/fayers-ai/memory/commit/732f34249910e934cb1d58bc7e4db55607747375))
+* match quoted code-mode tool names that hold a hyphen ([732f342](https://github.com/fayers-ai/memory/commit/732f34249910e934cb1d58bc7e4db55607747375))
+
+#### rules
+
+* drop vars.json variables and frontend names from the memory rules ([732f342](https://github.com/fayers-ai/memory/commit/732f34249910e934cb1d58bc7e4db55607747375))
 
 
 ### Miscellaneous Chores
 
-* **deps:** update all non-major dependencies ([#684](https://github.com/fayers-ai/memory/issues/684)) ([5c1c4c6](https://github.com/fayers-ai/memory/commit/5c1c4c624cc657eff8a76db385137ae257326298))
+#### deps
+
+* update all non-major dependencies ([#684](https://github.com/fayers-ai/memory/issues/684)) ([5c1c4c6](https://github.com/fayers-ai/memory/commit/5c1c4c624cc657eff8a76db385137ae257326298))
 
 ## [0.18.0](https://github.com/fayers-ai/memory/compare/v0.17.1...v0.18.0) (2026-12-20)
 
