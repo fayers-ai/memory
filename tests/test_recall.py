@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("cline_hooks")
 
-from mcp_memory.hooks.recall import Facts, facts, matches, recall, trigger_rows
+from mcp_memory.hooks.recall import Facts, codemode_tool_names, facts, matches, recall, trigger_rows
 from mcp_memory.hooks.wrapper_write import wrapped_write_tool
 from mcp_memory.models import validate_triggers
 
@@ -63,6 +63,22 @@ class TestNamespaceForm:
     )
     def test_a_codemode_memory_write_is_seen_in_every_call_form(self, code: str) -> None:
         assert wrapped_write_tool({"code": code}) == "add_observations"
+
+
+class TestHyphenNames:
+    @pytest.mark.parametrize(
+        ("code", "matched"),
+        [
+            ('await tools["mcp__creds-agent__x"]({})', True),
+            ('await tools.bash({command: `tools["mcp__creds-agent__x"]({})`})', False),
+        ],
+    )
+    def test_a_codemode_pattern_matches_a_quoted_name_with_a_hyphen(self, code: str, *, matched: bool) -> None:
+        found = facts({"tool_name": "codemode", "parameters": {"code": code}})
+        assert bool(matches([_row("pattern", "creds-agent__x", tool="codemode")], found, "pattern")) is matched
+
+    def test_codemode_tool_names_joins_quoted_names_with_a_hyphen(self) -> None:
+        assert codemode_tool_names('await tools["mcp-memory"]["create-x"]({})') == "mcp-memory__create-x"
 
 
 class TestUntooledPattern:

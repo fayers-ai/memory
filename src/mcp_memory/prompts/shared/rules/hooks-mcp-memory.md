@@ -1,5 +1,5 @@
 ---
-description: Document the memory hooks that MemoryPlugin injects into {{agent}}'s context.
+description: Document the memory hooks that MemoryPlugin injects into the agent's context.
 ---
 
 # Memory hooks
