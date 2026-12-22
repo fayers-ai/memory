@@ -887,3 +887,42 @@ class TestAuditCommand:
         parser = cli_parser.build_parser()
         with pytest.raises(SystemExit):
             parser.parse_args(["audit"])
+
+
+def _task(store: Storage, project: str, name: str, text: str) -> None:
+    store.entities.create(project, [{"name": name, "entityType": "task", "observations": [text]}])
+
+
+class TestProjectNames:
+    def test_flags_repo_task_stored_in_global(self, store: Storage) -> None:
+        _task(store, "mcp-memory", "task/real", "o")
+        _task(store, "global", "task/misfiled", "fix the mcp-memory search ranking")
+        _task(store, "global", "task/general", "remember to stretch")
+        found = audit_graph(store, None)["global_repo_tasks"]
+        assert found == [{"name": "task/misfiled", "project": "global", "candidate": "mcp-memory"}]
+
+    def test_skips_global_task_naming_two_projects(self, store: Storage) -> None:
+        _task(store, "alpha", "task/a", "o")
+        _task(store, "beta", "task/b", "o")
+        _task(store, "global", "task/both", "compare alpha and beta")
+        assert audit_graph(store, None)["global_repo_tasks"] == []
+
+    def test_flags_junk_project_names(self, store: Storage) -> None:
+        for name in ("good-one", "bad name", "x", "-lead"):
+            _task(store, name, "task/t", "o")
+        assert audit_graph(store, None)["junk_projects"] == ["-lead", "bad name", "x"]
+
+    def test_flags_near_duplicate_project_names(self, store: Storage) -> None:
+        for name in ("mcp-memory", "mcp_memory", "McpMemory", "unrelated"):
+            _task(store, name, "task/t", "o")
+        pairs = audit_graph(store, None)["similar_projects"]
+        assert ["McpMemory", "mcp-memory"] in pairs
+        assert ["mcp-memory", "mcp_memory"] in pairs
+        assert all("unrelated" not in pair for pair in pairs)  # type: ignore[operator]
+
+    def test_scoped_audit_limits_findings(self, store: Storage) -> None:
+        _task(store, "bad name", "task/t", "o")
+        _task(store, "other bad", "task/t", "o")
+        report = audit_graph(store, "bad name")
+        assert report["junk_projects"] == ["bad name"]
+        assert report["global_repo_tasks"] == []

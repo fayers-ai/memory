@@ -24,6 +24,7 @@ from mcp_memory.storage.pure.rows import (
 )
 
 from .github_issues import IssueStates, task_issue
+from .names.projects import scan_project_names
 
 if TYPE_CHECKING:
     from mcp_memory.models import Observation
@@ -250,6 +251,7 @@ def audit_graph(db: Storage, project: str | None = None) -> dict[str, object]:
     return {
         "project": project,
         "ghost_scopes": ghost_scopes,
+        **scan_project_names(db, [r["project"] for r in scope_rows], project),
         "relation_violations": relation_violations,
         "star_graph_tasks": star_graph_tasks,
         **entity_findings,

@@ -23,7 +23,7 @@ MAY add `--propose-plan` to emit, instead of the raw report, a `{"steps": [...]}
 
 This replaces the manual enumeration in the sub-checks below - the audit *finds* the violations deterministically. It does **not** decide fixes: near-duplicate/contradiction detection, what is reusable enough for a `pattern/`, memory-vs-rule-file redundancy, and every merge/delete/rename/relink decision remain your judgement. MUST use the audit as the worklist, then apply the judgement each section describes.
 
-The "MEMORY UPDATE REQUIRED" gate (in mcp-memory's own hook plugin, `hooks/plugin.py`, NOT cline-hooks) never hard-blocks subagents - it applies to the main agent loop only - so auditors run freely regardless of agent type. (Reading via curl is fine on the MAIN thread too, where you can write to satisfy the gate.)
+The "MEMORY UPDATE REQUIRED" gate (in mcp-memory's own hook plugin, `hooks/plugin.py`, NOT cline-hooks) never hard-blocks subagents - it applies to the main agent loop only - so auditors run freely regardless of agent type.
 
 **Approach:** MUST use subagents for READ-ONLY auditing only - fan out one agent per scope or concern to enumerate issues and propose fixes. Each returns a structured list of proposed ops; the MAIN THREAD MUST execute all mutations (deletes, migrates, status changes) serially, each verified against a fresh live read first.
 
@@ -127,6 +127,7 @@ A common anti-pattern is every task linking directly to the project root, creati
 
 - **Global scope** SHOULD contain only: user preferences, cross-project patterns, cross-project knowledge
 - **Project scope** SHOULD contain: detailed project facts, features, tasks, and project-specific preferences
+- SHOULD fix audit `global_repo_tasks`, `junk_projects`, `similar_projects` hits
 - If a global entity has more than ~20 observations, it's probably bloated - SHOULD trim or extract patterns
 - Observations about the same topic SHOULD live on ONE entity, not be scattered across multiple (consolidate overlaps)
 
