@@ -11,7 +11,7 @@
 | src/mcp\_memory/commands/client\_pass.py             |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/frontends.py                |        6 |        0 |    100% |           |
 | src/mcp\_memory/commands/parser.py                   |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                            |      230 |        4 |     98% |156, 338-339, 473 |
+| src/mcp\_memory/config.py                            |      232 |        4 |     98% |156, 338-339, 473 |
 | src/mcp\_memory/curation/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/curation/audit.py                    |      210 |        1 |     99% |       478 |
 | src/mcp\_memory/curation/dream.py                    |      623 |       15 |     98% |299, 412-414, 424-426, 738, 743, 788, 880, 1020-1021, 1318-1319 |
@@ -20,7 +20,7 @@
 | src/mcp\_memory/curation/github\_issues.py           |       36 |        5 |     86% |     45-56 |
 | src/mcp\_memory/curation/plan\_apply.py              |      191 |        1 |     99% |        74 |
 | src/mcp\_memory/db/\_\_init\_\_.py                   |        0 |        0 |    100% |           |
-| src/mcp\_memory/db/backup.py                         |       99 |        4 |     96% |   130-133 |
+| src/mcp\_memory/db/backup.py                         |      110 |        4 |     96% |   155-158 |
 | src/mcp\_memory/db/export\_import.py                 |       76 |        3 |     96% | 53-54, 89 |
 | src/mcp\_memory/db/provenance\_backfill.py           |       26 |        0 |    100% |           |
 | src/mcp\_memory/db/relocate.py                       |       73 |        3 |     96% | 37-38, 49 |
@@ -55,7 +55,7 @@
 | src/mcp\_memory/server.py                            |      728 |       34 |     95% |108-109, 135, 548, 558, 600, 613, 722-724, 728, 837-838, 868-869, 877, 885, 901-902, 990-991, 1005-1006, 1206-1207, 1355, 1775-1776, 1825-1829, 1833 |
 | src/mcp\_memory/settings/\_\_init\_\_.py             |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                   |       55 |        0 |    100% |           |
-| src/mcp\_memory/settings/tables.py                   |       43 |        0 |    100% |           |
+| src/mcp\_memory/settings/tables.py                   |       44 |        0 |    100% |           |
 | src/mcp\_memory/storage/\_\_init\_\_.py              |        5 |        0 |    100% |           |
 | src/mcp\_memory/storage/bootstrap.py                 |       37 |        0 |    100% |           |
 | src/mcp\_memory/storage/connection.py                |       69 |        0 |    100% |           |
@@ -149,7 +149,7 @@
 | tests/test\_api\_client.py                           |       92 |        0 |    100% |           |
 | tests/test\_atomic\_write.py                         |       15 |        1 |     93% |        22 |
 | tests/test\_audit.py                                 |      404 |        0 |    100% |           |
-| tests/test\_backup.py                                |      141 |        0 |    100% |           |
+| tests/test\_backup.py                                |      181 |        0 |    100% |           |
 | tests/test\_cli.py                                   |     1215 |        1 |     99% |      1753 |
 | tests/test\_config.py                                |      178 |        0 |    100% |           |
 | tests/test\_database.py                              |     2273 |        1 |     99% |       685 |
@@ -188,7 +188,7 @@
 | tests/tools/test\_descriptions.py                    |        8 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                      |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                      |       20 |        0 |    100% |           |
-| **TOTAL**                                            | **23200** |  **580** | **98%** |           |
+| **TOTAL**                                            | **23254** |  **580** | **98%** |           |
 
 
 ## Setup coverage badge
