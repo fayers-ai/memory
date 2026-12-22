@@ -112,7 +112,7 @@ def base_url(store: Storage) -> Iterator[str]:
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     port = sock.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(build_http_app(mcp), log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(build_http_app(mcp), log_level="warning", log_config=None))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
     deadline = time.monotonic() + SERVER_START_TIMEOUT_S

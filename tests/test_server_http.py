@@ -29,7 +29,7 @@ async def _serving() -> AsyncGenerator[str, None]:
     app = server.build_http_app(server.mcp)
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
-    uvicorn_server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+    uvicorn_server = uvicorn.Server(uvicorn.Config(app, log_level="warning", log_config=None))
     started = asyncio.Event()
     startup = uvicorn_server.startup
 
