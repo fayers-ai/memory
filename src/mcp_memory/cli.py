@@ -183,9 +183,9 @@ def _render_plist(spec: _ServiceSpec, *, binary: str) -> str:
                 </dict>
             </dict>
             <key>StandardOutPath</key>
-            <string>{spec.log_path}</string>
+            <string>/dev/null</string>
             <key>StandardErrorPath</key>
-            <string>{spec.log_path}</string>
+            <string>{spec.log_path.with_suffix(".stderr.log")}</string>
         </dict>
         </plist>
     """)
@@ -205,8 +205,8 @@ def _render_systemd(spec: _ServiceSpec, *, binary: str, user: str) -> str:
         "Restart=always\n"
         "RestartSec=3\n"
         "TimeoutStopSec=15\n"
-        f"StandardOutput=append:{spec.log_path}\n"
-        f"StandardError=append:{spec.log_path}\n\n"
+        "StandardOutput=null\n"
+        "StandardError=journal\n\n"
         "[Install]\n"
         "WantedBy=multi-user.target\n"
     )

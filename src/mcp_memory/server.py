@@ -57,6 +57,7 @@ from .storage.services.ids import near_duplicate_warning
 from .tool_schema import entity_name_hints, expected_arguments, prune_schema
 from .usage import metrics, telemetry, usefulness
 from .usage.payload import compact_json
+from .util import logs
 from .util.activation import inherited_sockets
 from .web import activity
 from .web.activity import record_tool
@@ -1857,6 +1858,7 @@ async def _serve() -> None:
             build_http_app(mcp),
             port=int(resolve_port()),
             log_level=mcp.settings.log_level.lower(),
+            log_config=None,
             timeout_graceful_shutdown=5,
         )
         await uvicorn.Server(config).serve(sockets=inherited_sockets() or None)
@@ -1870,9 +1872,11 @@ async def _serve() -> None:
 
 def main() -> None:
     """Run the MCP server with streamable HTTP transport."""
+    logs.setup_logging()
     try:
         anyio.run(_serve)
     except Exception as exc:
+        logger.exception("server crashed")
         telemetry.report_exception(exc, "serve")
         raise
 
