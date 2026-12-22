@@ -14,7 +14,7 @@ ci: lint-check _checks (test "-vv" "--cov=.")
 _local: _checks test
 
 [parallel]
-_checks: dead-code-check duplicate-check js-duplicate-check naming-check type-check js-test js-check js-lint ascii-code file-length
+_checks: dead-code-check duplicate-check js-duplicate-check naming-check type-check js-test js-check js-lint ascii-code file-length prompt-check
 
 lint:
     {{uv_run}} ruff check --fix src/ tests/ scripts/
@@ -30,6 +30,10 @@ ascii-code:
 # Fails a new file over the shared line limit, or an existing file over it plus 10% that grew, since the merge-base with main (or FILE_LENGTH_BASE). Skips test and generated files.
 file-length:
     {{uv_run}} python -m cline_hooks.quality.file_length
+
+# Same check as CI's prompt-check step: the prompts must stay within their rendered size budgets.
+prompt-check:
+    {{uv_run}} python -c 'from pathlib import Path; from llm_prompts.install import prompts_dir; from llm_prompts.size.guard import check; r = check([prompts_dir("llm_prompts"), Path("src/mcp_memory/prompts").resolve()]); print(r.report); [print(line) for line in r.stale]; raise SystemExit(0 if r.passed else 1)'
 
 dead-code-check:
     {{uv_run}} vulture
