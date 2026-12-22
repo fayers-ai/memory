@@ -212,6 +212,13 @@ _LINK_RULES = {
     ),
 }
 
+_LOOSE_HINTS = {
+    "pattern": (
+        "Link a pattern to the project it was learned in: relations:[{target:'project/<project>',type:'used-in'}], "
+        "or to a related 'feature/' or 'pattern/' entity."
+    ),
+}
+
 _ANY_LINK = ("relates-to", "", "Pass relations:[{target:'<entity name>',type:'relates-to'}] inside each entity.")
 
 # Mirrors audit._RESOLVED_TASK_CEILING and the heavy-dream SKILL.md resolved-task
@@ -239,7 +246,7 @@ CREATE_ENTITIES_DESC = (
     "it, never add a second root). "
     "Name forms: feature/<project>/<area> (part-of its project), task/<TICKET-ID>-<slug> (implements a "
     "feature, never the project. Name an investigation for its ticket), user-preferences/<alias>-<topic>, "
-    "pattern/<short-noun>. "
+    "pattern/<short-noun> (link it used-in the project it was learned in, or to a related feature/ or pattern/). "
     "Unless entityType is project, pass non-empty relations inline (types: see create_relations) - without "
     "them nothing is created. A relation to an entity in another project sets target_project. "
     "A relation target MUST come from a search_nodes hit: "
@@ -622,6 +629,10 @@ def _validate_entity_type_and_name(project: str, entity_type: object, name: str)
         )
 
 
+def _link_hint(entity_type: str) -> str:
+    return _LOOSE_HINTS.get(entity_type) or _LINK_RULES.get(entity_type, _ANY_LINK)[2]
+
+
 def _validate_and_extract_relations(
     project: str,
     entities: list[dict[str, str | list[str] | list[dict[str, str]] | None]],
@@ -640,7 +651,7 @@ def _validate_and_extract_relations(
                 raise ValueError(
                     f"Entity type '{entity_type}' requires at least one relation. Only "
                     f"{sorted(_RELATION_EXEMPT_ENTITY_TYPES)} are exempt. create_relations afterwards cannot fix it "
-                    f"because the entity is not created. {_LINK_RULES.get(str(entity_type), _ANY_LINK)[2]}"
+                    f"because the entity is not created. {_link_hint(str(entity_type))}"
                 )
 
         entity_relations = [

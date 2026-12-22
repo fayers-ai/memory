@@ -162,7 +162,7 @@ class TestValidateEntityTypes:
             _validate_and_extract_relations("proj", [entity])
 
     def test_pattern_requires_relation(self) -> None:
-        with pytest.raises(ValueError, match=r"requires at least one relation.*relations:\[\{target:'<entity name>'"):
+        with pytest.raises(ValueError, match=r"at least one relation.*'project/<project>',type:'used-in'"):
             _validate_and_extract_relations(
                 "proj", [{"name": "pattern/x", "entityType": "pattern", "observations": []}]
             )
