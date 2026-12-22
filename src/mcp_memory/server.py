@@ -52,6 +52,7 @@ from .storage import GraphResult, NodeList, open_writable
 from .storage.pure.ranking import ARCHIVE_STALE_DAYS
 from .storage.pure.rows import project_root_entity, reject_status_observation, strip_redundant_labels
 from .storage.repositories.entities import KEEP_USER_TOMBSTONES
+from .storage.services.ids import near_duplicate_warning
 from .tool_schema import entity_name_hints, expected_arguments, prune_schema
 from .usage import metrics, telemetry, usefulness
 from .usage.payload import compact_json
@@ -729,6 +730,7 @@ def _create_entities(
                 f"Entity '{name}' already exists in global scope. Cannot duplicate in project '{project}'."
             )
 
+    duplicates = near_duplicate_warning(db.connection, project, [str(e.get("name", "")) for e in entities])
     with db.transaction():
         db.entities.create(project, entities)  # type: ignore[arg-type]
 
@@ -736,6 +738,7 @@ def _create_entities(
 
     return {
         "message": f"Created {len(entities)} entities in project '{project}'.",
+        **duplicates,
         **_scope_note(project, entities),
     }
 
