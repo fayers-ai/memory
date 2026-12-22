@@ -212,6 +212,12 @@ class TestWriteExtraction:
         assert event["project"] == "old"
         assert event["entities"] == []
 
+    def test_rename_project_uses_old_name_as_project(self) -> None:
+        activity.record_tool("rename_project", {"old": "old", "new": "new"}, {"renamed": 3})
+        event = activity.recent(0)[0]
+        assert event["project"] == "old"
+        assert event["entities"] == []
+
 
 class TestReadExtraction:
     def test_entities_list_yields_names(self) -> None:

@@ -2359,3 +2359,42 @@ class TestNearDuplicateObservations:
 
     def test_an_exact_duplicate_is_not_reported(self, entity: Storage) -> None:
         assert "likely_duplicates" not in tools.add_observations("proj", "task/e1", [self.SEED])
+
+
+class TestRenameProject:
+    def test_rename_keeps_entities_and_relations(self, server_db: Storage) -> None:
+        server_db.entities.create(
+            "old",
+            [
+                {"name": "feature/a", "entityType": "feature", "observations": ["alpha"]},
+                {"name": "task/t", "entityType": "task", "observations": ["beta"]},
+            ],
+        )
+        server_db.relations.create("old", [Relation(source="task/t", target="feature/a", relation_type="implements")])
+        result = tools.rename_project("old", "new")
+        assert result == {"message": "Renamed project 'old' to 'new'.", "renamed": 2}
+        assert "old" not in server_db.projects.names()
+        graph = server_db.reads.all_entities("new")
+        assert {e.name for e in graph["entities"]} >= {"feature/a", "task/t"}
+        assert any(r.source == "task/t" for r in graph["relations"])
+        assert [e.name for e in server_db.reads.search("new", "alpha")["entities"]] == ["feature/a"]
+
+    def test_rename_keeps_paths(self, server_db: Storage, tmp_path: Path) -> None:
+        tools.set_metadata("old", "paths", [str(tmp_path)])
+        tools.rename_project("old", "new")
+        assert server_db.projects.paths_for("new") == [normalize_path(str(tmp_path))]
+
+    def test_case_only_rename_works(self, server_db: Storage) -> None:
+        server_db.entities.create("MCP-Memory", [{"name": "task/t", "entityType": "task", "observations": ["o"]}])
+        assert tools.rename_project("MCP-Memory", "mcp-memory")["renamed"] == 1
+        assert "mcp-memory" in server_db.projects.names()
+
+    def test_global_in_other_case_is_refused(self, server_db: Storage) -> None:
+        assert "error" in tools.rename_project("GLOBAL", "x")
+        assert "error" in tools.rename_project("x", "Global")
+
+    @pytest.mark.parametrize(("old", "new"), [("global", "x"), ("missing", "x"), ("a", "global"), ("a", "b")])
+    def test_rename_refusals_return_error(self, server_db: Storage, old: str, new: str) -> None:
+        for project in ("a", "b"):
+            server_db.entities.create(project, [{"name": "task/t", "entityType": "task", "observations": ["o"]}])
+        assert "error" in tools.rename_project(old, new)

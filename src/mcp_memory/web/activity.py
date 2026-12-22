@@ -59,6 +59,7 @@ _KIND_BY_TOOL: dict[str, Kind] = {
     "delete_entity": "delete",
     "delete_relation": "delete",
     "delete_project": "delete",
+    "rename_project": "update",
 }
 
 
@@ -167,7 +168,9 @@ def _extract(tool_name: str, kind: Kind, kwargs: dict[str, Any], result: Any) ->
     """Derive the affected entity names and project from a tool call."""
     if kind == "read":
         return _names_from_read_result(result), kwargs.get("project")
-    project = kwargs.get("source") if tool_name == "move_project_entities" else kwargs.get("project")
+    project = {"move_project_entities": kwargs.get("source"), "rename_project": kwargs.get("old")}.get(
+        tool_name, kwargs.get("project")
+    )
     return names_from_write_kwargs(tool_name, kwargs), project
 
 

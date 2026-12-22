@@ -67,4 +67,5 @@ The server rejects a value over `MAX_TRIGGER_CHARS` ([models.py](https://github.
 | `set_metadata` | Change a project's `paths`, `groups` or `retention` with `add`, `remove` or `values`. A path belongs to one project, and the project of the working directory is the active scope. A `retention` entry is `<setting>=<days>`, and `remove` takes the setting name |
 | `move_entity_cross_scope` | Move one entity to another project, keeping its relations |
 | `move_project_entities` | Move every entity between projects. Fails on a name in both |
+| `rename_project` | Rename a project, keeping its entities, relations and paths. Refuses `global` and an existing name |
 | `delete_project` | Delete an empty project and its paths. Refuses `global` |

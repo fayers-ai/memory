@@ -6,6 +6,7 @@ MUTATING_TOOLS: tuple[str, ...] = (
     "delete_entity",
     "delete_relation",
     "delete_project",
+    "rename_project",
     "add_observations",
     "delete_observations",
     "edit_observation",

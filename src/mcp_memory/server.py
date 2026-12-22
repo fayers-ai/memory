@@ -413,6 +413,10 @@ MOVE_PROJECT_ENTITIES_DESC = (
     "Move all entities (with observations and relations) from one project scope into another, e.g. to fold a "
     "mis-scoped folder-name project into its real one. Fails if any entity name exists in both."
 )
+RENAME_PROJECT_DESC = (
+    "Rename a project in place, keeping its entities, relations, paths, groups and retention. "
+    "Refuses 'global', a missing project, or a new name that already exists (use move_project_entities to merge)."
+)
 MERGE_ENTITIES_DESC = (
     "Fold a duplicate entity (source) into its canonical twin (target) in one project: observations copied "
     "(deduped, keeping votes), relations repointed (self-loops and duplicates dropped), the target keeps the "
@@ -1041,6 +1045,24 @@ def move_project_entities(source: str, target: str) -> dict[str, object]:
         db = _get_db()
         moved = db.projects.move_entities(source, target)
         return {"message": f"Moved {moved} entities from '{source}' to '{target}'.", "moved": moved}
+    except Exception as e:
+        return {"error": str(e)}
+
+
+@mcp.tool(
+    description=RENAME_PROJECT_DESC,
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=False
+    ),
+    title="Rename project",
+)
+@_track
+def rename_project(old: str, new: str) -> dict[str, object]:
+    """Rename a project, keeping everything in it."""
+    try:
+        db = _get_db()
+        renamed = db.projects.rename(old, new)
+        return {"message": f"Renamed project '{old}' to '{new}'.", "renamed": renamed}
     except Exception as e:
         return {"error": str(e)}
 

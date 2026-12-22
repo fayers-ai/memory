@@ -208,6 +208,31 @@ class ProjectRepository:
             self._conn.write("DELETE FROM project_paths WHERE project_id = ?", (project_id,))
             self._conn.write("DELETE FROM projects WHERE id = ?", (project_id,))
 
+    def rename(self, old: str, new: str) -> int:
+        """Rename a project in place, keeping its entities, relations, paths, groups and retention.
+
+        Returns the number of entities in it. Refuses ``global``, a missing project, or an existing target.
+        """
+        if "global" in {old.lower(), str(new).lower()}:
+            raise ValueError("Cannot rename to or from the 'global' project")
+        if not new or not isinstance(new, str):
+            raise ValueError(f"Project must be a non-empty string, got: {new!r}")
+        row = self._conn.query_one("SELECT id FROM projects WHERE name = ?", (old,))
+        if row is None:
+            raise ValueError(f"Project '{old}' not found")
+        if self._conn.query_one("SELECT id FROM projects WHERE name = ? AND id != ?", (new, row["id"])) is not None:
+            raise ValueError(f"Project '{new}' already exists. Use move_project_entities to merge into it.")
+        project_id = row["id"]
+        ids = [r["id"] for r in self._conn.query_all("SELECT id FROM entities WHERE project_id = ?", (project_id,))]
+        with self._conn.transaction():
+            for entity_id in ids:
+                refresh_for_entity(self._conn, entity_id, delete=True)
+            self._conn.write("UPDATE projects SET name = ? WHERE id = ?", (new, project_id))
+            self._conn.write("UPDATE surfaced_entities SET project = ? WHERE project = ?", (new, old))
+            for entity_id in ids:
+                refresh_for_entity(self._conn, entity_id, delete=False)
+        return len(ids)
+
     def move_entities(self, source: str, target: str) -> int:
         """Move all entities from one project scope into another, preserving relations.
 
