@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 PURGE_GRACE = "purge_grace"
 SURFACED_RETENTION = "surfaced_retention"
 ORPHAN_GC = "orphan_gc"
-RETENTION_SETTINGS = (PURGE_GRACE, SURFACED_RETENTION, ORPHAN_GC)
+_RETENTION_SETTINGS = (PURGE_GRACE, SURFACED_RETENTION, ORPHAN_GC)
 
 
 class ProjectRepository:
@@ -149,7 +149,7 @@ class ProjectRepository:
 
     def set_retention(self, project: str, entries: list[str]) -> None:
         """Replace a project's retention settings with the given ``setting=days`` entries."""
-        self.update_retention(project, entries, list(RETENTION_SETTINGS))
+        self.update_retention(project, entries, list(_RETENTION_SETTINGS))
 
     def update_retention(self, project: str, add: list[str], remove: list[str]) -> None:
         """Remove settings by name, then set ``setting=days`` entries, in one transaction."""
@@ -266,8 +266,8 @@ class ProjectRepository:
 
 def _parse_retention(entry: str) -> tuple[str, int]:
     setting, _, days = entry.partition("=")
-    if setting not in RETENTION_SETTINGS or not days.lstrip("-").isdigit():
+    if setting not in _RETENTION_SETTINGS or not days.lstrip("-").isdigit():
         raise ValueError(
-            f"Retention entry must be <setting>=<days> with setting one of {RETENTION_SETTINGS}, got: {entry!r}"
+            f"Retention entry must be <setting>=<days> with setting one of {_RETENTION_SETTINGS}, got: {entry!r}"
         )
     return setting, int(days)

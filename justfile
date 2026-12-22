@@ -14,7 +14,7 @@ ci: lint-check _checks (test "-vv" "--cov=.")
 _local: _checks test
 
 [parallel]
-_checks: dead-code-check duplicate-check js-duplicate-check naming-check type-check js-test js-check js-lint ascii-code file-length prompt-check
+_checks: dead-code-check duplicate-check js-duplicate-check naming-check-final type-check js-test js-check js-lint ascii-code file-length prompt-check
 
 lint:
     {{uv_run}} ruff check --fix src/ tests/ scripts/
