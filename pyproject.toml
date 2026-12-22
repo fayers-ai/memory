@@ -6,7 +6,17 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 authors = [{ name = "Alex Fayers" }]
-dependencies = ["mcp>=2.3,<3", "httpx", "better-profanity", "pydantic>=2.14.1", "pydantic-settings>=2.9", "cline-hooks", "fai-core>=0.4", "tomlkit"]
+dependencies = [
+    "mcp>=2.3,<3",
+    "httpx",
+    "better-profanity",
+    "pydantic>=2.14.1",
+    "pydantic-settings>=2.9",
+    "cline-hooks",
+    "fai-core>=0.4",
+    "tomlkit",
+    "opentelemetry-sdk>=1.46.2",
+]
 
 [project.optional-dependencies]
 semantic = ["fastembed", "numpy"]

@@ -24,7 +24,7 @@ These settings also read an environment variable, which wins over the file:
 
 The server logs a warning for any other `MCP_MEMORY_*`, `MCP_DREAM_*` or `MCP_AUTO_VOTE_*` variable that names a setting. `mcp-memory setup-service` and `fai-memory install` write those settings from your shell and the installed service to the config file, unless the file already sets them. The service gets only `MCP_MEMORY_DB_PATH`, `MCP_MEMORY_PORT`, `PATH`, `DO_NOT_TRACK` and `LLM_PROMPTS_NO_TELEMETRY`. An unset `DO_NOT_TRACK` or `LLM_PROMPTS_NO_TELEMETRY` keeps the installed value.
 
-State files and the server log are in `$XDG_STATE_HOME/mcp-memory` (default `~/.local/state/mcp-memory`). The server copies them there from beside the database on start and keeps the old files. Until then, the old files stay in use.
+State files and the server log are in `$XDG_STATE_HOME/mcp-memory` (default `~/.local/state/mcp-memory`). The server copies them there from beside the database on start and keeps the old files. Until then, the old files stay in use. `tool-spans.jsonl` there holds one line per tool call with only the tool name, duration in milliseconds and error type. It moves to `tool-spans.jsonl.1` at 1 MB.
 
 ## Server
 
