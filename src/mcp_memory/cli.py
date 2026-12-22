@@ -56,6 +56,7 @@ from .config import (
 from .db.backup import restore_backup
 from .db.relocate import parse_db_path_from_plist, parse_db_path_from_systemd, relocate_db
 from .settings.legacy import adopt_env_settings
+from .svc import units
 from .util.jsonc import read_config, write_config
 from .web import api_client
 
@@ -171,6 +172,16 @@ def _render_plist(spec: _ServiceSpec, *, binary: str) -> str:
             <true/>
             <key>KeepAlive</key>
             <true/>
+            <key>Sockets</key>
+            <dict>
+                <key>Listeners</key>
+                <dict>
+                    <key>SockNodeName</key>
+                    <string>127.0.0.1</string>
+                    <key>SockServiceName</key>
+                    <string>{spec.port}</string>
+                </dict>
+            </dict>
             <key>StandardOutPath</key>
             <string>{spec.log_path}</string>
             <key>StandardErrorPath</key>
@@ -260,8 +271,13 @@ def _setup_systemd(spec: _ServiceSpec, binary: str) -> None:
 
     try:
         subprocess.run(["sudo", "tee", str(spec.systemd_unit)], input=unit_content, capture_output=True, check=True)
-        subprocess.run(["sudo", "systemctl", "daemon-reload"], check=True)
-        subprocess.run(["sudo", "systemctl", "enable", "--now", spec.systemd_unit.name], check=True)
+        subprocess.run(
+            ["sudo", "tee", str(spec.systemd_unit.with_suffix(".socket"))],
+            input=units.render_socket(spec.description, spec.port).encode(),
+            capture_output=True,
+            check=True,
+        )
+        units.start(spec.systemd_unit.name, spec.systemd_unit.with_suffix(".socket").name)
     except subprocess.CalledProcessError as exc:
         sys.exit(f"Error: {shlex.join(exc.cmd)} failed. {(exc.stderr or b'').decode(errors='replace')}".strip())
     except OSError as exc:
@@ -392,6 +408,9 @@ def _stop_service() -> bool:
         stop, loaded = (["launchctl", verb, f"gui/{os.getuid()}/{_LAUNCHD_LABEL}"] for verb in ("bootout", "print"))
     elif platform.system() == "Linux" and _SYSTEMD_UNIT.exists():
         sudo = [] if os.geteuid() == 0 else ["sudo"] if sys.stdin.isatty() else ["sudo", "-n"]
+        subprocess.run(
+            [*sudo, "systemctl", "stop", _SYSTEMD_UNIT.with_suffix(".socket").name], capture_output=True, check=False
+        )
         stop, loaded = [*sudo, "systemctl", "stop", _SYSTEMD_UNIT.name], ["systemctl", "is-active", _SYSTEMD_UNIT.name]
     else:
         return False
@@ -409,7 +428,10 @@ def _remove_service() -> bool:
         _launchd_plist().unlink()
         print(f"Removed launchd service: {_launchd_plist()}")
     else:
+        socket_unit = _SYSTEMD_UNIT.with_suffix(".socket")
+        subprocess.run(["sudo", "systemctl", "disable", socket_unit.name], check=False)
         subprocess.run(["sudo", "systemctl", "disable", _SYSTEMD_UNIT.name], check=False)
+        subprocess.run(["sudo", "rm", "-f", str(socket_unit)], check=True)
         subprocess.run(["sudo", "rm", str(_SYSTEMD_UNIT)], check=True)
         subprocess.run(["sudo", "systemctl", "daemon-reload"], check=True)
         print(f"Removed systemd service: {_SYSTEMD_UNIT}")

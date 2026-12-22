@@ -2253,7 +2253,7 @@ class TestServe:
             started.append("sweeping")
             await asyncio.sleep(3600)
 
-        async def fake_serve_http(_: uvicorn.Server) -> None:
+        async def fake_serve_http(_: uvicorn.Server, sockets: object = None) -> None:
             await asyncio.sleep(0.02)
 
         monkeypatch.setattr(server, "_sweep_loop", fake_sweep_loop)
@@ -2286,7 +2286,7 @@ class TestServe:
     def test_serves_on_the_configured_port(self, monkeypatch: pytest.MonkeyPatch) -> None:
         served: list[uvicorn.Config] = []
 
-        async def fake_serve_http(http_server: uvicorn.Server) -> None:
+        async def fake_serve_http(http_server: uvicorn.Server, sockets: object = None) -> None:
             served.append(http_server.config)
 
         async def fake_sweep_loop() -> None:
