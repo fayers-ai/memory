@@ -48,10 +48,11 @@ State files and the server log are in `$XDG_STATE_HOME/mcp-memory` (default `~/.
 | `metrics.surfaced_retention_days` | Days to keep retrieval telemetry. Negative means forever. It keeps a used row of a live, unarchived entity, which keeps that entity out of the stale archive. The ranking eval needs its `used_at` labels |
 | `semantic_enabled` | Blend dense semantic ranking into `search_nodes` for one-project searches without type, status or date filters. Needs the `semantic` extra. Each search embeds the new and changed entities of its project first, on one thread at a time, and waits up to 2 seconds for it. A search that finds another embed running ranks with the vectors already stored. Run `mcp-memory embed` once to embed an existing database up front. It waits while the server embeds, and the server skips embedding while it runs. Off by default |
 | `eval_cache_ttl_seconds` | How long a computed ranking-quality report is cached |
-| `backup.enabled` | Back up the database on start, every interval and before each heavy dream pass. Also saves each dream agent's prompt and output as `dream-<tier>-<UTC timestamp>.jsonl` beside the backups, pruned like the backups |
+| `backup.enabled` | Back up the database on start, every interval and before each heavy dream pass, unless the database is unchanged since the newest backup. Also saves each dream agent's prompt and output as `dream-<tier>-<UTC timestamp>.jsonl` beside the backups, pruned like the backups |
 | `backup.dir` | Directory holding timestamped database backups |
 | `backup.interval_seconds` | How often the server backs up the database |
-| `backup.keep_daily` | Days that keep their newest backup. All backups from the last 24 hours are kept |
+| `backup.keep_all_hours` | Hours back that keep every backup |
+| `backup.keep_daily` | Days that keep their newest backup once past the keep-all window |
 | `backup.keep_weekly` | ISO weeks that keep their newest backup |
 | `backup.keep_monthly` | Months that keep their newest backup |
 | `auto_vote_window_seconds` | How soon after a search an edit counts as an automatic `+1` |

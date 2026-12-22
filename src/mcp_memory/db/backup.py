@@ -12,6 +12,7 @@ import sqlite3
 
 from mcp_memory.config import (
     get_backup_dir,
+    get_backup_keep_all_hours,
     get_backup_keep_daily,
     get_backup_keep_monthly,
     get_backup_keep_weekly,
@@ -19,7 +20,7 @@ from mcp_memory.config import (
 )
 
 _STAMP_FORMAT = "%Y%m%dT%H%M%S%fZ"
-_KEEP_ALL_WINDOW = timedelta(hours=24)
+_LEGACY_STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
 _MONTHS_PER_YEAR = 12
 _SIDECAR_SUFFIXES = ("-wal", "-shm")
 _TRANSCRIPT_SUFFIX = ".jsonl"
@@ -51,14 +52,17 @@ def create_backup(db_path: Path, backup_dir: Path, now: datetime) -> Path:
     return target
 
 
+def _parse_stamp(stamp: str) -> datetime:
+    """Parse a backup timestamp in the current microsecond format or the older whole-second one."""
+    fmt = _STAMP_FORMAT if len(stamp) == len("20260304T050607000000Z") else _LEGACY_STAMP_FORMAT
+    return datetime.strptime(stamp, fmt).replace(tzinfo=UTC)
+
+
 def _timestamped(backup_dir: Path, name_template: Path) -> list[tuple[datetime, Path]]:
     """Return the files in ``backup_dir`` named after ``name_template`` with their timestamps, newest first."""
-    pattern = re.compile(rf"{re.escape(name_template.stem)}-(\d{{8}}T\d{{12}}Z){re.escape(name_template.suffix)}")
-    found = [
-        (datetime.strptime(match[1], _STAMP_FORMAT).replace(tzinfo=UTC), path)
-        for path in backup_dir.iterdir()
-        if (match := pattern.fullmatch(path.name))
-    ]
+    stamp = r"(\d{8}T\d{6}(?:\d{6})?Z)"
+    pattern = re.compile(rf"{re.escape(name_template.stem)}-{stamp}{re.escape(name_template.suffix)}")
+    found = [(_parse_stamp(match[1]), path) for path in backup_dir.iterdir() if (match := pattern.fullmatch(path.name))]
     return sorted(found, reverse=True)
 
 
@@ -71,11 +75,18 @@ def _newest_per_bucket(backups: list[tuple[datetime, Path]], bucket: Callable[[d
 
 
 def prune_backups(
-    backup_dir: Path, name_template: Path, now: datetime, *, keep_daily: int, keep_weekly: int, keep_monthly: int
+    backup_dir: Path,
+    name_template: Path,
+    now: datetime,
+    *,
+    keep_daily: int,
+    keep_weekly: int,
+    keep_monthly: int,
+    keep_all_hours: float,
 ) -> None:
     """Delete the files named after ``name_template`` (its stem and suffix) outside the tiered retention windows.
 
-    Keeps every backup from the last 24 hours, then the newest per day for ``keep_daily`` days,
+    Keeps every backup from the last ``keep_all_hours`` hours, then the newest per day for ``keep_daily`` days,
     per ISO week for ``keep_weekly`` weeks and per month for ``keep_monthly`` months.
     """
     backups = _timestamped(backup_dir, name_template)
@@ -86,7 +97,7 @@ def prune_backups(
         for stamp, path in backups
         if (now.year - stamp.year) * _MONTHS_PER_YEAR + now.month - stamp.month < keep_monthly
     ]
-    keep = {path for stamp, path in backups if now - stamp < _KEEP_ALL_WINDOW}
+    keep = {path for stamp, path in backups if now - stamp < timedelta(hours=keep_all_hours)}
     keep |= _newest_per_bucket(daily, lambda stamp: stamp.date())
     keep |= _newest_per_bucket(weekly, lambda stamp: stamp.isocalendar()[:2])
     keep |= _newest_per_bucket(monthly, lambda stamp: (stamp.year, stamp.month))
@@ -97,12 +108,25 @@ def prune_backups(
                 path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
+def _unchanged_since_newest(db_path: Path, backup_dir: Path) -> Path | None:
+    """Return the newest backup when neither the database nor its WAL changed since it was written."""
+    if not backup_dir.is_dir() or not (existing := _timestamped(backup_dir, db_path)):
+        return None
+    newest = existing[0][1]
+    sources = [db_path.with_name(db_path.name + suffix) for suffix in ("", "-wal")]
+    changed = max((source.stat().st_mtime_ns for source in sources if source.exists()), default=0)
+    return newest if changed <= newest.stat().st_mtime_ns else None
+
+
 def backup_database() -> Path:
-    """Back up the configured database now, prune per the retention settings, and return the new file."""
+    """Back up the configured database now, prune per the retention settings, and return the new file.
+
+    Where the database is unchanged since the newest backup, makes no new file and returns that backup.
+    """
     db_path = get_db_path()
     backup_dir = get_backup_dir()
     now = datetime.now(UTC)
-    created = create_backup(db_path, backup_dir, now)
+    created = _unchanged_since_newest(db_path, backup_dir) or create_backup(db_path, backup_dir, now)
     prune_backups(
         backup_dir,
         db_path,
@@ -110,6 +134,7 @@ def backup_database() -> Path:
         keep_daily=get_backup_keep_daily(),
         keep_weekly=get_backup_keep_weekly(),
         keep_monthly=get_backup_keep_monthly(),
+        keep_all_hours=get_backup_keep_all_hours(),
     )
     return created
 
@@ -148,6 +173,7 @@ def save_transcript(tier: str, prompt: str, stdout: str) -> Path:
         keep_daily=get_backup_keep_daily(),
         keep_weekly=get_backup_keep_weekly(),
         keep_monthly=get_backup_keep_monthly(),
+        keep_all_hours=get_backup_keep_all_hours(),
     )
     return target
 

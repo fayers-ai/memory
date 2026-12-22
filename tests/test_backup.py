@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -67,9 +68,15 @@ def _touch(backup_dir: Path, when: datetime, stem: str = "memory", suffix: str =
     return path
 
 
-def _prune(backup_dir: Path, daily: int = 7, weekly: int = 4, monthly: int = 6) -> set[str]:
+def _prune(backup_dir: Path, daily: int = 7, weekly: int = 4, monthly: int = 6, keep_all_hours: float = 24) -> set[str]:
     backup.prune_backups(
-        backup_dir, backup_dir / "memory.db", NOW, keep_daily=daily, keep_weekly=weekly, keep_monthly=monthly
+        backup_dir,
+        backup_dir / "memory.db",
+        NOW,
+        keep_daily=daily,
+        keep_weekly=weekly,
+        keep_monthly=monthly,
+        keep_all_hours=keep_all_hours,
     )
     return {path.name for path in backup_dir.iterdir()}
 
@@ -103,6 +110,22 @@ class TestPruneBackups:
         _touch(tmp_path, NOW - timedelta(days=400))
         assert _prune(tmp_path) == set()
 
+    def test_keep_all_window_is_configurable(self, tmp_path: Path) -> None:
+        older = _touch(tmp_path, NOW - timedelta(hours=5, minutes=30))
+        newest = _touch(tmp_path, NOW - timedelta(hours=5))
+        assert _prune(tmp_path, keep_all_hours=4) == {newest.name}
+        assert not older.exists()
+
+    def test_prunes_old_format_backups_by_the_same_rules(self, tmp_path: Path) -> None:
+        day = NOW - timedelta(days=3)
+        older = tmp_path / f"memory-{day.replace(hour=2):%Y%m%dT%H%M%S}Z.db"
+        newest = tmp_path / f"memory-{day.replace(hour=20):%Y%m%dT%H%M%S}Z.db"
+        ancient = tmp_path / "memory-20200101T000000Z.db"
+        backfill = tmp_path / "provenance-backfill-20200101T000000Z.json"
+        for path in (older, newest, ancient, backfill):
+            path.touch()
+        assert _prune(tmp_path) == {newest.name, backfill.name}
+
     def test_deletes_the_wal_files_of_a_pruned_backup(self, tmp_path: Path) -> None:
         old = _touch(tmp_path, NOW - timedelta(days=400))
         sidecar = old.with_name(old.name + "-wal")
@@ -126,12 +149,48 @@ class TestBackupDatabase:
         settings(backup_dir=str(backup_dir))
         backup_dir.mkdir()
         stale = _touch(backup_dir, datetime.now(UTC) - timedelta(days=800))
+        os.utime(stale, (0, 0))
 
         created = backup.backup_database()
 
         assert created.parent == backup_dir
         assert created.exists()
         assert not stale.exists()
+
+
+class TestSkipUnchangedBackup:
+    def test_second_backup_is_skipped_when_the_database_is_unchanged(
+        self, tmp_path: Path, settings: Callable[..., None]
+    ) -> None:
+        _make_db(get_db_path())
+        settings(backup_dir=str(tmp_path / "b"))
+
+        first = backup.backup_database()
+        second = backup.backup_database()
+
+        assert second == first
+        assert len(list((tmp_path / "b").iterdir())) == 1
+
+    def test_still_prunes_when_the_database_is_unchanged(self, tmp_path: Path, settings: Callable[..., None]) -> None:
+        _make_db(get_db_path())
+        backup_dir = tmp_path / "b"
+        settings(backup_dir=str(backup_dir))
+        backup.backup_database()
+        stale = _touch(backup_dir, datetime.now(UTC) - timedelta(days=800), "memory", ".db")
+
+        backup.backup_database()
+
+        assert not stale.exists()
+
+    def test_backs_up_again_after_the_database_changes(self, tmp_path: Path, settings: Callable[..., None]) -> None:
+        _make_db(get_db_path())
+        settings(backup_dir=str(tmp_path / "b"))
+        first = backup.backup_database()
+        db = open_writable(get_db_path())
+        db.entities.create("proj", [{"name": "new", "entityType": "task", "observations": ["y"]}])
+        db.connection.close()
+
+        assert backup.backup_database() != first
 
 
 class TestSaveTranscript:

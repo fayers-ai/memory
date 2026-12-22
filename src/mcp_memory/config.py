@@ -489,8 +489,13 @@ def get_backup_interval_seconds() -> float:
     return load_settings().backup.interval_seconds
 
 
+def get_backup_keep_all_hours() -> float:
+    """Return how many hours back every backup is kept before thinning to one per day."""
+    return load_settings().backup.keep_all_hours
+
+
 def get_backup_keep_daily() -> int:
-    """Return how many days keep their newest backup once past the last 24 hours."""
+    """Return how many days keep their newest backup once past the keep-all window."""
     return load_settings().backup.keep_daily
 
 
