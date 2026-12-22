@@ -399,6 +399,25 @@ class TestLinkNote:
         assert f"type:'{relation_type}'" in str(result["error"])
         assert not server_db.entities.exists_in(name, "proj")
 
+    def test_create_entities_warns_about_a_near_duplicate_name_but_creates_it(self, server_db: Storage) -> None:
+        root = {"name": "project/proj", "entityType": "project", "observations": ["x"]}
+        used_in = [{"target": "project/proj", "type": "used-in"}]
+        tools.create_entities(
+            "proj", [root, {"name": "pattern/retry-backoff", "observations": ["x"], "relations": used_in}]
+        )
+        result = tools.create_entities(
+            "proj",
+            [
+                {
+                    "name": "pattern/retry-backof",
+                    "observations": ["x"],
+                    "relations": [{"target": "project/proj", "type": "used-in"}],
+                }
+            ],
+        )
+        assert "pattern/retry-backoff" in str(result["duplicateWarning"])
+        assert server_db.entities.exists_in("pattern/retry-backof", "proj")
+
     def test_create_entities_accepts_a_task_implementing_a_feature_made_in_the_same_call(
         self, server_db: Storage
     ) -> None:

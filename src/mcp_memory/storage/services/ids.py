@@ -91,13 +91,7 @@ def entity_not_found(
         )
     ]
     if len(suggestions) < _MAX_SUGGESTIONS:
-        names = [
-            str(row["name"])
-            for row in connection.query_all(
-                f"SELECT name FROM entities WHERE project_id = ? AND {state}", (project_id,)
-            )
-        ]
-        suggestions += difflib.get_close_matches(name, names, n=_MAX_SUGGESTIONS)
+        suggestions += _close_names(connection, name, project_id, state)
     suggestions = list(dict.fromkeys(suggestions))[:_MAX_SUGGESTIONS]
     message = f"{label} '{name}' not found in project '{project}'"
     if not deleted:
@@ -114,6 +108,32 @@ def entity_not_found(
         return ValueError(f"{message}. {search.capitalize()}" if search else message)
     did_you_mean = f"{message}. Did you mean: {', '.join(repr(n) for n in suggestions)}?"
     return ValueError(f"{did_you_mean} Else {search}" if search else did_you_mean)
+
+
+def near_duplicate_warning(connection: Connection, project: str, new_names: list[str]) -> dict[str, str]:
+    """Return a non-blocking warning naming live entities whose names nearly match a new name."""
+    project_id = get_project_id(connection, project)
+    found = [
+        f"'{name}' is close to {', '.join(repr(n) for n in similar)}"
+        for name in new_names
+        if project_id is not None and (similar := _near_duplicate_names(connection, name, project_id))
+    ]
+    return {"duplicateWarning": f"Created, but check for a duplicate: {'; '.join(found)}."} if found else {}
+
+
+def _near_duplicate_names(connection: Connection, name: str, project_id: int) -> list[str]:
+    return _close_names(connection, name, project_id, "deleted_at IS NULL", cutoff=0.9)
+
+
+def _close_names(connection: Connection, name: str, project_id: int, state: str, cutoff: float = 0.6) -> list[str]:
+    """Return up to three entity names in the given state that are close to ``name``, other than ``name`` itself."""
+    names = [
+        str(row["name"])
+        for row in connection.query_all(
+            f"SELECT name FROM entities WHERE project_id = ? AND {state} AND name != ?", (project_id, name)
+        )
+    ]
+    return difflib.get_close_matches(name, names, n=_MAX_SUGGESTIONS, cutoff=cutoff)
 
 
 def _words(text: str, skip: set[str]) -> set[str]:
