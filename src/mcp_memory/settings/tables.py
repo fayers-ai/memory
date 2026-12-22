@@ -17,6 +17,7 @@ class BackupSettings(BaseModel):
         default=None, description="Directory holding database backups. Unset uses backups beside the database"
     )
     interval_seconds: float = Field(default=21600, description="How often the server backs up the database")
+    keep_all_hours: float = Field(default=6, description="Hours back that keep every backup")
     keep_daily: int = Field(default=7, description="Days that keep their newest backup")
     keep_weekly: int = Field(default=4, description="ISO weeks that keep their newest backup")
     keep_monthly: int = Field(default=6, description="Months that keep their newest backup")
