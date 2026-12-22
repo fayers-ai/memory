@@ -14,7 +14,7 @@ import sqlite3
 from typing import TYPE_CHECKING, cast
 
 from mcp_memory.models import is_protected_observation
-from mcp_memory.storage.pure.ranking import PLANNED_REVIEW_DAYS
+from mcp_memory.storage.pure.ranking import IN_PROGRESS_REVIEW_DAYS, PLANNED_REVIEW_DAYS
 from mcp_memory.storage.pure.rows import (
     STATUS_OBSERVATION_RE,
     build_observation,
@@ -261,6 +261,13 @@ def audit_graph(db: Storage, project: str | None = None) -> dict[str, object]:
             }
             for task in db.maintenance.stale_planned_tasks(project=project)
         ],
+        "stale_in_progress_tasks": [
+            {
+                **{key: task[key] for key in ("project", "name", "vote_score", "user_said")},
+                "issue": task_issue(cast("str", task["text"])),
+            }
+            for task in db.maintenance.stale_in_progress_tasks(project=project)
+        ],
     }
 
 
@@ -294,8 +301,10 @@ def _implements_step(edge: Finding, reason: str) -> dict[str, object]:
     }
 
 
-def _stale_task_step(task: Finding, issues: IssueStates) -> dict[str, object]:
-    """A review step for a stale planned task: keep one the user asked for, upvoted, or whose issue is open or unknown.
+def _stale_task_step(task: Finding, issues: IssueStates, status: str = "planned") -> dict[str, object]:
+    """A review step for a stale planned or in-progress task.
+
+    Suggest keeping one the user asked for, upvoted, or whose issue is open or unknown.
 
     Else suggest resolving it when its issue closed as completed, or archiving it.
     """
@@ -312,14 +321,15 @@ def _stale_task_step(task: Finding, issues: IssueStates) -> dict[str, object]:
         suggest, why = "keep", f"issue {issue} is {state or 'unreadable'}"
     else:
         suggest, why = "archive", f"issue {issue} closed as {state}"
+    days = PLANNED_REVIEW_DAYS if status == "planned" else IN_PROGRESS_REVIEW_DAYS
     return {
         "action": "review_stale_task",
         "entity": task["name"],
         "project": task["project"],
         "suggest": suggest,
         "reason": (
-            f"planned task '{task['name']}' is untouched past {PLANNED_REVIEW_DAYS} days; suggest {suggest}: {why}. "
-            "Resolve it if the work is done, archive it if no longer wanted, else keep it planned"
+            f"{status} task '{task['name']}' is untouched past {days} days; suggest {suggest}: {why}. "
+            f"Resolve it if the work is done, archive it if no longer wanted, else keep it {status}"
         ),
         "needs_review": True,
     }
@@ -636,5 +646,6 @@ def propose_plan(db: Storage, report: dict[str, object], issues: IssueStates | N
 
     issues = IssueStates() if issues is None else issues
     steps.extend(_stale_task_step(task, issues) for task in _findings(report, "stale_planned_tasks"))
+    steps.extend(_stale_task_step(task, issues, "in-progress") for task in _findings(report, "stale_in_progress_tasks"))
 
     return steps

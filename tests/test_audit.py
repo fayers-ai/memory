@@ -12,6 +12,7 @@ from mcp_memory.commands import parser as cli_parser
 from mcp_memory.curation import github_issues
 from mcp_memory.curation.audit import audit_graph, propose_plan
 from mcp_memory.models import Relation
+from mcp_memory.storage.pure.ranking import IN_PROGRESS_REVIEW_DAYS
 from mcp_memory.storage.pure.rows import hash_observation
 from mcp_memory.storage.services.ids import (
     get_entity_id,
@@ -638,8 +639,10 @@ class TestProposePlan:
         assert (step["arguments"]["relations"][0]["target"], step["needs_review"]) == ("project/proj", False)  # type: ignore[index]
 
 
-def _stale_task(store: Storage, *, days: int = 200, provenance: str = "observed", text: str = "x") -> None:
-    task = {"name": "task/old", "entityType": "task", "observations": [text], "status": "planned"}
+def _stale_task(
+    store: Storage, *, days: int = 200, provenance: str = "observed", text: str = "x", status: str = "planned"
+) -> None:
+    task = {"name": "task/old", "entityType": "task", "observations": [text], "status": status}
     store.entities.create("proj", [task | {"provenance": provenance}])
     with store.connection.transaction():
         store.connection.write(f"UPDATE entities SET updated_at = datetime('now', '-{days} days')")
@@ -647,6 +650,35 @@ def _stale_task(store: Storage, *, days: int = 200, provenance: str = "observed"
 
 def _review(store: Storage) -> list[dict[str, object]]:
     return [s for s in propose_plan(store, audit_graph(store, "proj")) if s.get("action") == "review_stale_task"]
+
+
+class TestStaleInProgressTasks:
+    @pytest.mark.parametrize(("days", "steps"), [(IN_PROGRESS_REVIEW_DAYS - 1, 0), (IN_PROGRESS_REVIEW_DAYS + 1, 1)])
+    def test_reviews_an_in_progress_task_only_past_its_threshold(self, store: Storage, days: int, steps: int) -> None:
+        _stale_task(store, days=days, status="in-progress")
+
+        assert len(_review(store)) == steps
+
+    def test_review_names_the_in_progress_status(self, store: Storage) -> None:
+        _stale_task(store, days=IN_PROGRESS_REVIEW_DAYS + 1, status="in-progress")
+
+        [step] = _review(store)
+        assert (step["suggest"], "in-progress task 'task/old'" in str(step["reason"])) == ("archive", True)
+
+    def test_reviews_an_in_progress_task_that_has_relations(self, store: Storage) -> None:
+        _stale_task(store, status="in-progress")
+        store.entities.create(
+            "proj", [{"name": "task/first", "entityType": "task", "observations": ["x"], "status": "planned"}]
+        )
+        store.relations.create(
+            "proj",
+            [
+                Relation(source="task/old", target="task/first", relation_type="depends-on"),
+                Relation(source="task/first", target="task/old", relation_type="related-to"),
+            ],
+        )
+
+        assert [s["entity"] for s in _review(store)] == ["task/old"]
 
 
 class TestStalePlannedTasks:
