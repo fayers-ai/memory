@@ -501,7 +501,7 @@ def _dream_api(
             payload: dict[str, object] = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == HTTPStatus.NOT_FOUND:
-            print("Error: the running mcp-memory server is too old for this. Run mcp-memory restart.", file=sys.stderr)
+            print("Error: the running mcp-memory server is too old for this. Run fai-memory restart.", file=sys.stderr)
             sys.exit(1)
         try:
             reason = json.load(error).get("reason", error.reason)

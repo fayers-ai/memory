@@ -1384,9 +1384,9 @@ class TestCmdDream:
 
         assert exit_info.value.code == 1
         assert runs == []
-        assert "Error: the running mcp-memory server is too old for this. Run mcp-memory restart." in (
-            capsys.readouterr().err
-        )
+        err = capsys.readouterr().err
+        assert "Error: the running mcp-memory server is too old for this. Run fai-memory restart." in err
+        assert "mcp-memory restart" not in err
 
     def test_a_refusal_with_a_plain_text_body_prints_the_status_reason(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
