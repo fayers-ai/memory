@@ -11,10 +11,10 @@
 | src/mcp\_memory/commands/client\_pass.py              |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/frontends.py                 |        6 |        0 |    100% |           |
 | src/mcp\_memory/commands/parser.py                    |       75 |        0 |    100% |           |
-| src/mcp\_memory/config.py                             |      232 |        4 |     98% |156, 338-339, 473 |
+| src/mcp\_memory/config.py                             |      232 |        5 |     98% |156, 338-339, 473, 489 |
 | src/mcp\_memory/curation/\_\_init\_\_.py              |        0 |        0 |    100% |           |
-| src/mcp\_memory/curation/audit.py                     |      210 |        1 |     99% |       478 |
-| src/mcp\_memory/curation/dream.py                     |      623 |       15 |     98% |299, 412-414, 424-426, 738, 743, 788, 880, 1020-1021, 1318-1319 |
+| src/mcp\_memory/curation/audit.py                     |      212 |        1 |     99% |       488 |
+| src/mcp\_memory/curation/dream.py                     |      625 |       15 |     98% |249, 367-369, 379-381, 693, 698, 743, 835, 975-976, 1273-1274 |
 | src/mcp\_memory/curation/dream\_client.py             |       84 |       14 |     83% |73-76, 78, 82, 88-90, 110-111, 120, 135, 142 |
 | src/mcp\_memory/curation/dream\_status.py             |      153 |        2 |     99% |  308, 342 |
 | src/mcp\_memory/curation/github\_issues.py            |       36 |        5 |     86% |     45-56 |
@@ -61,11 +61,11 @@
 | src/mcp\_memory/storage/bootstrap.py                  |       37 |        0 |    100% |           |
 | src/mcp\_memory/storage/connection.py                 |       69 |        0 |    100% |           |
 | src/mcp\_memory/storage/operations/\_\_init\_\_.py    |        0 |        0 |    100% |           |
-| src/mcp\_memory/storage/operations/maintenance.py     |       65 |        3 |     95% |251-252, 259 |
+| src/mcp\_memory/storage/operations/maintenance.py     |       70 |        3 |     96% |271-272, 279 |
 | src/mcp\_memory/storage/operations/reads.py           |      178 |        4 |     98% |235, 350, 367-368 |
 | src/mcp\_memory/storage/operations/transfer.py        |      133 |        1 |     99% |       233 |
 | src/mcp\_memory/storage/pure/\_\_init\_\_.py          |        0 |        0 |    100% |           |
-| src/mcp\_memory/storage/pure/ranking.py               |       35 |        0 |    100% |           |
+| src/mcp\_memory/storage/pure/ranking.py               |       36 |        0 |    100% |           |
 | src/mcp\_memory/storage/pure/rows.py                  |       73 |        4 |     95% |64, 72, 77, 87 |
 | src/mcp\_memory/storage/pure/sql.py                   |       22 |        0 |    100% |           |
 | src/mcp\_memory/storage/repositories/\_\_init\_\_.py  |        0 |        0 |    100% |           |
@@ -155,14 +155,14 @@
 | tests/test\_activity.py                               |      157 |        0 |    100% |           |
 | tests/test\_api\_client.py                            |       92 |        0 |    100% |           |
 | tests/test\_atomic\_write.py                          |       15 |        1 |     93% |        22 |
-| tests/test\_audit.py                                  |      404 |        0 |    100% |           |
+| tests/test\_audit.py                                  |      419 |        0 |    100% |           |
 | tests/test\_backup.py                                 |      181 |        0 |    100% |           |
 | tests/test\_cli.py                                    |     1215 |        1 |     99% |      1753 |
 | tests/test\_config.py                                 |      178 |        0 |    100% |           |
 | tests/test\_database.py                               |     2273 |        1 |     99% |       685 |
 | tests/test\_db\_access.py                             |       13 |        0 |    100% |           |
 | tests/test\_docs\_parity.py                           |       23 |        0 |    100% |           |
-| tests/test\_dream.py                                  |     1036 |        5 |     99% |573-574, 693, 1263, 1322 |
+| tests/test\_dream.py                                  |     1043 |        5 |     99% |573-574, 693, 1263, 1322 |
 | tests/test\_dream\_status.py                          |      262 |        0 |    100% |           |
 | tests/test\_export\_import.py                         |      369 |        0 |    100% |           |
 | tests/test\_git\_read.py                              |       24 |        0 |    100% |           |
@@ -196,7 +196,7 @@
 | tests/tools/test\_read\_paging.py                     |       97 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                       |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                       |       20 |        0 |    100% |           |
-| **TOTAL**                                             | **23541** |  **583** | **98%** |           |
+| **TOTAL**                                             | **23573** |  **584** | **98%** |           |
 
 
 ## Setup coverage badge
