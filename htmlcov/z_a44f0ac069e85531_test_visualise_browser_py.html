@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_7a6f6d91f4cd3c57_test_descriptions_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 10:24 +0000
+            created at 2026-12-22 10:41 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -194,7 +194,7 @@
     <p class="run"><span class="n"><a id="t112" href="#t112">112</a></span><span class="t">    <span class="nam">sock</span> <span class="op">=</span> <span class="nam">socket</span><span class="op">.</span><span class="nam">socket</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t113" href="#t113">113</a></span><span class="t">    <span class="nam">sock</span><span class="op">.</span><span class="nam">bind</span><span class="op">(</span><span class="op">(</span><span class="str">&quot;127.0.0.1&quot;</span><span class="op">,</span> <span class="num">0</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t114" href="#t114">114</a></span><span class="t">    <span class="nam">port</span> <span class="op">=</span> <span class="nam">sock</span><span class="op">.</span><span class="nam">getsockname</span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="num">1</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t115" href="#t115">115</a></span><span class="t">    <span class="nam">server</span> <span class="op">=</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">(</span><span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Config</span><span class="op">(</span><span class="nam">build_http_app</span><span class="op">(</span><span class="nam">mcp</span><span class="op">)</span><span class="op">,</span> <span class="nam">log_level</span><span class="op">=</span><span class="str">&quot;warning&quot;</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t115" href="#t115">115</a></span><span class="t">    <span class="nam">server</span> <span class="op">=</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">(</span><span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Config</span><span class="op">(</span><span class="nam">build_http_app</span><span class="op">(</span><span class="nam">mcp</span><span class="op">)</span><span class="op">,</span> <span class="nam">log_level</span><span class="op">=</span><span class="str">&quot;warning&quot;</span><span class="op">,</span> <span class="nam">log_config</span><span class="op">=</span><span class="key">None</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t116" href="#t116">116</a></span><span class="t">    <span class="nam">thread</span> <span class="op">=</span> <span class="nam">threading</span><span class="op">.</span><span class="nam">Thread</span><span class="op">(</span><span class="nam">target</span><span class="op">=</span><span class="nam">server</span><span class="op">.</span><span class="nam">run</span><span class="op">,</span> <span class="nam">kwargs</span><span class="op">=</span><span class="op">{</span><span class="str">&quot;sockets&quot;</span><span class="op">:</span> <span class="op">[</span><span class="nam">sock</span><span class="op">]</span><span class="op">}</span><span class="op">,</span> <span class="nam">daemon</span><span class="op">=</span><span class="key">True</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t117" href="#t117">117</a></span><span class="t">    <span class="nam">thread</span><span class="op">.</span><span class="nam">start</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t118" href="#t118">118</a></span><span class="t">    <span class="nam">deadline</span> <span class="op">=</span> <span class="nam">time</span><span class="op">.</span><span class="nam">monotonic</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="nam">SERVER_START_TIMEOUT_S</span>&nbsp;</span><span class="r"></span></p>
@@ -416,7 +416,7 @@
             <a class="nav" href="z_7a6f6d91f4cd3c57_test_descriptions_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 10:24 +0000
+            created at 2026-12-22 10:41 +0000
         </p>
     </div>
 </footer>

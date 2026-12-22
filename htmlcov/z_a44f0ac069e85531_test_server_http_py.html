@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_a44f0ac069e85531_test_shared_tool_paths_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 10:24 +0000
+            created at 2026-12-22 10:41 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -111,7 +111,7 @@
     <p class="run"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">    <span class="nam">app</span> <span class="op">=</span> <span class="nam">server</span><span class="op">.</span><span class="nam">build_http_app</span><span class="op">(</span><span class="nam">server</span><span class="op">.</span><span class="nam">mcp</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">    <span class="nam">sock</span> <span class="op">=</span> <span class="nam">socket</span><span class="op">.</span><span class="nam">socket</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">    <span class="nam">sock</span><span class="op">.</span><span class="nam">bind</span><span class="op">(</span><span class="op">(</span><span class="str">&quot;127.0.0.1&quot;</span><span class="op">,</span> <span class="num">0</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="nam">uvicorn_server</span> <span class="op">=</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">(</span><span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Config</span><span class="op">(</span><span class="nam">app</span><span class="op">,</span> <span class="nam">log_level</span><span class="op">=</span><span class="str">&quot;warning&quot;</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="nam">uvicorn_server</span> <span class="op">=</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">(</span><span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Config</span><span class="op">(</span><span class="nam">app</span><span class="op">,</span> <span class="nam">log_level</span><span class="op">=</span><span class="str">&quot;warning&quot;</span><span class="op">,</span> <span class="nam">log_config</span><span class="op">=</span><span class="key">None</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">    <span class="nam">started</span> <span class="op">=</span> <span class="nam">asyncio</span><span class="op">.</span><span class="nam">Event</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">    <span class="nam">startup</span> <span class="op">=</span> <span class="nam">uvicorn_server</span><span class="op">.</span><span class="nam">startup</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -296,7 +296,7 @@
             <a class="nav" href="z_a44f0ac069e85531_test_shared_tool_paths_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 10:24 +0000
+            created at 2026-12-22 10:41 +0000
         </p>
     </div>
 </footer>
