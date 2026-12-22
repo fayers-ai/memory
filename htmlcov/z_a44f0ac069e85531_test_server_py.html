@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_a44f0ac069e85531_test_server_http_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 09:38 +0000
+            created at 2026-12-22 09:45 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -2335,7 +2335,7 @@
     <p class="run"><span class="n"><a id="t2253" href="#t2253">2253</a></span><span class="t">            <span class="nam">started</span><span class="op">.</span><span class="nam">append</span><span class="op">(</span><span class="str">&quot;sweeping&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2254" href="#t2254">2254</a></span><span class="t">            <span class="key">await</span> <span class="nam">asyncio</span><span class="op">.</span><span class="nam">sleep</span><span class="op">(</span><span class="num">3600</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2255" href="#t2255">2255</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2256" href="#t2256">2256</a></span><span class="t">        <span class="key">async</span> <span class="key">def</span> <span class="nam">fake_serve_http</span><span class="op">(</span><span class="nam">_</span><span class="op">:</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2256" href="#t2256">2256</a></span><span class="t">        <span class="key">async</span> <span class="key">def</span> <span class="nam">fake_serve_http</span><span class="op">(</span><span class="nam">_</span><span class="op">:</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">,</span> <span class="nam">sockets</span><span class="op">:</span> <span class="nam">object</span> <span class="op">=</span> <span class="key">None</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2257" href="#t2257">2257</a></span><span class="t">            <span class="key">await</span> <span class="nam">asyncio</span><span class="op">.</span><span class="nam">sleep</span><span class="op">(</span><span class="num">0.02</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2258" href="#t2258">2258</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2259" href="#t2259">2259</a></span><span class="t">        <span class="nam">monkeypatch</span><span class="op">.</span><span class="nam">setattr</span><span class="op">(</span><span class="nam">server</span><span class="op">,</span> <span class="str">&quot;_sweep_loop&quot;</span><span class="op">,</span> <span class="nam">fake_sweep_loop</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
@@ -2368,7 +2368,7 @@
     <p class="run"><span class="n"><a id="t2286" href="#t2286">2286</a></span><span class="t">    <span class="key">def</span> <span class="nam">test_serves_on_the_configured_port</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">monkeypatch</span><span class="op">:</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">MonkeyPatch</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2287" href="#t2287">2287</a></span><span class="t">        <span class="nam">served</span><span class="op">:</span> <span class="nam">list</span><span class="op">[</span><span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Config</span><span class="op">]</span> <span class="op">=</span> <span class="op">[</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2288" href="#t2288">2288</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2289" href="#t2289">2289</a></span><span class="t">        <span class="key">async</span> <span class="key">def</span> <span class="nam">fake_serve_http</span><span class="op">(</span><span class="nam">http_server</span><span class="op">:</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2289" href="#t2289">2289</a></span><span class="t">        <span class="key">async</span> <span class="key">def</span> <span class="nam">fake_serve_http</span><span class="op">(</span><span class="nam">http_server</span><span class="op">:</span> <span class="nam">uvicorn</span><span class="op">.</span><span class="nam">Server</span><span class="op">,</span> <span class="nam">sockets</span><span class="op">:</span> <span class="nam">object</span> <span class="op">=</span> <span class="key">None</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2290" href="#t2290">2290</a></span><span class="t">            <span class="nam">served</span><span class="op">.</span><span class="nam">append</span><span class="op">(</span><span class="nam">http_server</span><span class="op">.</span><span class="nam">config</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t2291" href="#t2291">2291</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2292" href="#t2292">2292</a></span><span class="t">        <span class="key">async</span> <span class="key">def</span> <span class="nam">fake_sweep_loop</span><span class="op">(</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -2450,7 +2450,7 @@
             <a class="nav" href="z_a44f0ac069e85531_test_server_http_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 09:38 +0000
+            created at 2026-12-22 09:45 +0000
         </p>
     </div>
 </footer>

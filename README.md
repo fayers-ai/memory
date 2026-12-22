@@ -6,7 +6,7 @@
 |------------------------------------------------------ | -------: | -------: | ------: | --------: |
 | conftest.py                                           |       20 |        3 |     85% |14, 16, 27 |
 | src/mcp\_memory/\_\_init\_\_.py                       |        0 |        0 |    100% |           |
-| src/mcp\_memory/cli.py                                |      794 |       77 |     90% |208, 215-218, 237-242, 264, 269, 277-286, 319, 331, 384-386, 626, 652, 659-660, 675-677, 696-697, 704-705, 709-711, 794-796, 882-883, 907, 1019-1020, 1025-1027, 1054-1055, 1119-1126, 1135-1137, 1184-1185, 1198-1199, 1304, 1306, 1308, 1312-1314, 1370-1372 |
+| src/mcp\_memory/cli.py                                |      799 |       75 |     91% |219, 226-229, 248-253, 293-302, 335, 347, 400-402, 648, 674, 681-682, 697-699, 718-719, 726-727, 731-733, 816-818, 904-905, 929, 1041-1042, 1047-1049, 1076-1077, 1141-1148, 1157-1159, 1206-1207, 1220-1221, 1326, 1328, 1330, 1334-1336, 1392-1394 |
 | src/mcp\_memory/commands/\_\_init\_\_.py              |        0 |        0 |    100% |           |
 | src/mcp\_memory/commands/client\_pass.py              |       26 |        3 |     88% | 33-34, 42 |
 | src/mcp\_memory/commands/frontends.py                 |        6 |        0 |    100% |           |
@@ -53,7 +53,7 @@
 | src/mcp\_memory/search/paging.py                      |       29 |        0 |    100% |           |
 | src/mcp\_memory/search/semantic.py                    |      109 |        4 |     96% |55-56, 64, 172 |
 | src/mcp\_memory/search/tool\_names.py                 |        5 |        0 |    100% |           |
-| src/mcp\_memory/server.py                             |      736 |       31 |     96% |110-111, 137, 554, 564, 606, 619, 728-730, 734, 849-850, 903, 921-922, 1010-1011, 1025-1026, 1231-1232, 1380, 1800-1801, 1850-1854, 1858 |
+| src/mcp\_memory/server.py                             |      737 |       31 |     96% |111-112, 138, 555, 565, 607, 620, 729-731, 735, 850-851, 904, 922-923, 1011-1012, 1026-1027, 1232-1233, 1381, 1801-1802, 1851-1855, 1859 |
 | src/mcp\_memory/settings/\_\_init\_\_.py              |        0 |        0 |    100% |           |
 | src/mcp\_memory/settings/legacy.py                    |       55 |        0 |    100% |           |
 | src/mcp\_memory/settings/tables.py                    |       44 |        0 |    100% |           |
@@ -83,10 +83,12 @@
 | src/mcp\_memory/storage/services/page/recent.py       |       13 |        0 |    100% |           |
 | src/mcp\_memory/storage/services/provenance.py        |        9 |        0 |    100% |           |
 | src/mcp\_memory/storage/services/triggers.py          |        9 |        0 |    100% |           |
+| src/mcp\_memory/svc/\_\_init\_\_.py                   |        0 |        0 |    100% |           |
+| src/mcp\_memory/svc/units.py                          |       10 |        0 |    100% |           |
 | src/mcp\_memory/tool\_paths.py                        |       26 |        0 |    100% |           |
 | src/mcp\_memory/tool\_schema.py                       |       44 |        1 |     98% |        86 |
 | src/mcp\_memory/usage/\_\_init\_\_.py                 |        0 |        0 |    100% |           |
-| src/mcp\_memory/usage/eval.py                         |      135 |        1 |     99% |       292 |
+| src/mcp\_memory/usage/eval.py                         |      135 |        0 |    100% |           |
 | src/mcp\_memory/usage/metrics.py                      |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                 |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                      |       12 |        0 |    100% |           |
@@ -97,6 +99,7 @@
 | src/mcp\_memory/usage/version/\_\_init\_\_.py         |        0 |        0 |    100% |           |
 | src/mcp\_memory/usage/version/resolved.py             |       14 |        0 |    100% |           |
 | src/mcp\_memory/util/\_\_init\_\_.py                  |        0 |        0 |    100% |           |
+| src/mcp\_memory/util/activation.py                    |       28 |        8 |     71% |     18-25 |
 | src/mcp\_memory/util/atomic\_write.py                 |       35 |        3 |     91% |     34-36 |
 | src/mcp\_memory/util/git\_read.py                     |       19 |        1 |     95% |        42 |
 | src/mcp\_memory/util/jsonc.py                         |       74 |       11 |     85% |17, 19, 41-46, 62-64 |
@@ -147,6 +150,7 @@
 | tests/marker/test\_platform.py                        |        8 |        0 |    100% |           |
 | tests/naming\_check.py                                |      105 |      105 |      0% |    12-162 |
 | tests/service/\_\_init\_\_.py                         |        0 |        0 |    100% |           |
+| tests/service/test\_activation.py                     |       79 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                 |       21 |        0 |    100% |           |
 | tests/test\_activity.py                               |      157 |        0 |    100% |           |
 | tests/test\_api\_client.py                            |       92 |        0 |    100% |           |
@@ -192,7 +196,7 @@
 | tests/tools/test\_read\_paging.py                     |       97 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                       |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                       |       20 |        0 |    100% |           |
-| **TOTAL**                                             | **23418** |  **578** | **98%** |           |
+| **TOTAL**                                             | **23541** |  **583** | **98%** |           |
 
 
 ## Setup coverage badge
