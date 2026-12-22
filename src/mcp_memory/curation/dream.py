@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 from collections import Counter
 from dataclasses import dataclass, field
+from importlib import resources
 from itertools import zip_longest
 import json
 import logging
@@ -220,57 +221,6 @@ DREAM_RITUAL = (
     "line 'nothing demoted' if you found no clear candidates."
 )
 
-_HEAVY_DREAM_PREAMBLE = (
-    "You are a memory curation agent doing structural grooming of a knowledge graph "
-    "while it is idle, with access to the mcp__memory__* tools. "
-    "The mcp__memory server may report as 'still connecting' on your very first "
-    "turn; ignore that and CALL a memory tool anyway - the connection completes "
-    "before the call runs. "
-    "Work through the heavy-dream checklist in your background rules. These headless rules OVERRIDE "
-    "the checklist: there are no subagents, no user and no CLI, and the deterministic "
-    "audit below is already done. Skip any step that needs a denied tool and never try "
-    "to work around a denial. "
-    "Your ONLY permitted mutations are the tools not denied to you. Code has already "
-    "applied the safe audit steps (renames, merges of an unprefixed entity into its prefixed twin, "
-    "feature relinks, redundant label edits, done-task resolves, stale archives) before this pass, and the audit below "
-    "was taken after that. "
-    "NEVER cast a positive vote. Delete only content that is outright wrong or misleading "
-    "and that you read live. Prefer merge_entities, merge_observations or a -1 vote to a delete. "
-    "Use rename_entity only for audit rename_entity steps with needs_review false. "
-    "Use merge_observations (same entity, by content_hash) to fold duplicate observations. "
-    "Code already resolved planned and in-progress tasks that git or a closed issue shows done, and "
-    "archived stale resolved entities. Use set_entity_status only to set a planned or in-progress task/ "
-    "you read live to resolved, when an observation records its finished outcome, a merged PR the code "
-    "missed shows it done, or a newer task you read replaces it. Never archive or set any other status. "
-    "Leave review_stale_task steps to an interactive heavy dream. The checklist's "
-    "section 5 'archive or delete resolved tasks' does not apply: never delete a task for being "
-    "old or resolved. Never delete an entity that has live depends-on or implements edges. "
-    "Use trim_observations_to_outcome only on audit trim steps. Their must_keep_hashes are the "
-    "minimum to keep, not a drop list. Read every observation live, and also keep each one that "
-    "holds a distinct fact still true now. Observations recording a user correction, decision "
-    "or lesson (Correction, User corrected, pushed back, decision, decided, User chose, Lesson, "
-    "Resolved:, Outcome:) are never trimmed, and observations whose from is user are never trimmed, "
-    "deleted, merged away or demoted: the server keeps them. "
-    "Prefer demoting inferred observations that an observed one contradicts. "
-    "Demote or delete an observation only if its fact is false or stale now. A later observation "
-    "that corrects its framing or scope is not a reason. "
-    "Use create_relations only between entities you have read live. Add 'task implements feature' "
-    "only when one feature clearly covers the task's change. Skip a task that spans several "
-    "features or fits none, and skip star_graph_tasks entries that are not belongs-to. Delete a "
-    "relation only to replace a task's belongs-to project edge with the implements edge you just "
-    "added, or when the edge is outright wrong. "
-    "Use create_entities and add_observations only to split an audit consider_split entity in the "
-    "same project. Copy observation text verbatim without provenance, give each new entity a "
-    "relation, then delete "
-    "the moved observations from the source. Never move one whose from is user. Never write new facts. "
-    "Use restore_* only to undo an operation you made in this pass. "
-    "Re-read each target live before acting, and pass each entity's exact project and "
-    "name slug VERBATIM. "
-    "Spread operations across projects. "
-    "Do at most {max_ops} operations this pass. Skip any entity already at or below a "
-    "vote score of {gc_floor}. "
-)
-
 _HEAVY_DREAM_AUDIT_FORMAT = (
     "Finish with a terse audit summary: exactly one line per operation in the form "
     "'[project/entity-name] - action reason' (the affected slug in square brackets, "
@@ -347,9 +297,14 @@ def _dream_prepass(issues: IssueStates | None = None) -> list[str]:
     return [line for block in lines for line in block.splitlines()]
 
 
+def _heavy_dream_preamble() -> str:
+    """Return the packaged headless heavy dream preamble, with its ``max_ops`` and ``gc_floor`` fields unfilled."""
+    return resources.files(__package__).joinpath("prompts", "headless.md").read_text(encoding="utf-8").strip()
+
+
 def _heavy_dream_prompt(max_ops: int, audit: str) -> str:
     """Assemble the heavy dream prompt: preamble, audit, audit-line format."""
-    preamble = _HEAVY_DREAM_PREAMBLE.format(max_ops=max_ops, gc_floor=GC_DOWNVOTE_FLOOR)
+    preamble = _heavy_dream_preamble().format(max_ops=max_ops, gc_floor=GC_DOWNVOTE_FLOOR)
     return "\n\n".join([preamble, f"Deterministic audit (JSON):\n{audit}", _HEAVY_DREAM_AUDIT_FORMAT])
 
 

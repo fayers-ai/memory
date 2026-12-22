@@ -1617,3 +1617,12 @@ class TestPiBackend:
         status = dream_status.read_status()
         assert status is not None
         assert status["progress"]["calls"] == ["vote p e"]
+
+
+class TestHeavyDreamPreamble:
+    def test_loaded_from_packaged_file_with_values_filled(self):
+        prompt = dream._heavy_dream_prompt(7, "{}")
+        assert "at most 7 operations" in prompt
+        assert f"vote score of {dream.GC_DOWNVOTE_FLOOR}" in prompt
+        assert "{max_ops}" not in prompt
+        assert "{gc_floor}" not in prompt
