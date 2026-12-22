@@ -44,6 +44,7 @@ def sent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]
     """Opt in a known install under a temporary home and collect the events the core would send."""
     for name in core.OPT_OUT_ENV:
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(core, "dev_run", lambda: False, raising=False)  # newer cores drop dev-run events
     monkeypatch.setattr(telemetry, "_reported_failures", set())
     monkeypatch.setattr(telemetry, "_errors", Counter())
     clear_versions()
@@ -327,9 +328,11 @@ def _assert_versions(properties: dict[str, Any], tmp_path: Path) -> None:
 
 
 def test_report_reports_the_installed_commit_of_a_remote_install_as_base(
-    store: Storage, sent: list[dict[str, Any]], tmp_path: Path
+    store: Storage, sent: list[dict[str, Any]], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    dist_info = tmp_path / ".local/share/uv/tools/mcp-memory/lib/site-packages/mcp_memory-1.0.dist-info"
+    tools_dir = tmp_path / ".local/share/uv/tools"
+    monkeypatch.setenv("UV_TOOL_DIR", str(tools_dir))  # newer cores ask `uv tool dir`, which can ignore HOME
+    dist_info = tools_dir / "mcp-memory/lib/site-packages/mcp_memory-1.0.dist-info"
     dist_info.mkdir(parents=True)
     (dist_info / "direct_url.json").write_text(json.dumps({"vcs_info": {"commit_id": "abc123"}}), encoding="utf-8")
     usage = telemetry.UsageTelemetry(store)
