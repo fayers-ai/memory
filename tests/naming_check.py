@@ -40,7 +40,8 @@ def resolve_target(node: ast.ImportFrom, defs: dict[str, set[str]]) -> str | Non
         candidate = module.removeprefix(PACKAGE_PREFIX)
     else:
         return None
-    return candidate if candidate in defs else None
+    leaf = candidate.rsplit(".", 1)[-1]
+    return leaf if leaf in defs else None
 
 
 def check_boundary_crossings(
@@ -105,7 +106,7 @@ def record_outside_consumers(package_root: pathlib.Path, defs: dict[str, set[str
             module = (node.module or "").removeprefix("mcp_memory.")
             if module != "storage" and not module.startswith("storage."):
                 continue
-            submodule = module.removeprefix("storage").removeprefix(".")
+            submodule = module.rsplit(".", 1)[-1]
             for alias in node.names:
                 if submodule in defs:
                     used.add((submodule, alias.name))

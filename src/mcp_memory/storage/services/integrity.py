@@ -39,7 +39,7 @@ def would_be_orphaned_by_relation_delete(
     return int(row["n"]) == 0
 
 
-def orphaned_neighbors_if_entities_deleted(connection: Connection, entity_ids: Sequence[int]) -> list[str]:
+def _orphaned_neighbors_if_entities_deleted(connection: Connection, entity_ids: Sequence[int]) -> list[str]:
     """Return neighbors outside the set that would be orphaned if every entity in it were deleted."""
     ids = placeholders(len(entity_ids))
     rows = connection.query_all(
@@ -89,7 +89,7 @@ def refuse_unsafe_delete(connection: Connection, name: str, entity_ids: Sequence
             f"Cannot delete '{name}': {len(incoming)} incoming relation(s) from: {', '.join(sources)}. "
             "Delete those entities with delete_entity first, or their relations with delete_relation, then retry."
         )
-    orphaned = orphaned_neighbors_if_entities_deleted(connection, entity_ids)
+    orphaned = _orphaned_neighbors_if_entities_deleted(connection, entity_ids)
     if orphaned:
         raise ValueError(
             f"Cannot delete '{name}': it would orphan non-structural "
