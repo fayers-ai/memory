@@ -14,7 +14,12 @@ from mcp_memory.config import (
     get_surfaced_retention_days,
 )
 from mcp_memory.models import STRUCTURAL_ENTITY_TYPES, STRUCTURAL_RELATION_TYPES
-from mcp_memory.storage.pure.ranking import ARCHIVE_STALE_DAYS, PLANNED_REVIEW_DAYS, points_at_source
+from mcp_memory.storage.pure.ranking import (
+    ARCHIVE_STALE_DAYS,
+    IN_PROGRESS_REVIEW_DAYS,
+    PLANNED_REVIEW_DAYS,
+    points_at_source,
+)
 from mcp_memory.storage.pure.rows import hash_observation
 from mcp_memory.storage.pure.sql import days_ago, past_window, placeholders
 from mcp_memory.storage.repositories.projects import ORPHAN_GC, PURGE_GRACE
@@ -172,6 +177,19 @@ class Maintenance:
         vote_score, user_said (any live observation has user provenance) and text (its
         observations joined by newlines). Limited to one project when given.
         """
+        return self._stale_tasks("planned", threshold_days, project)
+
+    def stale_in_progress_tasks(
+        self, threshold_days: int = IN_PROGRESS_REVIEW_DAYS, project: str | None = None
+    ) -> list[dict[str, object]]:
+        """Return each stale in-progress task/, for review, with the same row fields as stale_planned_tasks.
+
+        Unlike a planned task, one that other entities relate to or that waits on a predecessor still counts.
+        """
+        return self._stale_tasks("in-progress", threshold_days, project)
+
+    def _stale_tasks(self, status: str, threshold_days: int, project: str | None) -> list[dict[str, object]]:
+        planned = status == "planned"
         rows = self._conn.query_all(
             "SELECT p.name AS project, entities.name, entities.vote_score, "
             "EXISTS (SELECT 1 FROM observations o WHERE o.entity_id = entities.id AND o.deleted_at IS NULL "
@@ -179,15 +197,17 @@ class Maintenance:
             "(SELECT group_concat(o.content, char(10)) FROM observations o "
             "WHERE o.entity_id = entities.id AND o.deleted_at IS NULL) AS text FROM entities "
             "JOIN projects p ON entities.project_id = p.id "
-            "WHERE entities.status = 'planned' AND entities.name LIKE 'task/%' AND NOT EXISTS ("
-            "SELECT 1 FROM relations r JOIN entities src ON r.source_id = src.id "
-            "WHERE r.target_id = entities.id AND r.deleted_at IS NULL AND src.deleted_at IS NULL "
-            "AND src.status IS NOT 'archived') AND NOT "
-            + _has_open_predecessor("entities")
-            + " AND "
+            "WHERE entities.status = ? AND entities.name LIKE 'task/%' AND "
+            + (
+                "NOT EXISTS (SELECT 1 FROM relations r JOIN entities src ON r.source_id = src.id "
+                "WHERE r.target_id = entities.id AND r.deleted_at IS NULL AND src.deleted_at IS NULL "
+                "AND src.status IS NOT 'archived') AND NOT " + _has_open_predecessor("entities") + " AND "
+                if planned
+                else ""
+            )
             + _STALE_SQL
             + ("" if project is None else " AND p.name = ?"),
-            (days_ago(threshold_days), *(() if project is None else (project,))),
+            (status, days_ago(threshold_days), *(() if project is None else (project,))),
         )
         return [
             {

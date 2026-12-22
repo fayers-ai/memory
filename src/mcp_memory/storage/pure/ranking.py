@@ -37,6 +37,8 @@ _EXTERNAL_POINTER = re.compile(
 ARCHIVE_STALE_DAYS = int(4 * _TYPE_HALF_LIFE_DAYS["task"])
 # How long a planned task may go untouched before the heavy dream asks whether to keep it.
 PLANNED_REVIEW_DAYS = 26 * 7
+# How long an in-progress task may go untouched before the heavy dream asks whether to keep it.
+IN_PROGRESS_REVIEW_DAYS = 8 * 7
 
 # Usefulness votes nudge ranking by a bounded multiplier 1 + weight*tanh(score/scale), so a
 # runaway score cannot dominate BM25 and a downvoted entity sinks but stays findable.
