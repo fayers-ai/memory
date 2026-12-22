@@ -37,10 +37,10 @@ It will not replace a `com.mcp-memory` job loaded from another plist, or on Linu
 
 | | macOS | Linux |
 |---|---|---|
-| File | `~/Library/LaunchAgents/com.mcp-memory.plist` | `/etc/systemd/system/mcp-memory.service` |
+| File | `~/Library/LaunchAgents/com.mcp-memory.plist` | `/etc/systemd/system/mcp-memory.service` and `mcp-memory.socket` |
 | Restart | `fai-memory restart` | `fai-memory restart` |
-| Stop | `launchctl bootout "gui/$(id -u)/com.mcp-memory"` | `sudo systemctl stop mcp-memory` |
-| Uninstall | stop, then delete the plist | `sudo systemctl disable --now mcp-memory`, delete the unit, `sudo systemctl daemon-reload` |
+| Stop | `launchctl bootout "gui/$(id -u)/com.mcp-memory"` | `sudo systemctl stop mcp-memory.socket mcp-memory` |
+| Uninstall | stop, then delete the plist | `sudo systemctl disable --now mcp-memory.socket mcp-memory`, delete both units, `sudo systemctl daemon-reload` |
 
 Logs go to `mcp-memory.log` in the state folder.
 

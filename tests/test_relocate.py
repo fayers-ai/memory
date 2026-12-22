@@ -325,13 +325,13 @@ class TestMigrateDbCommand:
         monkeypatch.setattr(
             cli.subprocess,
             "run",
-            lambda argv, **_: calls.append(argv) or subprocess.CompletedProcess(argv, 0 if len(calls) > 1 else 1),
+            lambda argv, **_: calls.append(argv) or subprocess.CompletedProcess(argv, 1 if argv == stop else 0),
         )
 
         with pytest.raises(SystemExit, match="could not stop"):
             cli._cmd_migrate_db(argparse.Namespace(source=None))
 
-        assert calls[0][: len(stop)] == stop
+        assert stop in [c[: len(stop)] for c in calls]
         assert old.exists()
         assert not get_default_db_path().exists()
 

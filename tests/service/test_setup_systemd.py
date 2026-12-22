@@ -17,7 +17,7 @@ _NO_SUDO = FileNotFoundError(2, "No such file or directory", "sudo")
     ("fail_at", "error", "message"),
     [
         (0, _NO_TTY, "Error: sudo tee UNIT failed. sudo: a terminal is required"),
-        (1, _NO_RELOAD, "Error: sudo systemctl daemon-reload failed."),
+        (2, _NO_RELOAD, "Error: sudo systemctl daemon-reload failed."),
         (0, _NO_SUDO, "Error: could not run sudo: [Errno 2] No such file or directory: 'sudo'"),
     ],
 )

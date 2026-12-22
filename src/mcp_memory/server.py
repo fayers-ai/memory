@@ -57,6 +57,7 @@ from .storage.services.ids import near_duplicate_warning
 from .tool_schema import entity_name_hints, expected_arguments, prune_schema
 from .usage import metrics, telemetry, usefulness
 from .usage.payload import compact_json
+from .util.activation import inherited_sockets
 from .web import activity
 from .web.activity import record_tool
 from .web.api import register_api_routes
@@ -1836,7 +1837,7 @@ async def _serve() -> None:
             log_level=mcp.settings.log_level.lower(),
             timeout_graceful_shutdown=5,
         )
-        await uvicorn.Server(config).serve()
+        await uvicorn.Server(config).serve(sockets=inherited_sockets() or None)
     finally:
         for task in (sweeper, backer, reporter, dreamer):
             if task is not None:

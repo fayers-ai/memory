@@ -102,6 +102,9 @@ extend-ignore = [
     "start-process-with-partial-path",       # runs tools found on PATH
     "import-outside-top-level",              # lazy imports keep CLI startup fast
 ]
+"src/mcp_memory/svc/units.py" = [
+    "start-process-with-partial-path",       # runs tools found on PATH
+]
 "src/mcp_memory/commands/client_pass.py" = ["print", "import-outside-top-level"] # CLI output on stdout, lazy imports for startup speed
 "src/mcp_memory/web/dream_routes.py" = ["typing-only-third-party-import", "complex-structure"] # runtime-needed route annotations, one large handler
 "src/mcp_memory/curation/dream.py" = [
