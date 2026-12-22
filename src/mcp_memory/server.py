@@ -25,6 +25,7 @@ from .config import (
     get_backup_enabled,
     get_backup_interval_seconds,
     get_db_path,
+    get_state_dir,
     get_sweep_interval_seconds,
     resolve_port,
 )
@@ -55,7 +56,7 @@ from .storage.pure.rows import project_root_entity, reject_status_observation, s
 from .storage.repositories.entities import KEEP_USER_TOMBSTONES
 from .storage.services.ids import near_duplicate_warning
 from .tool_schema import entity_name_hints, expected_arguments, prune_schema
-from .usage import metrics, telemetry, usefulness
+from .usage import metrics, spans, telemetry, usefulness
 from .usage.payload import compact_json
 from .web import activity
 from .web.activity import record_tool
@@ -1822,6 +1823,7 @@ async def _serve() -> None:
     spawned and cancelled per client session rather than once globally, which is wrong
     for a singleton periodic job. Cancelled cleanly on shutdown.
     """
+    spans.install(get_state_dir() / spans.SPANS_NAME)
     await asyncio.to_thread(_warn_unread_settings)
     await asyncio.to_thread(_backfill_provenance_once)
     await asyncio.to_thread(enabled_embedder)
