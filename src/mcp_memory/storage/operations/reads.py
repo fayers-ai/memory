@@ -20,6 +20,7 @@ from mcp_memory.storage.pure.sql import parse_date, placeholders
 from mcp_memory.storage.services.fts import sanitize_fts_query
 from mcp_memory.storage.services.ids import entity_not_found, exists_elsewhere_hint, get_entity_id, get_project_id
 from mcp_memory.storage.services.links import entity_links, link_count
+from mcp_memory.storage.services.page.recent import recent_rows
 
 if TYPE_CHECKING:
     from mcp_memory.models import Entity, EntityStatus, Observation, Relation
@@ -38,6 +39,7 @@ class NodeList(TypedDict):
     entities: list[Entity]
     relations: list[Relation]
     relations_by_project: NotRequired[dict[str, list[Relation]]]
+    total: NotRequired[int]
 
 
 def _search_nodes_filters(
@@ -249,6 +251,7 @@ class Reads:
         query: str,
         *,
         limit: int = 10,
+        offset: int = 0,
         entity_type: str | None = None,
         status: EntityStatus | list[EntityStatus] | None = None,
         start: str | None = None,
@@ -271,14 +274,20 @@ class Reads:
         scan order is implementation-defined. Archived entities are excluded unless
         ``include_archived`` is set or an explicit ``status`` is given. ``ordered_names`` skips
         the match and returns those entities of a single ``project`` in that order, ignoring the other filters.
+        ``offset`` skips that many leading results, and ``total`` in the result counts every match.
         """
+        sanitized = sanitize_fts_query(query, match_all=match_all)
+        total = 0
         if ordered_names is not None:
             assert isinstance(project, str)
-            top_rows = self._rows_named(project, ordered_names)[:limit]
+            top_rows = self._rows_named(project, ordered_names)[offset : offset + limit]
+            if sanitized:
+                filter_sql, filter_params = _search_nodes_filters(project, entity_type, status, start, end)
+                total = len(self._conn.query_all(_SEARCH_SQL + filter_sql, [sanitized, *filter_params]))
+            total = max(total, len(ordered_names))
         else:
-            sanitized = sanitize_fts_query(query, match_all=match_all)
             if not sanitized:
-                return {"entities": [], "relations": []}
+                return {"entities": [], "relations": [], "total": 0}
 
             sql = _SEARCH_SQL
             params: list[str | int] = [sanitized]
@@ -289,7 +298,9 @@ class Reads:
             sql += filter_sql
             params.extend(filter_params)
 
-            top_rows = _ranked(self._conn.query_all(sql, params), now)[:limit]
+            ranked = _ranked(self._conn.query_all(sql, params), now)
+            total = len(ranked)
+            top_rows = ranked[offset : offset + limit]
 
         entities = [
             self._hydrate_entity(
@@ -304,15 +315,16 @@ class Reads:
         entity_ids = [row["id"] for row in top_rows]
 
         if not include_relations:
-            return {"entities": entities, "relations": []}
+            return {"entities": entities, "relations": [], "total": total}
 
         if isinstance(project, str):
             project_id = get_project_id(self._conn, project)
             if project_id is None:
-                return {"entities": entities, "relations": []}
+                return {"entities": entities, "relations": [], "total": total}
             return {
                 "entities": entities,
                 "relations": self._relations.for_entities(project_id, entity_ids),
+                "total": total,
             }
 
         by_project = self._relations.for_entity_ids(entity_ids)
@@ -320,6 +332,7 @@ class Reads:
             "entities": entities,
             "relations": [rel for group in by_project.values() for rel in group],
             "relations_by_project": by_project,
+            "total": total,
         }
 
     def surface_relevant(self, projects: list[str], message: str, *, limit: int) -> list[Entity]:
@@ -358,39 +371,23 @@ class Reads:
         self,
         project: str,
         status: EntityStatus | None = None,
+        *,
         compact: bool = False,
         max_observation_chars: int | None = None,
+        limit: int = 10,
+        offset: int = 0,
     ) -> NodeList:
-        """Return the 10 most recently created entities and their relations."""
+        """Return the ``limit`` (default 10) most recently created entities after ``offset``, with their relations."""
         project_id = get_project_id(self._conn, project)
         if project_id is None:
-            return {"entities": [], "relations": []}
-
-        sql = (
-            "SELECT e.id, e.name, et.name AS entity_type, e.status, e.created_at, e.updated_at, "
-            "e.vote_score "
-            "FROM entities e "
-            "JOIN entity_types et ON e.entity_type_id = et.id "
-            "WHERE e.project_id = ? AND e.deleted_at IS NULL"
-        )
-        params: list[str | int] = [project_id]
-
-        if status is not None:
-            sql += " AND e.status = ?"
-            params.append(status)
-
-        sql += " ORDER BY e.created_at DESC LIMIT 10"
-
-        rows = self._conn.query_all(sql, params)
-
+            return {"entities": [], "relations": [], "total": 0}
+        rows, total = recent_rows(self._conn, project_id, status, limit=limit, offset=offset)
         entities = [
             self._hydrate_entity(row, row["id"], compact=compact, max_observation_chars=max_observation_chars)
             for row in rows
         ]
-        entity_ids = [row["id"] for row in rows]
-        relations = self._relations.for_entities(project_id, entity_ids)
-
-        return {"entities": entities, "relations": relations}
+        relations = self._relations.for_entities(project_id, [row["id"] for row in rows])
+        return {"entities": entities, "relations": relations, "total": total}
 
     def all_entities(self, project: str | None = None, *, compact: bool = False) -> NodeList:
         """Return every entity and its relations, optionally scoped to one project.
