@@ -47,6 +47,7 @@ from .models import (
 from .search.dedupe import dedupe_read
 from .search.embedder import enabled_embedder
 from .search.near_duplicates import added_result, likely_duplicates
+from .search.paging import decode_cursor, page_metadata, with_paging
 from .settings.legacy import unread_setting_warnings
 from .storage import GraphResult, NodeList, open_writable
 from .storage.pure.ranking import ARCHIVE_STALE_DAYS
@@ -269,11 +270,14 @@ SEARCH_NODES_DESC = (
     "merge_observations. compact=true omits observations. "
     "Repeats are hashes in `seen` (include_seen=true for text). "
     "A hyphenated term (auth-service) is one token and will not match authservice - use bare "
-    "keywords and retry variants before concluding nothing exists." + _MAX_OBSERVATION_CHARS_DOC + _RELATIONS_WIRE_DOC
+    "keywords and retry variants before concluding nothing exists. "
+    "More results: pass next_cursor as cursor (total counts all)." + _MAX_OBSERVATION_CHARS_DOC + _RELATIONS_WIRE_DOC
 )
 READ_GRAPH_DESC = (
     "Get a project's 10 most recent entities (by creation time) with relations. "
-    "compact=true omits observations." + _MAX_OBSERVATION_CHARS_DOC + _RELATIONS_WIRE_DOC
+    "compact=true omits observations. More: pass next_cursor as cursor."
+    + _MAX_OBSERVATION_CHARS_DOC
+    + _RELATIONS_WIRE_DOC
 )
 CREATE_RELATIONS_DESC = (
     "Create relations between entities in a project, or to another project's via target_project. "
@@ -385,7 +389,8 @@ LIST_METADATA_DESC = (
     "List registry metadata. kind='projects': every project name (project is ignored). "
     "kind='paths', 'groups' or 'retention': omit project for all (project, path), (project, group) or "
     "(project, setting, days) rows, or pass project for just its own. "
-    "Returns an error listing valid kinds ('projects', 'paths', 'groups', 'retention') if kind is invalid."
+    "Returns an error listing valid kinds ('projects', 'paths', 'groups', 'retention') if kind is invalid. "
+    "limit and cursor page the list."
 )
 SET_METADATA_DESC = (
     "Change a project's registry metadata. Prefer add/remove (remove applies first); values "
@@ -807,6 +812,7 @@ def search_nodes(
     match_all: bool = False,
     max_observation_chars: int | None = None,
     include_archived: bool = False,
+    cursor: str | None = None,
     include_seen: bool = False,
     context_window_id: str | None = None,
     context_turn: int | None = None,
@@ -814,16 +820,18 @@ def search_nodes(
     """Search entities using FTS5 full-text search with recency-weighted BM25 ranking."""
     try:
         db = _get_db()
+        offset = decode_cursor(cursor)
         ordered_names = (
             None
             if entityType or status or start or end or include_archived
-            else _semantic_order(db, project, query, limit)
+            else _semantic_order(db, project, query, offset + limit + 1)
         )
         result = db.reads.search(
             project,
             query,
             ordered_names=ordered_names,
             limit=limit,
+            offset=offset,
             entity_type=entityType,
             status=status,  # type: ignore[arg-type]
             start=start,
@@ -833,7 +841,8 @@ def search_nodes(
             max_observation_chars=max_observation_chars,
             include_archived=include_archived,
         )
-        return dedupe_read(_prepare_read_result(result), context_window_id, context_turn, include_seen=include_seen)
+        paged = with_paging(_prepare_read_result(result), offset, len(result["entities"]), result["total"])
+        return dedupe_read(paged, context_window_id, context_turn, include_seen=include_seen)
     except Exception as e:
         return {"error": str(e)}
 
@@ -851,6 +860,8 @@ def read_graph(
     compact: bool = False,
     max_observation_chars: int | None = None,
     *,
+    limit: int = 10,
+    cursor: str | None = None,
     include_seen: bool = False,
     context_window_id: str | None = None,
     context_turn: int | None = None,
@@ -858,13 +869,17 @@ def read_graph(
     """Return the most recent entities and their relations for a project."""
     try:
         db = _get_db()
+        offset = decode_cursor(cursor)
         result: NodeList = db.reads.recent(
             project,
             status=status,  # type: ignore[arg-type]
             compact=compact,
             max_observation_chars=max_observation_chars,
+            limit=limit,
+            offset=offset,
         )
-        return dedupe_read(_prepare_read_result(result), context_window_id, context_turn, include_seen=include_seen)
+        paged = with_paging(_prepare_read_result(result), offset, len(result["entities"]), result["total"])
+        return dedupe_read(paged, context_window_id, context_turn, include_seen=include_seen)
     except Exception as e:
         return {"error": str(e)}
 
@@ -894,10 +909,12 @@ def _list_metadata(kind: str, project: str | None) -> dict[str, object]:
 
 @mcp.tool(description=LIST_METADATA_DESC, annotations=_READ_ONLY_ANNOTATIONS, title="List metadata")
 @_track
-def list_metadata(kind: str, project: str | None = None) -> dict[str, object]:
+def list_metadata(
+    kind: str, project: str | None = None, *, limit: int | None = None, cursor: str | None = None
+) -> dict[str, object]:
     """List registry metadata (projects, paths, or groups)."""
     try:
-        return _list_metadata(kind, project)
+        return page_metadata(_list_metadata(kind, project), limit, decode_cursor(cursor))
     except Exception as e:
         return {"error": str(e)}
 
@@ -1116,6 +1133,7 @@ def _search_all_projects(
     expand_groups: bool,
     include_archived: bool,
     names_only: bool,
+    offset: int = 0,
 ) -> dict[str, object]:
     """Search across projects and group the hits by the project each entity belongs to."""
     if expand_groups and projects is None:
@@ -1126,6 +1144,7 @@ def _search_all_projects(
         resolved_projects,
         query,
         limit=limit,
+        offset=offset,
         entity_type=entity_type,
         status=status,  # type: ignore[arg-type]
         start=start,
@@ -1143,7 +1162,7 @@ def _search_all_projects(
             names_by_project.setdefault(entity.project_name or "unknown", []).append(
                 f"{entity.name} {entity.status}" if entity.status else entity.name
             )
-        return {"results": names_by_project}
+        return with_paging({"results": names_by_project}, offset, len(result["entities"]), result["total"])
 
     grouped: dict[str, dict[str, list[object]]] = {}
     for entity in result["entities"]:
@@ -1157,7 +1176,8 @@ def _search_all_projects(
                 rescoped = dataclasses.replace(rel, source_project=owner, target_project=None)
                 grouped[rel.target_project]["relations"].append(rescoped)
 
-    return _prepare_read_result({"results": grouped}, result["relations"])
+    prepared = _prepare_read_result({"results": grouped}, result["relations"])
+    return with_paging(prepared, offset, len(result["entities"]), result["total"])
 
 
 @mcp.tool(
@@ -1181,6 +1201,7 @@ def search_all_projects(
     expand_groups: bool = False,
     include_archived: bool = False,
     names_only: bool = False,
+    cursor: str | None = None,
     include_seen: bool = False,
     context_window_id: str | None = None,
     context_turn: int | None = None,
@@ -1201,6 +1222,7 @@ def search_all_projects(
             expand_groups=expand_groups,
             include_archived=include_archived,
             names_only=names_only,
+            offset=decode_cursor(cursor),
         )
         return dedupe_read(result, context_window_id, context_turn, include_seen=include_seen)
     except Exception as e:

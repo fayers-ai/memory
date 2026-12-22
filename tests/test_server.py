@@ -1549,7 +1549,7 @@ class TestSearchAllProjectsNamesOnly:
     def test_returns_name_and_status_strings_grouped_by_project(self, server_db: Storage) -> None:
         self._seed(server_db)
         result = tools.search_all_projects("needle", names_only=True)
-        assert set(result) == {"results"}
+        assert set(result) == {"results", "total"}
         assert sorted(result["results"]["p1"]) == ["project/p1", "task/a planned"]
         assert result["results"]["p2"] == ["feature/b blocked"]
 
@@ -1705,8 +1705,8 @@ class TestProjectPathTools:
         repo = tmp_path / "repo"
         repo.mkdir()
         tools.set_metadata("platform", "paths", [str(repo)])
-        assert tools.list_metadata("paths", "platform") == {"paths": [normalize_path(str(repo))]}
-        assert tools.list_metadata("paths", "ghost") == {"paths": []}
+        assert tools.list_metadata("paths", "platform") == {"paths": [normalize_path(str(repo))], "total": 1}
+        assert tools.list_metadata("paths", "ghost") == {"paths": [], "total": 0}
 
 
 class TestProjectGroupTools:
