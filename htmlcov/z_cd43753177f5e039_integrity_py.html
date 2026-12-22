@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_cd43753177f5e039_links_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 10:56 +0000
+            created at 2026-12-22 11:12 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -121,7 +121,7 @@
     <p class="run"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t">    <span class="key">return</span> <span class="nam">int</span><span class="op">(</span><span class="nam">row</span><span class="op">[</span><span class="str">&quot;n&quot;</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="num">0</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t40" href="#t40">40</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t"><span class="key">def</span> <span class="nam">orphaned_neighbors_if_entities_deleted</span><span class="op">(</span><span class="nam">connection</span><span class="op">:</span> <span class="nam">Connection</span><span class="op">,</span> <span class="nam">entity_ids</span><span class="op">:</span> <span class="nam">Sequence</span><span class="op">[</span><span class="nam">int</span><span class="op">]</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">list</span><span class="op">[</span><span class="nam">str</span><span class="op">]</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t"><span class="key">def</span> <span class="nam">_orphaned_neighbors_if_entities_deleted</span><span class="op">(</span><span class="nam">connection</span><span class="op">:</span> <span class="nam">Connection</span><span class="op">,</span> <span class="nam">entity_ids</span><span class="op">:</span> <span class="nam">Sequence</span><span class="op">[</span><span class="nam">int</span><span class="op">]</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">list</span><span class="op">[</span><span class="nam">str</span><span class="op">]</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t43" href="#t43">43</a></span><span class="t">    <span class="str">&quot;&quot;&quot;Return neighbors outside the set that would be orphaned if every entity in it were deleted.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t44" href="#t44">44</a></span><span class="t">    <span class="nam">ids</span> <span class="op">=</span> <span class="nam">placeholders</span><span class="op">(</span><span class="nam">len</span><span class="op">(</span><span class="nam">entity_ids</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t">    <span class="nam">rows</span> <span class="op">=</span> <span class="nam">connection</span><span class="op">.</span><span class="nam">query_all</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
@@ -171,7 +171,7 @@
     <p class="run run2"><span class="n"><a id="t89" href="#t89">89</a></span><span class="t">            <span class="fst">f&quot;</span><span class="fst">Cannot delete &#x27;</span><span class="op">{</span><span class="nam">name</span><span class="op">}</span><span class="fst">&#x27;: </span><span class="op">{</span><span class="nam">len</span><span class="op">(</span><span class="nam">incoming</span><span class="op">)</span><span class="op">}</span><span class="fst"> incoming relation(s) from: </span><span class="op">{</span><span class="str">&#x27;, &#x27;</span><span class="op">.</span><span class="nam">join</span><span class="op">(</span><span class="nam">sources</span><span class="op">)</span><span class="op">}</span><span class="fst">. </span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t90" href="#t90">90</a></span><span class="t">            <span class="str">&quot;Delete those entities with delete_entity first, or their relations with delete_relation, then retry.&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t91" href="#t91">91</a></span><span class="t">        <span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t92" href="#t92">92</a></span><span class="t">    <span class="nam">orphaned</span> <span class="op">=</span> <span class="nam">orphaned_neighbors_if_entities_deleted</span><span class="op">(</span><span class="nam">connection</span><span class="op">,</span> <span class="nam">entity_ids</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t92" href="#t92">92</a></span><span class="t">    <span class="nam">orphaned</span> <span class="op">=</span> <span class="nam">_orphaned_neighbors_if_entities_deleted</span><span class="op">(</span><span class="nam">connection</span><span class="op">,</span> <span class="nam">entity_ids</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t93" href="#t93">93</a></span><span class="t">    <span class="key">if</span> <span class="nam">orphaned</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t94" href="#t94">94</a></span><span class="t">        <span class="key">raise</span> <span class="nam">ValueError</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t">            <span class="fst">f&quot;</span><span class="fst">Cannot delete &#x27;</span><span class="op">{</span><span class="nam">name</span><span class="op">}</span><span class="fst">&#x27;: it would orphan non-structural </span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
@@ -188,7 +188,7 @@
             <a class="nav" href="z_cd43753177f5e039_links_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-22 10:56 +0000
+            created at 2026-12-22 11:12 +0000
         </p>
     </div>
 </footer>

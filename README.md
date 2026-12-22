@@ -153,7 +153,7 @@
 | tests/hooks/test\_wrong\_scope.py                     |       52 |        0 |    100% |           |
 | tests/marker/\_\_init\_\_.py                          |        0 |        0 |    100% |           |
 | tests/marker/test\_platform.py                        |        8 |        0 |    100% |           |
-| tests/naming\_check.py                                |      105 |      105 |      0% |    12-162 |
+| tests/naming\_check.py                                |      106 |      106 |      0% |    12-163 |
 | tests/service/\_\_init\_\_.py                         |        0 |        0 |    100% |           |
 | tests/service/test\_activation.py                     |       79 |        0 |    100% |           |
 | tests/service/test\_setup\_systemd.py                 |       21 |        0 |    100% |           |
@@ -205,7 +205,7 @@
 | tests/util/test\_logs.py                              |       55 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                       |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                       |       20 |        0 |    100% |           |
-| **TOTAL**                                             | **23891** |  **583** | **98%** |           |
+| **TOTAL**                                             | **23892** |  **584** | **98%** |           |
 
 
 ## Setup coverage badge
