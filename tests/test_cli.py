@@ -11,6 +11,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import socket
 from types import SimpleNamespace
 
@@ -1915,3 +1916,21 @@ def test_settings_schema_prints_the_settings_json_schema(
     cli.main()
     schema = json.loads(capsys.readouterr().out)
     assert schema["$defs"]["DreamSettings"]["properties"]["enabled"]["default"] is False
+
+
+class TestServiceManagersLeaveTheLogToTheServer:
+    def test_unit_and_plist_do_not_append_to_the_log(self) -> None:
+        spec = cli._memory_spec("3000", cli.Path("/data/memory.db"))
+        unit = cli._render_systemd(spec, binary="/usr/bin/mcp-memory", user="alice")
+        plist = cli._render_plist(spec, binary="/usr/bin/mcp-memory")
+        assert "append:" not in unit
+        assert str(spec.log_path) not in unit
+        assert str(spec.log_path) not in plist
+
+    def test_keeps_stderr_out_of_the_null_sink(self) -> None:
+        spec = cli._memory_spec("3000", cli.Path("/data/memory.db"))
+        unit = cli._render_systemd(spec, binary="/usr/bin/mcp-memory", user="alice")
+        plist = cli._render_plist(spec, binary="/usr/bin/mcp-memory")
+        assert "StandardError=journal\n" in unit
+        stderr_path = spec.log_path.with_suffix(".stderr.log")
+        assert re.search(rf"<key>StandardErrorPath</key>\s*<string>{re.escape(str(stderr_path))}</string>", plist)
