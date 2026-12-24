@@ -24,7 +24,9 @@
 
 ### Miscellaneous Chores
 
-* **deps:** lock file maintenance ([#685](https://github.com/fayers-ai/memory/issues/685)) ([5f6892f](https://github.com/fayers-ai/memory/commit/5f6892fecfa6ea189605af553833629636873e99))
+#### deps
+
+* lock file maintenance ([#685](https://github.com/fayers-ai/memory/issues/685)) ([5f6892f](https://github.com/fayers-ai/memory/commit/5f6892fecfa6ea189605af553833629636873e99))
 
 ## [0.18.1](https://github.com/fayers-ai/memory/compare/v0.18.0...v0.18.1) (2026-12-21)
 
