@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.19.0](https://github.com/fayers-ai/memory/compare/v0.18.1...v0.19.0) (2026-12-24)
+
+
+### Features
+
+* add rename_project and audit misfiled and near-duplicate projects ([#697](https://github.com/fayers-ai/memory/issues/697)) ([ea3ed91](https://github.com/fayers-ai/memory/commit/ea3ed91f00ae88c25f2d777a3ab4e59873b0c405))
+* keep the port open across restarts with socket activation ([#696](https://github.com/fayers-ai/memory/issues/696)) ([182ac93](https://github.com/fayers-ai/memory/commit/182ac937d3bb45d9efa2400aa2e0017ac0736860))
+* page the read tools with limit, cursor, next_cursor and total ([#691](https://github.com/fayers-ai/memory/issues/691)) ([30f238e](https://github.com/fayers-ai/memory/commit/30f238eb25d7ef943b97c0b3bd5907b44e74bb23))
+* review stale in-progress tasks in the heavy dream ([#693](https://github.com/fayers-ai/memory/issues/693)) ([11bf8f4](https://github.com/fayers-ai/memory/commit/11bf8f4b819a574d05b35027bedfa7c3690cc4e3))
+* warn when create_entities makes a name close to an existing entity ([#694](https://github.com/fayers-ai/memory/issues/694)) ([acb774e](https://github.com/fayers-ai/memory/commit/acb774ef80677d2035e8fb4a6df5ccb52d6ea715))
+* write tool-call spans with only tool name, duration and error to a local file ([#698](https://github.com/fayers-ai/memory/issues/698)) ([8983b16](https://github.com/fayers-ai/memory/commit/8983b16521a37ae0cfe8e067a1f72ccaaea2d333))
+
+
+### Bug Fixes
+
+* hint a relation target when a pattern entity is created without one ([#688](https://github.com/fayers-ai/memory/issues/688)) ([20c1e4b](https://github.com/fayers-ai/memory/commit/20c1e4b680ebe7087ae2b0527fda0b2d0e5cff9e))
+* make the final naming check resolve nested storage modules and run it in just ([#700](https://github.com/fayers-ai/memory/issues/700)) ([b9ebd4e](https://github.com/fayers-ai/memory/commit/b9ebd4eff990cdbb9229fe0e522ea4f0d0efe0b4))
+* point the old-server hint at fai-memory restart ([#701](https://github.com/fayers-ai/memory/issues/701)) ([9014b07](https://github.com/fayers-ai/memory/commit/9014b07c9e0accc90f6548a545d95a95d13d0c2f))
+* prune old-format backups, skip unchanged ones, make the keep-all window a setting ([#690](https://github.com/fayers-ai/memory/issues/690)) ([84c3e4d](https://github.com/fayers-ai/memory/commit/84c3e4d2eeda450c2ef6e41f62976b914b4ec6fd))
+* rotate the server log in the server and stop service managers appending to it ([#692](https://github.com/fayers-ai/memory/issues/692)) ([f212028](https://github.com/fayers-ai/memory/commit/f212028f3c34e5071a3580035297185b5cd1a64a))
+
+
+### Miscellaneous Chores
+
+* **deps:** lock file maintenance ([#685](https://github.com/fayers-ai/memory/issues/685)) ([5f6892f](https://github.com/fayers-ai/memory/commit/5f6892fecfa6ea189605af553833629636873e99))
+
 ## [0.18.1](https://github.com/fayers-ai/memory/compare/v0.18.0...v0.18.1) (2026-12-21)
 
 
