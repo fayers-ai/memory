@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.19.1](https://github.com/fayers-ai/memory/compare/v0.19.0...v0.19.1) (2027-01-01)
+
+
+### Miscellaneous Chores
+
+#### deps
+
+* update all non-major dependencies ([#706](https://github.com/fayers-ai/memory/issues/706)) ([0f2379c](https://github.com/fayers-ai/memory/commit/0f2379c1120cbe44e8b2f780aa040615a73a1be6))
+
 ## [0.19.0](https://github.com/fayers-ai/memory/compare/v0.18.1...v0.19.0) (2026-12-24)
 
 
