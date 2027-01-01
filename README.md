@@ -90,7 +90,7 @@
 | src/mcp\_memory/tool\_paths.py                        |       26 |        0 |    100% |           |
 | src/mcp\_memory/tool\_schema.py                       |       44 |        1 |     98% |        86 |
 | src/mcp\_memory/usage/\_\_init\_\_.py                 |        0 |        0 |    100% |           |
-| src/mcp\_memory/usage/eval.py                         |      135 |        1 |     99% |       292 |
+| src/mcp\_memory/usage/eval.py                         |      135 |        0 |    100% |           |
 | src/mcp\_memory/usage/metrics.py                      |       86 |        0 |    100% |           |
 | src/mcp\_memory/usage/nudge\_count.py                 |       32 |        0 |    100% |           |
 | src/mcp\_memory/usage/payload.py                      |       12 |        0 |    100% |           |
@@ -205,7 +205,7 @@
 | tests/util/test\_logs.py                              |       55 |        0 |    100% |           |
 | tests/visualise/\_\_init\_\_.py                       |        0 |        0 |    100% |           |
 | tests/visualise/test\_worker.py                       |       20 |        0 |    100% |           |
-| **TOTAL**                                             | **23892** |  **585** | **98%** |           |
+| **TOTAL**                                             | **23892** |  **584** | **98%** |           |
 
 
 ## Setup coverage badge
